@@ -1,5 +1,6 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
+import 'package:ive_moved/platform/host.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/priority.dart';
@@ -362,10 +363,11 @@ class _PriorityTabs extends StatelessWidget {
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
-        labelPadding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+        labelPadding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
         tabs: [
           for (final band in priorityBandsInOrder)
             Tab(
+              height: Imoved.minTap,
               text: '${l10n.bandTitle(band)}  ${groups[band]!.length}',
             ),
         ],
@@ -749,8 +751,8 @@ class _AccountRowState extends State<_AccountRow> {
           hoverColor: Colors.transparent,
           child: Padding(
             padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: 8,
-              vertical: 12,
+              horizontal: 10,
+              vertical: 14,
             ),
             child: Row(
               children: [
@@ -883,97 +885,102 @@ class _ImportPanelState extends State<ImportPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DropTarget(
-      onDragEntered: (_) => setState(() => _dragging = true),
-      onDragExited: (_) => setState(() => _dragging = false),
-      onDragDone: (detail) async {
-        setState(() => _dragging = false);
-        await _onDrop(detail);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        width: double.infinity,
-        padding: EdgeInsetsDirectional.all(widget.compact ? 16 : 22),
-        decoration: BoxDecoration(
-          color: _dragging ? Imoved.hover : Imoved.elevated,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _dragging ? Imoved.ink : Imoved.line,
+    Widget panel = AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      width: double.infinity,
+      padding: EdgeInsetsDirectional.all(widget.compact ? 16 : 22),
+      decoration: BoxDecoration(
+        color: _dragging ? Imoved.hover : Imoved.elevated,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _dragging ? Imoved.ink : Imoved.line,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x44000000),
+            blurRadius: 24,
+            offset: Offset(0, 10),
           ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x44000000),
-              blurRadius: 24,
-              offset: Offset(0, 10),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.compact ? l10n.addAnotherExport : l10n.bringInLogins,
+            style: widget.compact
+                ? const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Imoved.ink,
+                  )
+                : Imoved.title.copyWith(fontSize: 22),
+          ),
+          if (!widget.compact) ...[
+            const SizedBox(height: 10),
+            Text(l10n.bringInLoginsBody, style: Imoved.quiet),
+          ],
+          const SizedBox(height: 8),
+          Text(l10n.dropCsvHint, style: Imoved.label),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('csv-paste'),
+            controller: _csv,
+            minLines: 4,
+            maxLines: 8,
+            scrollPadding: const EdgeInsets.all(80),
+            style:
+                const TextStyle(fontSize: 13, height: 1.4, color: Imoved.ink),
+            decoration: InputDecoration(hintText: l10n.csvHint),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            key: const Key('choose-csv'),
+            onPressed: _busy || _csv.text.trim().isEmpty ? null : _import,
+            child: Text(_busy ? l10n.reading : l10n.importTheseLogins),
+          ),
+          if (widget.onPickFile != null) ...[
+            const SizedBox(height: 10),
+            OutlinedButton(
+              key: const Key('pick-csv-file'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      setState(() => _busy = true);
+                      try {
+                        await widget.onPickFile!();
+                      } finally {
+                        if (mounted) setState(() => _busy = false);
+                      }
+                    },
+              child: Text(l10n.chooseCsvFile),
             ),
           ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          if (widget.note != null) ...[
+            const SizedBox(height: 12),
+            Text(widget.note!, style: Imoved.quiet),
+          ],
+          if (widget.error != null) ...[
+            const SizedBox(height: 12),
             Text(
-              widget.compact ? l10n.addAnotherExport : l10n.bringInLogins,
-              style: widget.compact
-                  ? const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Imoved.ink,
-                    )
-                  : Imoved.title.copyWith(fontSize: 22),
+              widget.error!,
+              style: Imoved.quiet.copyWith(color: Imoved.warn),
             ),
-            if (!widget.compact) ...[
-              const SizedBox(height: 10),
-              Text(l10n.bringInLoginsBody, style: Imoved.quiet),
-            ],
-            const SizedBox(height: 8),
-            Text(l10n.dropCsvHint, style: Imoved.label),
-            const SizedBox(height: 16),
-            TextField(
-              key: const Key('csv-paste'),
-              controller: _csv,
-              minLines: 4,
-              maxLines: 8,
-              style:
-                  const TextStyle(fontSize: 13, height: 1.4, color: Imoved.ink),
-              decoration: InputDecoration(hintText: l10n.csvHint),
-            ),
-            const SizedBox(height: 14),
-            FilledButton(
-              key: const Key('choose-csv'),
-              onPressed: _busy || _csv.text.trim().isEmpty ? null : _import,
-              child: Text(_busy ? l10n.reading : l10n.importTheseLogins),
-            ),
-            if (widget.onPickFile != null) ...[
-              const SizedBox(height: 10),
-              OutlinedButton(
-                key: const Key('pick-csv-file'),
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        setState(() => _busy = true);
-                        try {
-                          await widget.onPickFile!();
-                        } finally {
-                          if (mounted) setState(() => _busy = false);
-                        }
-                      },
-                child: Text(l10n.chooseCsvFile),
-              ),
-            ],
-            if (widget.note != null) ...[
-              const SizedBox(height: 12),
-              Text(widget.note!, style: Imoved.quiet),
-            ],
-            if (widget.error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                widget.error!,
-                style: Imoved.quiet.copyWith(color: Imoved.warn),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
+    if (!isMobileHost) {
+      panel = DropTarget(
+        onDragEntered: (_) => setState(() => _dragging = true),
+        onDragExited: (_) => setState(() => _dragging = false),
+        onDragDone: (detail) async {
+          setState(() => _dragging = false);
+          await _onDrop(detail);
+        },
+        child: panel,
+      );
+    }
+    return panel;
   }
 }

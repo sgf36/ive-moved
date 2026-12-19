@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ive_moved/models.dart';
+import 'package:ive_moved/platform/open_url.dart';
 import 'package:ive_moved/vault/connector.dart';
 import 'package:ive_moved/vault/onepassword_cli.dart';
 import 'package:ive_moved/vault/process_util.dart';
@@ -68,6 +69,10 @@ Future<bool> launchExternalUri(
   VaultProcessRunner run = defaultVaultProcessRun,
 }) async {
   try {
+    if (Platform.isIOS || Platform.isAndroid) {
+      await openExternalUrl(Uri.parse(uri));
+      return true;
+    }
     if (Platform.isWindows) {
       final result = await run('cmd', ['/c', 'start', '', uri]);
       return result.exitCode == 0;

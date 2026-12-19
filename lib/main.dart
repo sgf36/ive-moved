@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ive_moved/ai/key_store.dart';
 import 'package:ive_moved/app.dart';
 import 'package:ive_moved/app_config.dart';
+import 'package:ive_moved/mail/oauth_callback.dart';
 import 'package:ive_moved/store.dart';
 
 /// Store screenshot / QA override. Examples: `es`, `zh_Hans`, `pt_BR`.
@@ -35,6 +36,7 @@ String? screenshotStageFromEnvironment() {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  OAuthCallback.ensureInitialized();
   final stage = screenshotStageFromEnvironment();
   runApp(
     IveMovedApp(

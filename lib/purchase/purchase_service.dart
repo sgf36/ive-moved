@@ -89,12 +89,14 @@ class MemoryPurchaseService implements PurchaseService {
 /// store is not connected; release does not pretend a charge succeeded.
 class FilePurchaseService implements PurchaseService {
   FilePurchaseService({
-    this._directory,
+    Directory? directory,
     this.debugGrant = !kReleaseMode,
     StoreBilling? billing,
     this.appleProductId = purchaseProductId,
     this.microsoftStoreProductId = '',
-  }) : _billing = billing ?? FlutterStoreBilling();
+    // `directory:` stays public so tests outside this library can pass it.
+  })  : _directory = directory, // ignore: prefer_initializing_formals
+        _billing = billing ?? FlutterStoreBilling();
 
   final Directory? _directory;
   final bool debugGrant;
@@ -104,11 +106,36 @@ class FilePurchaseService implements PurchaseService {
 
   String? _cachedDisplayPrice;
   bool? _cachedAvailable;
+  Set<String>? _cachedOwned;
 
   String get _productId => storeProductIdForPlatform(
         appleProductId: appleProductId,
         microsoftStoreProductId: microsoftStoreProductId,
       );
+
+  Future<bool> _ownsProduct() async {
+    if (_productId.isEmpty) return false;
+    try {
+      _cachedOwned ??= await _billing.ownedProductIds();
+    } catch (_) {
+      _cachedOwned = {};
+    }
+    return _cachedOwned!.contains(_productId);
+  }
+
+  RunEntitlement _localGrant({
+    required String oldEmail,
+    required DateTime startedOn,
+    required String transactionId,
+  }) {
+    return RunEntitlement(
+      transactionId: transactionId,
+      mailboxHash: mailboxHash(oldEmail),
+      purchasedOn: dateOnly(startedOn),
+      expiresOn: dateOnly(startedOn).add(const Duration(days: moveWindowDays)),
+      productId: _productId.isEmpty ? purchaseProductId : _productId,
+    );
+  }
 
   Future<Directory> _folder() async {
     final directory = resolveIveMovedDataDir(_directory);
@@ -160,20 +187,29 @@ class FilePurchaseService implements PurchaseService {
     required String oldEmail,
     required DateTime startedOn,
   }) async {
+    if (await _ownsProduct()) {
+      final entitlement = _localGrant(
+        oldEmail: oldEmail,
+        startedOn: startedOn,
+        transactionId: 'store-owned-${startedOn.microsecondsSinceEpoch}',
+      );
+      await saveEntitlement(entitlement);
+      return entitlement;
+    }
+
     final available = await storeAvailable();
     if (available) {
       final product = await _billing.loadProduct(_productId);
       if (product == null) return null;
       final purchase = await _billing.buy(product);
       if (purchase == null) return null;
-      final entitlement = RunEntitlement(
+      _cachedOwned = {_productId, ...?_cachedOwned};
+      final entitlement = _localGrant(
+        oldEmail: oldEmail,
+        startedOn: startedOn,
         transactionId: purchase.purchaseID?.isNotEmpty == true
             ? purchase.purchaseID!
             : 'store-${startedOn.microsecondsSinceEpoch}',
-        mailboxHash: mailboxHash(oldEmail),
-        purchasedOn: dateOnly(startedOn),
-        expiresOn: dateOnly(startedOn).add(const Duration(days: moveWindowDays)),
-        productId: product.id,
       );
       await saveEntitlement(entitlement);
       _cachedDisplayPrice = product.price;
@@ -182,11 +218,10 @@ class FilePurchaseService implements PurchaseService {
 
     if (!debugGrant) return null;
 
-    final entitlement = RunEntitlement(
+    final entitlement = _localGrant(
+      oldEmail: oldEmail,
+      startedOn: startedOn,
       transactionId: 'dev-${startedOn.microsecondsSinceEpoch}',
-      mailboxHash: mailboxHash(oldEmail),
-      purchasedOn: dateOnly(startedOn),
-      expiresOn: dateOnly(startedOn).add(const Duration(days: moveWindowDays)),
     );
     await saveEntitlement(entitlement);
     return entitlement;
@@ -232,9 +267,27 @@ class FilePurchaseService implements PurchaseService {
     required DateTime onDay,
   }) async {
     final hash = mailboxHash(oldEmail);
-    for (final e in await loadEntitlements()) {
+    final all = await loadEntitlements();
+    for (final e in all) {
       if (e.mailboxHash == hash && e.isActiveOn(onDay)) return true;
     }
-    return false;
+    if (!await _ownsProduct()) return false;
+    final storeBound = [
+      for (final e in all)
+        if (e.productId == _productId &&
+            !e.transactionId.startsWith('dev-') &&
+            e.isActiveOn(onDay))
+          e,
+    ];
+    if (storeBound.any((e) => e.mailboxHash == hash)) return true;
+    if (storeBound.isNotEmpty) return false;
+    await saveEntitlement(
+      _localGrant(
+        oldEmail: oldEmail,
+        startedOn: onDay,
+        transactionId: 'store-owned-${onDay.microsecondsSinceEpoch}',
+      ),
+    );
+    return true;
   }
 }

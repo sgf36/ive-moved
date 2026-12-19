@@ -1,6 +1,12 @@
 import 'dart:io';
 
+import 'package:ive_moved/mail/oauth_callback.dart';
+
 Future<void> openExternalUrl(Uri url) async {
+  if (Platform.isIOS || Platform.isAndroid) {
+    await OAuthCallback.openUrl(url);
+    return;
+  }
   if (Platform.isWindows) {
     // Do not use `cmd /c start` here:
     // - unquoted URLs are cut at `&` (OAuth loses scope → AADSTS900144)

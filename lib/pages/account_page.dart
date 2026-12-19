@@ -612,7 +612,7 @@ class _OutcomeChoiceState extends State<_OutcomeChoice> {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: 14,
-              vertical: 13,
+              vertical: 14,
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),

@@ -107,6 +107,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
   );
   late final ConsentAgent _agent = ConsentAgent(mailbox: _mailbox);
   final _scroll = ScrollController();
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   var _ready = false;
   var _loadError = false;
@@ -1250,6 +1251,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
       title: brandName,
       debugShowCheckedModeBanner: false,
       theme: Imoved.theme(),
+      scrollBehavior: const ImovedScrollBehavior(),
       locale: widget.locale,
       supportedLocales: locales,
       localeListResolutionCallback: (localesRequested, supported) {
@@ -1515,6 +1517,64 @@ class _IveMovedAppState extends State<IveMovedApp> {
           ),
         );
 
+        Widget pageScroll({required EdgeInsetsGeometry padding}) {
+          return Scrollbar(
+            controller: _scroll,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: padding,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: content,
+              ),
+            ),
+          );
+        }
+
+        void newMove() {
+          setState(() {
+            _showingStart = true;
+            _showingSettings = false;
+            _showingMailbox = false;
+            _accountId = null;
+            _clearSuggestion();
+          });
+          _toTop();
+        }
+
+        MoveRail moveRail({Key? key, double width = 236}) {
+          return MoveRail(
+            key: key,
+            width: width,
+            runs: _runs,
+            selectedId: _showingStart ||
+                    _showingSettings ||
+                    _showingMailbox
+                ? null
+                : _selectedId,
+            today: _today,
+            showNewMove: _runs.isNotEmpty,
+            onNewMove: () {
+              _scaffoldKey.currentState?.closeDrawer();
+              newMove();
+            },
+            onSelect: (id) {
+              _scaffoldKey.currentState?.closeDrawer();
+              _select(id);
+            },
+            onMailbox: () {
+              _scaffoldKey.currentState?.closeDrawer();
+              _openMailbox();
+            },
+            onSettings: () {
+              _scaffoldKey.currentState?.closeDrawer();
+              _openSettings();
+            },
+          );
+        }
+
         // First-run: no sidebar — one centered composition (Linear/Notion style).
         if (firstRun) {
           return Scaffold(
@@ -1524,9 +1584,11 @@ class _IveMovedAppState extends State<IveMovedApp> {
                   Center(
                     child: SingleChildScrollView(
                       controller: _scroll,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsetsDirectional.fromSTEB(
                         40,
-                        56,
+                        80,
                         40,
                         72,
                       ),
@@ -1534,8 +1596,8 @@ class _IveMovedAppState extends State<IveMovedApp> {
                     ),
                   ),
                   PositionedDirectional(
-                    top: 16,
-                    end: 16,
+                    top: 8,
+                    end: 8,
                     child: ShellChromeActions(
                       onMailbox: _openMailbox,
                       onSettings: _openSettings,
@@ -1556,32 +1618,60 @@ class _IveMovedAppState extends State<IveMovedApp> {
           );
         }
 
+        final compact =
+            MediaQuery.sizeOf(context).width < Imoved.compactBreakpoint;
+
+        if (compact) {
+          return Scaffold(
+            key: _scaffoldKey,
+            drawer: Drawer(
+              backgroundColor: const Color(0xFF0B0B0E),
+              width: 280,
+              child: moveRail(key: const Key('move-rail-drawer'), width: 280),
+            ),
+            body: AppCanvas(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CompactShellBar(
+                    onOpenMoves: () =>
+                        _scaffoldKey.currentState?.openDrawer(),
+                    onMailbox: _openMailbox,
+                    onSettings: _openSettings,
+                  ),
+                  if (_devNote && _guided)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        24,
+                        12,
+                        24,
+                        0,
+                      ),
+                      child: Text(
+                        l10n.developmentNote,
+                        style: Imoved.label,
+                      ),
+                    ),
+                  Expanded(
+                    child: pageScroll(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        24,
+                        20,
+                        24,
+                        56,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
         return Scaffold(
           body: Row(
             children: [
-              MoveRail(
-                runs: _runs,
-                selectedId: _showingStart ||
-                        _showingSettings ||
-                        _showingMailbox
-                    ? null
-                    : _selectedId,
-                today: _today,
-                showNewMove: _runs.isNotEmpty,
-                onNewMove: () {
-                  setState(() {
-                    _showingStart = true;
-                    _showingSettings = false;
-                    _showingMailbox = false;
-                    _accountId = null;
-                    _clearSuggestion();
-                  });
-                  _toTop();
-                },
-                onSelect: _select,
-                onMailbox: _openMailbox,
-                onSettings: _openSettings,
-              ),
+              moveRail(key: const Key('move-rail')),
               Expanded(
                 child: AppCanvas(
                   child: Column(
@@ -1601,20 +1691,12 @@ class _IveMovedAppState extends State<IveMovedApp> {
                           ),
                         ),
                       Expanded(
-                        child: Scrollbar(
-                          controller: _scroll,
-                          child: SingleChildScrollView(
-                            controller: _scroll,
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              48,
-                              36,
-                              48,
-                              72,
-                            ),
-                            child: Align(
-                              alignment: AlignmentDirectional.topStart,
-                              child: content,
-                            ),
+                        child: pageScroll(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            48,
+                            36,
+                            48,
+                            72,
                           ),
                         ),
                       ),

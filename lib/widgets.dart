@@ -52,6 +52,7 @@ class LabeledField extends StatelessWidget {
           cursorColor: Imoved.ink,
           style: Imoved.body,
           onSubmitted: onSubmitted,
+          scrollPadding: const EdgeInsets.all(80),
           decoration: InputDecoration(hintText: hint, errorText: error),
         ),
       ],
@@ -70,6 +71,7 @@ class MoveRail extends StatelessWidget {
     required this.onSelect,
     required this.onSettings,
     required this.onMailbox,
+    this.width = 236,
   });
 
   final List<MigrationRun> runs;
@@ -80,12 +82,13 @@ class MoveRail extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onSettings;
   final VoidCallback onMailbox;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SizedBox(
-      width: 236,
+      width: width,
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: Color(0xFF0B0B0E),
@@ -184,10 +187,12 @@ class _RailNavState extends State<_RailNav> {
           onTap: widget.onPressed,
           borderRadius: BorderRadius.circular(10),
           hoverColor: Colors.transparent,
-          child: Padding(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Imoved.minTap),
+            child: Padding(
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: 10,
-              vertical: 10,
+              vertical: 12,
             ),
             child: Row(
               children: [
@@ -202,6 +207,7 @@ class _RailNavState extends State<_RailNav> {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),
@@ -271,10 +277,12 @@ class _MoveTileState extends State<_MoveTile> {
                     ),
                   ),
                 ),
-              Padding(
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Imoved.minTap),
+                child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: 12,
-                  vertical: 10,
+                  vertical: 12,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,6 +300,7 @@ class _MoveTileState extends State<_MoveTile> {
                     const SizedBox(height: 2),
                     Text(subtitle, style: Imoved.label),
                   ],
+                ),
                 ),
               ),
             ],
@@ -314,9 +323,9 @@ class QuietButton extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         foregroundColor: Imoved.muted,
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 36),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 4, vertical: 8),
+        minimumSize: const Size(Imoved.minTap, Imoved.minTap),
+        tapTargetSize: MaterialTapTargetSize.padded,
         alignment: AlignmentDirectional.centerStart,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
@@ -337,9 +346,9 @@ class BackToAccounts extends StatelessWidget {
       onPressed: onBack,
       style: TextButton.styleFrom(
         foregroundColor: Imoved.muted,
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 36),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 4, vertical: 8),
+        minimumSize: const Size(Imoved.minTap, Imoved.minTap),
+        tapTargetSize: MaterialTapTargetSize.padded,
         alignment: AlignmentDirectional.centerStart,
       ),
       child: Row(
@@ -454,6 +463,57 @@ class ShellChromeActions extends StatelessWidget {
   }
 }
 
+/// Top bar when the window is too narrow for the persistent move rail.
+class CompactShellBar extends StatelessWidget {
+  const CompactShellBar({
+    super.key,
+    required this.onOpenMoves,
+    required this.onMailbox,
+    required this.onSettings,
+  });
+
+  final VoidCallback onOpenMoves;
+  final VoidCallback onMailbox;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Color(0xFF0B0B0E),
+        border: Border(bottom: BorderSide(color: Imoved.line)),
+      ),
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              Tooltip(
+                message: l10n.yourMoves,
+                child: IconButton(
+                  key: const Key('open-moves'),
+                  onPressed: onOpenMoves,
+                  icon: const Icon(Icons.menu_rounded, size: 22),
+                  color: Imoved.muted,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(Imoved.minTap, Imoved.minTap),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Expanded(child: BrandMark(size: 20)),
+              ShellChromeActions(onMailbox: onMailbox, onSettings: onSettings),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ChromeIcon extends StatelessWidget {
   const _ChromeIcon({
     required this.tooltip,
@@ -471,10 +531,13 @@ class _ChromeIcon extends StatelessWidget {
       message: tooltip,
       child: IconButton(
         onPressed: onPressed,
-        icon: Icon(icon, size: 20),
+        icon: Icon(icon, size: 22),
         color: Imoved.muted,
         hoverColor: Imoved.hover,
-        splashRadius: 20,
+        style: IconButton.styleFrom(
+          minimumSize: const Size(Imoved.minTap, Imoved.minTap),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
       ),
     );
   }

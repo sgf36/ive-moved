@@ -10,6 +10,7 @@ import 'package:ive_moved/vault/lastpass_cli.dart';
 import 'package:ive_moved/vault/nordpass_cli.dart';
 import 'package:ive_moved/vault/onepassword_cli.dart';
 import 'package:ive_moved/vault/process_util.dart';
+import 'package:ive_moved/platform/host.dart';
 import 'package:ive_moved/vault/protonpass_cli.dart';
 
 /// How far a keeper is toward direct vault writes.
@@ -79,6 +80,10 @@ Future<VaultLinkStatus> probeVaultLink(
   ProtonPassCli? protonPass,
   KeeperCli? keeper,
 }) async {
+  if (isMobileHost) {
+    // Vault CLIs are desktop programs. Tablets stay on paste / file pick.
+    return const VaultLinkStatus(state: VaultLinkState.csvOnly);
+  }
   if (connector.writeKind != VaultWriteKind.direct) {
     return const VaultLinkStatus(state: VaultLinkState.csvOnly);
   }

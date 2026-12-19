@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 abstract final class Imoved {
@@ -10,6 +11,12 @@ abstract final class Imoved {
   static const recorded = Color(0xFFC6A36A);
   static const hover = Color(0xFF1E1E22);
   static const white = elevated;
+
+  /// Microsoft / Material minimum for a finger or stylus.
+  static const minTap = 48.0;
+
+  /// Below this width the move list becomes a drawer (tablets, 2-in-1s).
+  static const compactBreakpoint = 960.0;
 
   static const displayFamily = 'Georgia';
   static const displayFallback = <String>[
@@ -90,10 +97,14 @@ abstract final class Imoved {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       fontFamily: uiFamily,
       scaffoldBackgroundColor: paper,
+      // No ink ripple (desktop), but a filled highlight so a finger sees the press.
       splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
+      highlightColor: hover,
+      splashColor: Colors.transparent,
       colorScheme: const ColorScheme.dark(
         primary: ink,
         onPrimary: paper,
@@ -151,12 +162,16 @@ abstract final class Imoved {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: muted),
+        style: TextButton.styleFrom(
+          foregroundColor: muted,
+          minimumSize: const Size(minTap, minTap),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
-          minimumSize: const Size(double.infinity, 44),
+          minimumSize: const Size(double.infinity, minTap),
           side: const BorderSide(color: line),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -178,12 +193,19 @@ abstract final class Imoved {
           side: const BorderSide(color: line),
         ),
       ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: muted,
+          minimumSize: const Size(minTap, minTap),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
       chipTheme: const ChipThemeData(
         backgroundColor: hover,
         disabledColor: line,
         selectedColor: recorded,
         secondarySelectedColor: recorded,
-        padding: EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 6),
+        padding: EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
         labelStyle: TextStyle(
           fontFamily: uiFamily,
           fontSize: 13,
@@ -210,10 +232,19 @@ abstract final class Imoved {
         tileColor: Colors.transparent,
         selectedTileColor: hover,
         contentPadding: EdgeInsetsDirectional.symmetric(horizontal: 16),
-        minVerticalPadding: 10,
+        minVerticalPadding: 12,
+        minTileHeight: minTap,
+      ),
+      tabBarTheme: const TabBarThemeData(
+        overlayColor: WidgetStateProperty.fromMap({
+          WidgetState.pressed: hover,
+          WidgetState.hovered: hover,
+        }),
       ),
       tooltipTheme: TooltipThemeData(
         waitDuration: const Duration(milliseconds: 400),
+        showDuration: const Duration(seconds: 3),
+        triggerMode: TooltipTriggerMode.longPress,
         decoration: BoxDecoration(
           color: elevated,
           borderRadius: BorderRadius.circular(8),
@@ -226,12 +257,30 @@ abstract final class Imoved {
         ),
       ),
       scrollbarTheme: ScrollbarThemeData(
-        thickness: WidgetStateProperty.all(6),
+        thickness: WidgetStateProperty.all(10),
         radius: const Radius.circular(8),
-        thumbColor: WidgetStateProperty.all(muted.withValues(alpha: 0.45)),
+        thumbVisibility: WidgetStateProperty.all(true),
+        trackVisibility: WidgetStateProperty.all(false),
+        interactive: true,
+        thumbColor: WidgetStateProperty.all(muted.withValues(alpha: 0.55)),
       ),
     );
   }
+}
+
+/// Finger, stylus, and trackpad can drag-scroll. Mouse stays a pointer so
+/// [SelectionArea] text selection is not stolen by a drag-to-scroll gesture.
+class ImovedScrollBehavior extends MaterialScrollBehavior {
+  const ImovedScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.unknown,
+      };
 }
 
 class BrandMark extends StatelessWidget {

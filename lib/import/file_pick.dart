@@ -9,7 +9,15 @@ Future<String?> pickCsvPath() async {
   try {
     final file = await openFile(
       acceptedTypeGroups: const [
-        XTypeGroup(label: 'CSV', extensions: ['csv']),
+        XTypeGroup(
+          label: 'CSV',
+          extensions: ['csv'],
+          mimeTypes: ['text/csv', 'text/plain'],
+          uniformTypeIdentifiers: [
+            'public.comma-separated-values-text',
+            'public.plain-text',
+          ],
+        ),
       ],
     );
     return file?.path;
@@ -67,7 +75,15 @@ Future<String?> saveCsvFile({
     final location = await getSaveLocation(
       suggestedName: suggestedName,
       acceptedTypeGroups: const [
-        XTypeGroup(label: 'CSV', extensions: ['csv']),
+        XTypeGroup(
+          label: 'CSV',
+          extensions: ['csv'],
+          mimeTypes: ['text/csv', 'text/plain'],
+          uniformTypeIdentifiers: [
+            'public.comma-separated-values-text',
+            'public.plain-text',
+          ],
+        ),
       ],
     );
     if (location == null) return null;

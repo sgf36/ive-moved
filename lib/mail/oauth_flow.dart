@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:ive_moved/mail/http_client.dart';
+import 'package:ive_moved/mail/oauth_callback.dart';
 import 'package:ive_moved/mail/oauth_config.dart';
 import 'package:ive_moved/mail/oauth_pkce.dart';
 import 'package:ive_moved/mail/token_store.dart';
@@ -44,7 +45,41 @@ String classifyOauthDenial({
   return 'denied';
 }
 
-/// Loopback PKCE authorization-code flow for desktop OAuth providers.
+/// Completes an authorization-code wait from either loopback or a custom scheme.
+void completeOauthRedirect({
+  required Map<String, String> params,
+  required String expectedState,
+  required Completer<String> completer,
+}) {
+  if (completer.isCompleted) return;
+  if (params['state'] != expectedState) {
+    completer.completeError(const OAuthException('state_mismatch'));
+    return;
+  }
+  final error = params['error'];
+  if (error != null) {
+    final description = params['error_description'] ?? '';
+    final subcode = params['error_subcode'] ?? '';
+    final code = classifyOauthDenial(
+      error: error,
+      description: description,
+      subcode: subcode,
+    );
+    completer.completeError(
+      OAuthException(code, description.isEmpty ? error : description),
+    );
+    return;
+  }
+  final code = params['code'];
+  if (code == null || code.isEmpty) {
+    completer.completeError(const OAuthException('missing_code'));
+    return;
+  }
+  completer.complete(code);
+}
+
+/// PKCE authorization-code flow. Desktop uses loopback HTTP; iOS/Android use
+/// `com.ivemoved.app://oauth/callback`.
 class OAuthFlow {
   OAuthFlow({
     required this.config,
@@ -64,19 +99,33 @@ class OAuthFlow {
     final pkce = PkcePair.generate();
     final state = randomState();
     final authUrl = _authorizeUrl(provider, pkce.challenge, state);
-    // Bind before opening the browser, and keep the listener alive through
-    // consent (publisher-verification / MFA can take a while). Closing the
-    // app during this wait causes ERR_CONNECTION_REFUSED on the callback.
-    final pending = await _listenForCode(state);
+    // Bind / listen before opening the browser, and keep the listener alive
+    // through consent (publisher-verification / MFA can take a while).
+    final pending = Completer<String>();
+    HttpServer? server;
+    StreamSubscription<Uri>? appSub;
     try {
+      if (config.usesAppCallback) {
+        OAuthCallback.ensureInitialized();
+        appSub = OAuthCallback.uris.listen((uri) {
+          completeOauthRedirect(
+            params: uri.queryParameters,
+            expectedState: state,
+            completer: pending,
+          );
+        });
+      } else {
+        server = await _listenForCode(state, pending);
+      }
       await openUrl(authUrl);
-      final received = await pending.completer.future.timeout(
+      final received = await pending.future.timeout(
         const Duration(minutes: 15),
         onTimeout: () => throw const OAuthException('timeout'),
       );
       return await _exchange(provider, received, pkce.verifier);
     } finally {
-      await pending.server.close(force: true);
+      await appSub?.cancel();
+      await server?.close(force: true);
     }
   }
 
@@ -91,11 +140,8 @@ class OAuthFlow {
       MailProvider.google => 'https://oauth2.googleapis.com/token',
       _ => _imapOnly(),
     };
-    final clientId = switch (tokens.provider) {
-      MailProvider.microsoft => config.microsoftClientId,
-      MailProvider.google => config.googleClientId,
-      _ => _imapOnly(),
-    };
+    final clientId = config.clientIdFor(tokens.provider);
+    if (clientId.isEmpty) _imapOnly();
     final response = await http.send(
       MailHttpRequest(
         method: 'POST',
@@ -134,7 +180,7 @@ class OAuthFlow {
           'login.microsoftonline.com',
           '/common/oauth2/v2.0/authorize',
           {
-            'client_id': config.microsoftClientId,
+            'client_id': config.clientIdFor(MailProvider.microsoft),
             'response_type': 'code',
             'redirect_uri': config.redirectUri.toString(),
             'response_mode': 'query',
@@ -150,7 +196,7 @@ class OAuthFlow {
           'accounts.google.com',
           '/o/oauth2/v2/auth',
           {
-            'client_id': config.googleClientId,
+            'client_id': config.clientIdFor(MailProvider.google),
             'response_type': 'code',
             'redirect_uri': config.redirectUri.toString(),
             'scope': googleScopes.join(' '),
@@ -166,10 +212,10 @@ class OAuthFlow {
     };
   }
 
-  Future<({HttpServer server, Completer<String> completer})> _listenForCode(
+  Future<HttpServer> _listenForCode(
     String expectedState,
+    Completer<String> completer,
   ) async {
-    final completer = Completer<String>();
     final server = await HttpServer.bind(
       InternetAddress.loopbackIPv4,
       config.redirectPort,
@@ -177,71 +223,43 @@ class OAuthFlow {
     server.listen((request) async {
       try {
         final params = request.uri.queryParameters;
-        if (params['state'] != expectedState) {
-          request.response
-            ..statusCode = 400
-            ..headers.contentType = ContentType.html
-            ..write(
-              '<!doctype html><html><body><p>Sign-in state did not match. Close this tab and try Connect again in I\'ve Moved.</p></body></html>',
-            )
-            ..close();
-          if (!completer.isCompleted) {
-            completer.completeError(const OAuthException('state_mismatch'));
-          }
-          return;
-        }
         final error = params['error'];
-        if (error != null) {
-          final description = params['error_description'] ?? '';
-          final subcode = params['error_subcode'] ?? '';
-          final code = classifyOauthDenial(
-            error: error,
-            description: description,
-            subcode: subcode,
-          );
-          final html = code == 'admin_consent'
-              ? '<!doctype html><html><body><p>Your school or work IT must approve this app. Close this tab and return to I\'ve Moved for what to do next.</p></body></html>'
-              : '<!doctype html><html><body><p>Authorization was denied. Close this tab and return to I\'ve Moved.</p></body></html>';
-          request.response
-            ..statusCode = 400
-            ..headers.contentType = ContentType.html
-            ..write(html)
-            ..close();
-          if (!completer.isCompleted) {
-            completer.completeError(
-              OAuthException(code, description.isEmpty ? error : description),
-            );
-          }
-          return;
-        }
-        final code = params['code'];
-        if (code == null || code.isEmpty) {
-          request.response
-            ..statusCode = 400
-            ..headers.contentType = ContentType.html
-            ..write(
-              '<!doctype html><html><body><p>Missing authorization code. Close this tab and try Connect again in I\'ve Moved.</p></body></html>',
-            )
-            ..close();
-          if (!completer.isCompleted) {
-            completer.completeError(const OAuthException('missing_code'));
-          }
-          return;
-        }
+        final html = error != null &&
+                classifyOauthDenial(
+                      error: error,
+                      description: params['error_description'],
+                      subcode: params['error_subcode'],
+                    ) ==
+                    'admin_consent'
+            ? '<!doctype html><html><body><p>Your school or work IT must approve this app. Close this tab and return to I\'ve Moved for what to do next.</p></body></html>'
+            : error != null
+                ? '<!doctype html><html><body><p>Authorization was denied. Close this tab and return to I\'ve Moved.</p></body></html>'
+                : params['state'] != expectedState
+                    ? '<!doctype html><html><body><p>Sign-in state did not match. Close this tab and try Connect again in I\'ve Moved.</p></body></html>'
+                    : (params['code'] == null || params['code']!.isEmpty)
+                        ? '<!doctype html><html><body><p>Missing authorization code. Close this tab and try Connect again in I\'ve Moved.</p></body></html>'
+                        : '<!doctype html><html><body><p>Signed in. You can close this tab and return to I\'ve Moved.</p></body></html>';
+        final failed = error != null ||
+            params['state'] != expectedState ||
+            params['code'] == null ||
+            params['code']!.isEmpty;
         request.response
+          ..statusCode = failed ? 400 : 200
           ..headers.contentType = ContentType.html
-          ..write(
-            '<!doctype html><html><body><p>Signed in. You can close this tab and return to I\'ve Moved.</p></body></html>',
-          )
+          ..write(html)
           ..close();
-        if (!completer.isCompleted) completer.complete(code);
+        completeOauthRedirect(
+          params: params,
+          expectedState: expectedState,
+          completer: completer,
+        );
       } catch (error, stack) {
         if (!completer.isCompleted) {
           completer.completeError(error, stack);
         }
       }
     });
-    return (server: server, completer: completer);
+    return server;
   }
 
   Future<MailTokens> _exchange(
@@ -255,11 +273,8 @@ class OAuthFlow {
       MailProvider.google => 'https://oauth2.googleapis.com/token',
       _ => _imapOnly(),
     };
-    final clientId = switch (provider) {
-      MailProvider.microsoft => config.microsoftClientId,
-      MailProvider.google => config.googleClientId,
-      _ => _imapOnly(),
-    };
+    final clientId = config.clientIdFor(provider);
+    if (clientId.isEmpty) _imapOnly();
     final response = await http.send(
       MailHttpRequest(
         method: 'POST',

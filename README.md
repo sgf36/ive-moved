@@ -1,10 +1,12 @@
 # I've Moved
 
-A Windows and Mac desktop app that coaches someone through leaving an old
-email address. Guided migration, not an unattended login changer.
+A Windows, Mac, iPad, and Android tablet app that coaches someone through
+leaving an old email address. Guided migration, not an unattended login changer.
 
-- **Microsoft Store** listing `9MW1D42X75SR`
+- **Microsoft Store** listing `9MW1D42X75SR` (desktops and Windows tablets)
 - **Mac App Store** bundle `com.ivemoved.app` (team `7WA4F8P743`)
+- **App Store iOS** same bundle, **iPad only** (not iPhone)
+- **Google Play** application id `com.ivemoved.app` (phones + tablets)
 - Paid run product id `com.ivemoved.app.run`
 
 ## Build
@@ -17,8 +19,10 @@ flutter test
 flutter build windows --release
 ```
 
-Mac App Store packaging is **GitHub Actions on `macos-latest`**, not a Mac
-on the desk. See [`packaging/mas/CI-MAS-SETUP.md`](packaging/mas/CI-MAS-SETUP.md).
+Store packaging is **GitHub Actions**, not a Mac on the desk.
+
+- Mac App Store: [`packaging/mas/CI-MAS-SETUP.md`](packaging/mas/CI-MAS-SETUP.md)
+- iPad / Android tablets: [`packaging/tablet/CI-TABLET-SETUP.md`](packaging/tablet/CI-TABLET-SETUP.md)
 
 ## Store screenshots
 

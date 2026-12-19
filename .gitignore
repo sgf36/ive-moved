@@ -43,6 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+android/key.properties
+ios/ExportOptions.plist
 
 # Generated store packages and captures (rebuild locally / in CI)
 /dist_mas/

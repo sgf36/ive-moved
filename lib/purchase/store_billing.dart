@@ -12,6 +12,9 @@ abstract class StoreBilling {
 
   /// Completes with a purchase when the store confirms, or null on cancel/error.
   Future<PurchaseDetails?> buy(ProductDetails product);
+
+  /// Store IDs the signed-in account already owns (paid, restored, or promo).
+  Future<Set<String>> ownedProductIds();
 }
 
 class FlutterStoreBilling implements StoreBilling {
@@ -75,6 +78,41 @@ class FlutterStoreBilling implements StoreBilling {
         return null;
       },
     );
+  }
+
+  @override
+  Future<Set<String>> ownedProductIds() async {
+    final owned = <String>{};
+    final completer = Completer<Set<String>>();
+    late final StreamSubscription<List<PurchaseDetails>> sub;
+    sub = _iap.purchaseStream.listen(
+      (purchases) {
+        for (final purchase in purchases) {
+          if (purchase.status == PurchaseStatus.purchased ||
+              purchase.status == PurchaseStatus.restored) {
+            owned.add(purchase.productID);
+          }
+        }
+        if (!completer.isCompleted) completer.complete(Set.of(owned));
+      },
+      onError: (Object _, StackTrace _) {
+        if (!completer.isCompleted) completer.complete(Set.of(owned));
+      },
+    );
+    try {
+      await _iap.restorePurchases();
+    } catch (_) {
+      await sub.cancel();
+      return owned;
+    }
+    try {
+      return await completer.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => Set.of(owned),
+      );
+    } finally {
+      await sub.cancel();
+    }
   }
 }
 

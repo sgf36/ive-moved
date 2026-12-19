@@ -51,6 +51,8 @@ class AppConfig {
     final base = production;
     final ms = env['IM_MS_CLIENT_ID']?.trim();
     final google = env['IM_GOOGLE_CLIENT_ID']?.trim();
+    final googleIos = env['IM_GOOGLE_IOS_CLIENT_ID']?.trim();
+    final googleAndroid = env['IM_GOOGLE_ANDROID_CLIENT_ID']?.trim();
     final playbook = env['IM_PLAYBOOK_URL']?.trim();
     final storeId = env['IM_MS_STORE_PRODUCT_ID']?.trim();
     return AppConfig(
@@ -60,6 +62,13 @@ class AppConfig {
         googleClientId: (google != null && google.isNotEmpty)
             ? google
             : base.oauth.googleClientId,
+        googleIosClientId: (googleIos != null && googleIos.isNotEmpty)
+            ? googleIos
+            : base.oauth.googleIosClientId,
+        googleAndroidClientId:
+            (googleAndroid != null && googleAndroid.isNotEmpty)
+                ? googleAndroid
+                : base.oauth.googleAndroidClientId,
       ),
       playbookBaseUrl: (playbook != null && playbook.isNotEmpty)
           ? playbook

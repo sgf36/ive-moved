@@ -1,0 +1,364 @@
+"""Upload the current Store MSIX, listing text, and screenshots, then commit.
+
+Rebuild the MSIX first (`flutter build windows --release` then
+`dart run msix:create --store --build-windows false`). This submission is
+the first one; the previous CommitFailed draft was deleted.
+
+  py packaging/certify_submission.py           # 51 locales, then commit
+  py packaging/certify_submission.py --english-only
+
+If a 51-locale commit hits InvalidState, the script retries English only.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import sys
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from submit_app import APP_ID, Client, OUT_DIR, get_token
+
+ROOT = Path(__file__).resolve().parent
+MSIX = ROOT / "store_app" / "IveMoved.msix"
+LISTINGS_PATH = ROOT / "store_app" / "listings.json"
+SHOTS = ROOT / "store_app" / "screenshots"
+IMPORT_IMAGES = ROOT / "store_app" / "listing_import" / "images"
+STAGE1_IMAGES = ROOT / "store_app" / "listing_import_stage1" / "images"
+STAGES = ("start", "run", "account", "mailbox", "purchase")
+CAPTIONS = {
+    "start": "Name the old address and the new one.",
+    "run": "See every login that still uses the old address.",
+    "account": "Change one account, one approved step at a time.",
+    "mailbox": "Connect the mailbox that is shutting down.",
+    "purchase": "Unlock the guided 90-day run for that address.",
+}
+FEATURES = [
+    "Connect a mailbox or paste a password-manager CSV",
+    "Guided 90-day run for one old address",
+    "Open change-email pages one approved step at a time",
+    "Mail and passwords stay on this computer",
+]
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def upload_zip(url: str, files: list[tuple[str, Path]]) -> None:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
+        for i, (name, path) in enumerate(files, 1):
+            zf.write(path, name)
+            if i == 1 or i % 50 == 0 or i == len(files):
+                log(f"  zipped {i}/{len(files)} {name}")
+    payload = buf.getvalue()
+    log(f"  zip {len(payload)} bytes, uploading...")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        method="PUT",
+        headers={
+            "x-ms-blob-type": "BlockBlob",
+            "Content-Type": "application/octet-stream",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=600) as r:
+        log(f"  Upload HTTP {r.status}")
+
+
+def shot_path(pc_code: str, pack_key: str, stage: str) -> Path:
+    for candidate in (
+        SHOTS / pack_key / f"{stage}.png",
+        SHOTS / pc_code / f"{stage}.png",
+        IMPORT_IMAGES / f"{pc_code}_{stage}.png",
+        STAGE1_IMAGES / f"{pc_code}_{stage}.png",
+        SHOTS / "en" / f"{stage}.png",
+        IMPORT_IMAGES / f"en-us_{stage}.png",
+        STAGE1_IMAGES / f"en-us_{stage}.png",
+    ):
+        if candidate.is_file():
+            return candidate
+    raise SystemExit(f"Missing screenshot {pc_code}/{stage}")
+
+
+def keywords(listing: dict) -> list[str]:
+    raw = listing.get("keywords")
+    if isinstance(raw, list):
+        items = [str(k).strip() for k in raw if str(k).strip()]
+    else:
+        items = [k.strip() for k in str(raw or "").split(",") if k.strip()]
+    return items[:7]
+
+
+def base_listing(listing: dict, images: list[dict]) -> dict:
+    return {
+        "description": listing["description"],
+        "shortDescription": listing["shortDescription"],
+        "title": listing["title"],
+        "keywords": keywords(listing),
+        "privacyPolicy": listing["privacyPolicyUrl"],
+        "supportContact": listing.get("supportContact", "Apps@spencerfields.com"),
+        "copyrightAndTrademarkInfo": "© Spencer Fields",
+        "additionalLicenseTerms": "",
+        "websiteUrl": "",
+        "features": FEATURES,
+        "images": images,
+    }
+
+
+def build_listings(
+    locales: list[str], listings: dict[str, dict]
+) -> tuple[dict[str, dict], list[tuple[str, Path]]]:
+    payload: dict[str, dict] = {}
+    files: dict[str, Path] = {}
+    for pc_code in locales:
+        listing = listings[pc_code]
+        pack = listing.get("packKey", "en")
+        images = []
+        for stage in STAGES:
+            name = f"{pc_code}_{stage}.png"
+            path = shot_path(pc_code, pack, stage)
+            files[name] = path
+            images.append(
+                {
+                    "fileName": name,
+                    "fileStatus": "PendingUpload",
+                    # "Screenshot" is Partner Center Desktop (Windows PCs and tablets).
+                    # Never XboxScreenshot / HoloLensScreenshot / MobileScreenshot.
+                    "imageType": "Screenshot",
+                    "description": CAPTIONS[stage],
+                }
+            )
+        payload[pc_code] = {"baseListing": base_listing(listing, images), "platformOverrides": {}}
+    return payload, list(files.items())
+
+
+def wait_commit(client: Client, pend: str) -> dict:
+    deadline = time.time() + 900
+    last = {}
+    while time.time() < deadline:
+        time.sleep(20)
+        last = client.get(f"/applications/{APP_ID}/submissions/{pend}/status")
+        state = last.get("status", "Unknown")
+        log(f"  Status: {state}")
+        if state == "CommitStarted":
+            continue
+        if state in (
+            "PreProcessing",
+            "Certification",
+            "Publishing",
+            "Published",
+            "PendingPublication",
+            "Release",
+        ):
+            return last
+        if "Failed" in str(state):
+            return last
+    raise SystemExit("Timed out waiting for commit")
+
+
+def attach_msix(sub: dict, msix: Path) -> None:
+    packages = []
+    for pkg in sub.get("applicationPackages") or []:
+        if pkg.get("id"):
+            pkg = dict(pkg)
+            pkg["fileStatus"] = "PendingDelete"
+            packages.append(pkg)
+    packages.append(
+        {
+            "fileName": msix.name,
+            "fileStatus": "PendingUpload",
+            "minimumDirectXVersion": "None",
+            "minimumSystemRam": "None",
+        }
+    )
+    sub["applicationPackages"] = packages
+
+
+def desktop_only_listings(listing_payload: dict) -> dict:
+    """Drop Xbox / Holo / Mobile / Surface Hub shots; keep Desktop Screenshot only."""
+    cleaned: dict[str, dict] = {}
+    for lang, listing in listing_payload.items():
+        base = dict((listing or {}).get("baseListing") or {})
+        images = []
+        for im in base.get("images") or []:
+            kind = str(im.get("imageType") or "")
+            if kind in ("XboxScreenshot", "HoloLensScreenshot", "MobileScreenshot", "SurfaceHubScreenshot"):
+                continue
+            item = dict(im)
+            item["imageType"] = "Screenshot"
+            images.append(item)
+        base["images"] = images
+        cleaned[lang] = {"baseListing": base, "platformOverrides": {}}
+    return cleaned
+
+
+def prepare_submission(sub: dict, listing_payload: dict, privacy: str) -> None:
+    # Dawnlist (published Productivity + IAP on this account) is the template.
+    sub["listings"] = desktop_only_listings(listing_payload)
+    sub["visibility"] = "Public"
+    sub["targetPublishMode"] = "Immediate"
+    sub["applicationCategory"] = "Productivity"
+    sub["hasExternalInAppProducts"] = True
+    sub["enterpriseLicensing"] = "Online"
+    sub["hardwarePreferences"] = ["Touch", "Keyboard", "Mouse"]
+    sub["automaticBackupEnabled"] = True
+    sub["canInstallOnRemovableMedia"] = True
+    sub["isGameDvrEnabled"] = False
+    sub["meetAccessibilityGuidelines"] = False
+    sub["allowTargetFutureDeviceFamilies"] = {
+        "Desktop": True,
+        "Mobile": False,
+        "Xbox": False,
+        "Holographic": False,
+    }
+    sub["allowMicrosoftDecideAppAvailabilityToFutureDeviceFamilies"] = True
+    sub["gamingOptions"] = [
+        {
+            "genres": [],
+            "isLocalMultiplayer": False,
+            "isLocalCooperative": False,
+            "isOnlineMultiplayer": False,
+            "isOnlineCooperative": False,
+            "isBroadcastingPrivilegeGranted": True,
+            "isCrossPlayEnabled": False,
+            "kinectDataForExternal": "Disabled",
+        }
+    ]
+    sub["notesForCertification"] = (
+        "I've Moved is a guided email-migration utility. Mail stays on device. "
+        "Paid guided run is a durable Store add-on (IveMovedInAppPurchase). "
+        "The package is Windows.Desktop, including touchscreen PCs and Windows "
+        "tablets (Surface). iPad is a separate App Store iOS binary; Android "
+        "tablets are a separate Play package. OAuth on this Windows package "
+        "uses loopback PKCE. Privacy: " + privacy
+    )
+    sub["pricing"] = {
+        "trialPeriod": "NoFreeTrial",
+        "marketSpecificPricings": {"LB": "NotAvailable", "EH": "NotAvailable"},
+        "sales": [],
+        "priceId": "Free",
+        "isAdvancedPricingModel": True,
+    }
+
+
+def put_and_commit(
+    client: Client,
+    sub: dict,
+    pend: str,
+    listing_payload: dict,
+    files: list[tuple[str, Path]],
+    privacy: str,
+) -> dict:
+    prepare_submission(sub, listing_payload, privacy)
+    log(f"PUT {len(listing_payload)} listing(s), {len(files)} zip file(s)...")
+    updated = client.put(f"/applications/{APP_ID}/submissions/{pend}", sub)
+    upload_url = updated.get("fileUploadUrl") or sub.get("fileUploadUrl")
+    if not upload_url:
+        refreshed = client.get(f"/applications/{APP_ID}/submissions/{pend}")
+        upload_url = refreshed["fileUploadUrl"]
+    log(f"Uploading zip ({len(files)} files)...")
+    upload_zip(upload_url, files)
+    log("Committing for certification...")
+    client.post(f"/applications/{APP_ID}/submissions/{pend}/commit")
+    return wait_commit(client, pend)
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--english-only", action="store_true")
+    p.add_argument("--dry-run", action="store_true")
+    args = p.parse_args()
+
+    meta = json.loads(LISTINGS_PATH.read_text(encoding="utf-8"))
+    listings: dict[str, dict] = meta["listings"]
+    locales = ["en-us"] if args.english_only else ["en-us"] + sorted(
+        k for k in listings if k != "en-us"
+    )
+    listing_payload, files = build_listings(locales, listings)
+    if not MSIX.is_file():
+        raise SystemExit(f"MSIX missing: {MSIX}. Rebuild it before certifying.")
+    files = [(MSIX.name, MSIX), *files]
+    privacy = meta.get("privacyPolicyUrl") or listings["en-us"]["privacyPolicyUrl"]
+    log(f"Prepared {len(locales)} locales, {len(files)} zip entries, MSIX {MSIX.stat().st_size} bytes")
+    if args.dry_run:
+        return 0
+
+    log("Requesting Partner Center token...")
+    client = Client(get_token())
+    log("Token ok")
+    app = client.get(f"/applications/{APP_ID}")
+    pend = (app.get("pendingApplicationSubmission") or {}).get("id")
+    if pend:
+        current = client.get(f"/applications/{APP_ID}/submissions/{pend}")
+        state = str(current.get("status") or "")
+        log(f"Existing submission {pend} status={state}")
+        if "Failed" in state or state in ("CommitStarted", "Canceled"):
+            log("  Deleting locked submission so Properties/Pricing can be PUT...")
+            client.delete(f"/applications/{APP_ID}/submissions/{pend}")
+            pend = None
+    if not pend:
+        log("Creating submission...")
+        created = client.post(f"/applications/{APP_ID}/submissions")
+        pend = created["id"]
+    log(f"Submission {pend}")
+    sub = client.get(f"/applications/{APP_ID}/submissions/{pend}")
+    log(f"  current status={sub.get('status')} packages={len(sub.get('applicationPackages') or [])}")
+    attach_msix(sub, MSIX)
+
+    snap_path = OUT_DIR / "draft_submission.json"
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    try:
+        status = put_and_commit(client, sub, pend, listing_payload, files, privacy)
+    except RuntimeError as e:
+        log(f"PUT/commit error: {e}")
+        status = {"status": "CommitFailed", "statusDetails": {"errors": [{"details": str(e)}]}}
+
+    state = status.get("status")
+    details = status.get("statusDetails") or {}
+    log(json.dumps(details, indent=2, default=str)[:4000])
+
+    if state and "Failed" in str(state) and not args.english_only and len(locales) > 1:
+        log("Retrying English-only (atomic-batch / InvalidState workaround)...")
+        if "CommitFailed" in str(state) or "Cannot update" in json.dumps(details):
+            log("  Deleting CommitFailed submission and creating a new one...")
+            client.delete(f"/applications/{APP_ID}/submissions/{pend}")
+            created = client.post(f"/applications/{APP_ID}/submissions")
+            pend = created["id"]
+            log(f"  New submission {pend}")
+        sub = client.get(f"/applications/{APP_ID}/submissions/{pend}")
+        attach_msix(sub, MSIX)
+        en_payload, en_shots = build_listings(["en-us"], listings)
+        en_files = [(MSIX.name, MSIX), *en_shots]
+        status = put_and_commit(client, sub, pend, en_payload, en_files, privacy)
+        state = status.get("status")
+        details = status.get("statusDetails") or {}
+        log(json.dumps(details, indent=2, default=str)[:4000])
+        locales = ["en-us"]
+        files = en_files
+
+    snap = {
+        "appId": APP_ID,
+        "submissionId": pend,
+        "listingLocales": locales,
+        "screenshotCount": len(files),
+        "committed": bool(state) and "Failed" not in str(state),
+        "status": state,
+        "lastStatusDetails": details,
+    }
+    snap_path.write_text(json.dumps(snap, indent=2, default=str), encoding="utf-8")
+    log(f"Saved {snap_path}")
+    if not snap["committed"]:
+        raise SystemExit(f"Commit did not succeed: {state}")
+    log("Commit accepted for processing.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
