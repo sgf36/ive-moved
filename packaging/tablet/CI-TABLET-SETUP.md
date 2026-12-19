@@ -26,29 +26,55 @@ chat.
 Team `7WA4F8P743`. Devices: **iPad only** (`TARGETED_DEVICE_FAMILY = 2`). Not iPhone.
 OAuth callback: `com.ivemoved.app://oauth/callback`.
 
-In Apple Developer / App Store Connect:
+### Portal state (19 Dec 2026)
 
-1. **App ID** `com.ivemoved.app` — reuse the Mac id if the portal lets you add
-   the iOS platform to the same App Store Connect record (Mac + iPad purchase).
-   Otherwise create an iOS app with that bundle id. In App Store Connect the
-   iOS record must be **iPad only**, not iPhone, not Universal iPhone+iPad.
-2. Enable **Sign in with Apple** only if you add it later. Not required now.
-3. **App Store iOS distribution** provisioning profile for that App ID + the
-   Apple Distribution cert (same team cert as EasyPost mobile).
-4. IAP `com.ivemoved.app.run` if this is a new ASC iOS record.
-5. iPad screenshots in App Store Connect (separate from the 1440×900 Mac shots).
+| Item | Value |
+|---|---|
+| ASC app (shared with Mac) | `6848817079` |
+| Bundle ID | `com.ivemoved.app` / Developer `NX27K3FUJH` / platform **UNIVERSAL** |
+| IOS version 1.0 | `3bb86d17-0c54-4bad-9d3d-513060eaf64b` PREPARE_FOR_SUBMISSION |
+| MAC_OS version 1.0 | `6b86d15e-5551-43cf-afc1-e21d69828b8b` (do not touch from tablet work) |
+| IAP (shared) | `com.ivemoved.app.run` / `6849589609` READY_TO_SUBMIT |
+| appInfo (shared age/privacy) | `1b33fa59-b340-4ffe-b905-2249269e7afe` FOUR_PLUS |
+| Privacy URL | `https://ive-moved-playbook.sgf36.workers.dev/privacy` |
+| IOS_APP_STORE profile | **I've Moved iOS** / `LS2F7RMQLD` ACTIVE |
+| Distribution cert | `4BX6KZ5K6Y` (Apple Distribution, expires 2027-09-09) |
+| Profile file | `…\Apps\Claude MacOS\signing\IveMoved_iOS.mobileprovision` |
 
-Secrets (`sgf36/ive-moved`), same pattern as EasyPost mobile:
+Apple allowed **adding the IOS platform to the existing ASC app** (universal
+purchase with Mac). No second app record. iPad-only is enforced by the binary
+(`TARGETED_DEVICE_FAMILY = 2`), not a separate ASC platform string (platform
+is still `IOS`).
+
+Fill listing: `py packaging/tablet/fill_ios_listing.py` (34 ASC locales from
+`packaging/mas/listings.json`; does not Submit). Recreate profile if needed:
+`py packaging/tablet/_create_ios_profile.py`. Probe: `py packaging/mas/_ios_state.py`.
+
+### Screenshots (required)
+
+- Display type **`APP_IPAD_PRO_3GEN_129`** (13″ / 12.9″ iPad Pro).
+- Accepted sizes: **2064×2752** or **2048×2732** portrait; landscape swapped.
+- Apple scales down for smaller iPads. Do **not** reuse 1440×900 Mac
+  `APP_DESKTOP` shots. iPhone screenshot sets are not required for an
+  iPad-only binary.
+
+### Secrets (`sgf36/ive-moved`)
+
+Same pattern as EasyPost mobile. Spencer sets these himself — never pipe a
+password through an agent `gh secret set`.
 
 ```powershell
 gh secret set IOS_P12_BASE64 -R sgf36/ive-moved                 # Apple Distribution .p12, base64
 gh secret set IOS_P12_PASSWORD -R sgf36/ive-moved               # p12 export password
 gh secret set IOS_PROVISION_PROFILE_BASE64 -R sgf36/ive-moved   # .mobileprovision, base64
-gh secret set IOS_PROVISION_PROFILE_NAME -R sgf36/ive-moved     # exact profile name
+gh secret set IOS_PROVISION_PROFILE_NAME -R sgf36/ive-moved     # I've Moved iOS
 ```
 
 `APPLE_TEAM_ID` and the ASC API key (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
 `ASC_API_KEY_P8_BASE64`) are already set for the Mac job. Reuse them.
+
+Do **not** dispatch `upload_ios=true` until Spencer says so (needs
+`app-store` environment approval; competes with in-flight MAS runners).
 
 ## Android (phones + tablets)
 
