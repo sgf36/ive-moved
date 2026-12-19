@@ -128,14 +128,48 @@ def attach_build(build: dict) -> None:
         raise SystemExit(f"attach {st}: {errs(d)}")
 
 
+IAP_VERSION = "f62fda27-d99b-4a05-b63a-0c009ff6ceb1"
+
+
 def iap_ready() -> None:
     st, d = call("GET", f"inAppPurchases/{IAP}", version="v2")
     if st != 200:
         raise SystemExit(f"iap {st}: {errs(d)}")
     state = (d.get("data") or {}).get("attributes", {}).get("state")
     print(f"iap {IAP} {state}")
-    if state != "READY_TO_SUBMIT":
+    if state not in ("READY_TO_SUBMIT", "WAITING_FOR_REVIEW", "IN_REVIEW"):
         raise SystemExit(f"IAP is {state}, not READY_TO_SUBMIT")
+
+
+def iap_version_id() -> str:
+    st, d = call(
+        "POST",
+        "inAppPurchaseVersions",
+        {
+            "data": {
+                "type": "inAppPurchaseVersions",
+                "relationships": {
+                    "inAppPurchase": {
+                        "data": {"type": "inAppPurchases", "id": IAP}
+                    }
+                },
+            }
+        },
+    )
+    if st in (200, 201):
+        return d["data"]["id"]
+    detail = errs(d)
+    if st == 409 and "inflight version with id" in detail:
+        marker = "id '"
+        start = detail.find(marker)
+        if start != -1:
+            start += len(marker)
+            end = detail.find("'", start)
+            if end != -1:
+                return detail[start:end]
+    if IAP_VERSION:
+        return IAP_VERSION
+    raise SystemExit(f"iap version {st}: {detail}")
 
 
 def add_item(sub_id: str, kind: str, type_name: str, ident: str, label: str) -> None:
@@ -155,7 +189,8 @@ def add_item(sub_id: str, kind: str, type_name: str, ident: str, label: str) -> 
         if st in (200, 201):
             print(f"add {label} -> {st}")
             return
-        if st == 409 and "already added" in (errs(d) or "").lower():
+        msg = (errs(d) or "").lower()
+        if st == 409 and ("already" in msg or "inflight" in msg):
             print(f"add {label} -> already there")
             return
         print(f"add {label} -> {st} (attempt {attempt})  {errs(d)}")
@@ -182,7 +217,11 @@ def submit() -> int:
     ]
     if open_subs:
         sub_id = open_subs[0]["id"]
-        print(f"reusing open submission {sub_id}")
+        state = (open_subs[0].get("attributes") or {}).get("state")
+        print(f"reusing open submission {sub_id} {state}")
+        if state in ("WAITING_FOR_REVIEW", "IN_REVIEW"):
+            print("already with App Review — not submitting again")
+            return 0
     else:
         st, d = call(
             "POST",
@@ -203,7 +242,13 @@ def submit() -> int:
         print(f"created submission {sub_id}")
 
     add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "version 1.0")
-    add_item(sub_id, "inAppPurchaseV2", "inAppPurchases", IAP, "com.ivemoved.app.run")
+    add_item(
+        sub_id,
+        "inAppPurchaseVersion",
+        "inAppPurchaseVersions",
+        iap_version_id(),
+        "com.ivemoved.app.run",
+    )
 
     st, got = call("GET", f"reviewSubmissions/{sub_id}/items?limit=20")
     on_it = len(got.get("data") or [])
