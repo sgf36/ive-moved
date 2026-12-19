@@ -36,7 +36,7 @@ OAuth callback: `com.ivemoved.app://oauth/callback`.
 | MAC_OS version 1.0 | `6b86d15e-5551-43cf-afc1-e21d69828b8b` (do not touch from tablet work) |
 | IAP (shared) | `com.ivemoved.app.run` / `6849589609` READY_TO_SUBMIT |
 | appInfo (shared age/privacy) | `1b33fa59-b340-4ffe-b905-2249269e7afe` FOUR_PLUS |
-| Privacy URL | `https://ive-moved-playbook.sgf36.workers.dev/privacy` |
+| Privacy URL | `https://ivemoved.spencerfields.com/privacy.html` |
 | IOS_APP_STORE profile | **I've Moved iOS** / `LS2F7RMQLD` ACTIVE |
 | Distribution cert | `4BX6KZ5K6Y` (Apple Distribution, expires 2027-09-09) |
 | Profile file | `…\Apps\Claude MacOS\signing\IveMoved_iOS.mobileprovision` |
@@ -116,17 +116,21 @@ redirect `com.ivemoved.app://oauth/callback` on **Mobile and desktop application
 
 Still open: Google **Android** client when Play is set up.
 
-#### 5. Later — IPA / TestFlight (not yet)
+#### 5. IPA + Submit — **done 19 Dec 2026**
 
-Only after secrets are set **and** you say so in chat (and MAS runners are
-clear):
+- GitHub run `50531734303`: signed IPA uploaded (build **21** VALID).
+- Screenshots run `50531709186` → uploaded to all 34 ASC locales.
+- `py packaging/tablet/submit_ios_for_review.py` → submission
+  `88de3b93-dd4d-4643-a694-709c2412bb04` **WAITING_FOR_REVIEW** (iOS version
+  1.0 + build 21). Shared IAP was already in review with Mac.
+
+Re-upload later:
 
 ```powershell
 gh workflow run Build -R sgf36/ive-moved -f build_ios=true -f upload_ios=true
+# Approve app-store if GitHub asks, then:
+py packaging/tablet/submit_ios_for_review.py
 ```
-
-Approve the `app-store` environment when GitHub asks. **Do not** Submit for
-App Review.
 
 ## Android (phones + tablets)
 
