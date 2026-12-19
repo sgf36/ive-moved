@@ -48,6 +48,7 @@ void main() {
 
     expect(find.text('Where should mail go?'), findsOneWidget);
     expect(find.text('Start this move'), findsOneWidget);
+    expect(find.byKey(const Key('move-rail')), findsOneWidget);
     expect(find.textContaining('\$49.99'), findsOneWidget);
     expect(find.textContaining('£49.99'), findsNothing);
   });

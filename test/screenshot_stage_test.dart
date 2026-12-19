@@ -65,10 +65,13 @@ Future<void> _pumpStage(WidgetTester tester, String stage) async {
 }
 
 void main() {
-  testWidgets('screenshot start shows the first-run form', (tester) async {
+  testWidgets('screenshot start shows the form in the desktop shell', (
+    tester,
+  ) async {
     await _pumpStage(tester, 'start');
     expect(find.text('Start this move'), findsOneWidget);
     expect(find.text('GitHub'), findsNothing);
+    expect(find.byKey(const Key('move-rail')), findsOneWidget);
   });
 
   testWidgets('screenshot run shows the inventory', (tester) async {
@@ -90,5 +93,37 @@ void main() {
   testWidgets('screenshot purchase shows the paywall', (tester) async {
     await _pumpStage(tester, 'purchase');
     expect(find.textContaining('\$49.99'), findsOneWidget);
+  });
+
+  Future<void> expectGuideRightOf(WidgetTester tester, Finder work) async {
+    final workRect = tester.getRect(work);
+    final guide = tester.getRect(find.text('How an email move works'));
+    expect(guide.left, greaterThan(workRect.left));
+  }
+
+  testWidgets('start walkthrough sits to the right of the form', (tester) async {
+    await _pumpStage(tester, 'start');
+    await expectGuideRightOf(tester, find.text('Where should mail go?'));
+  });
+
+  testWidgets('run walkthrough sits to the right of the inventory', (
+    tester,
+  ) async {
+    await _pumpStage(tester, 'run');
+    await expectGuideRightOf(tester, find.text('GitHub').first);
+  });
+
+  testWidgets('mailbox walkthrough sits to the right of connect', (
+    tester,
+  ) async {
+    await _pumpStage(tester, 'mailbox');
+    await expectGuideRightOf(tester, find.text('Connect a mailbox'));
+  });
+
+  testWidgets('purchase walkthrough sits to the right of the price', (
+    tester,
+  ) async {
+    await _pumpStage(tester, 'purchase');
+    await expectGuideRightOf(tester, find.text('Guided changes'));
   });
 }

@@ -97,6 +97,33 @@ void main() {
     expect(find.byKey(const Key('open-moves')), findsNothing);
   });
 
+  testWidgets('empty home on a wide window still uses the move rail', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1240, 840);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      IveMovedApp(
+        store: MemoryStore(),
+        aiKeyStore: MemoryAiKeyStore(),
+        aiTransport: _NoNetworkTransport(),
+        mailHttp: _NoMailHttp(),
+        mailTokens: MemoryMailTokenStore(),
+        purchase: MemoryPurchaseService(),
+        priceSource: PriceSource(localeName: 'en_US'),
+        showDevelopmentNote: false,
+        showStartupAnimation: false,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('move-rail')), findsOneWidget);
+    expect(find.text('Where should mail go?'), findsOneWidget);
+    expect(find.text('How an email move works'), findsOneWidget);
+  });
+
   testWidgets('narrow window uses a drawer instead of the rail', (tester) async {
     await _pumpApp(tester, size: const Size(800, 1280));
     expect(find.byKey(const Key('open-moves')), findsOneWidget);

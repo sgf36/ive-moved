@@ -73,7 +73,7 @@ class _SettingsPageState extends State<SettingsPage> {
         provider.id == 'azure' ||
         provider.defaultBaseUrl.isEmpty;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 460),
+      constraints: Imoved.pane(windows: 460, mac: 560),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

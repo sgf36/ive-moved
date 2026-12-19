@@ -17,7 +17,8 @@ class StartPage extends StatefulWidget {
   final void Function(String oldEmail, String newEmail) onStart;
   final PriceSource priceSource;
 
-  /// First-run full-bleed composition: brand is the hero signal.
+  /// Empty home: slightly larger title. Chrome (rail / compact bar) already
+  /// carries the brand — this page does not centre a phone-width column.
   final bool hero;
 
   @override
@@ -83,6 +84,29 @@ class _StartPageState extends State<StartPage> {
         isEmail(_new.text) &&
         !sameAddress(_old.text, _new.text);
 
+    final intro = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.whereShouldMailGo,
+          style: Imoved.title.copyWith(
+            fontSize: widget.hero ? 32 : 28,
+            height: 1.12,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.tagline.replaceAll('\n', ' '),
+          style: Imoved.quiet.copyWith(fontSize: 15, height: 1.45),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.whereShouldMailGoBody,
+          style: Imoved.quiet.copyWith(fontSize: 15),
+        ),
+      ],
+    );
+
     final form = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -106,10 +130,13 @@ class _StartPageState extends State<StartPage> {
           onSubmitted: (_) => _submit(),
         ),
         const SizedBox(height: 28),
-        FilledButton(
-          key: const Key('start-move'),
-          onPressed: ready ? _submit : null,
-          child: Text(l10n.startThisMove),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            key: const Key('start-move'),
+            onPressed: ready ? _submit : null,
+            child: Text(l10n.startThisMove),
+          ),
         ),
         const SizedBox(height: 16),
         Text(
@@ -129,58 +156,16 @@ class _StartPageState extends State<StartPage> {
       ),
     );
 
-    if (widget.hero) {
-      return ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BrandMark(size: 56),
-            const SizedBox(height: 18),
-            Text(
-              l10n.tagline.replaceAll('\n', ' '),
-              style: Imoved.quiet.copyWith(fontSize: 15, height: 1.45),
-            ),
-            const SizedBox(height: 40),
-            Text(
-              l10n.whereShouldMailGo,
-              style: Imoved.title.copyWith(fontSize: 28, height: 1.15),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              l10n.whereShouldMailGoBody,
-              style: Imoved.quiet.copyWith(fontSize: 15),
-            ),
-            const SizedBox(height: 32),
-            form,
-            const SizedBox(height: 36),
-            guide,
-          ],
-        ),
-      );
-    }
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 480),
-      child: Column(
+    return WorkspaceWithGuide(
+      workspace: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.whereShouldMailGo,
-            style: Imoved.title.copyWith(fontSize: 32, height: 1.12),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.whereShouldMailGoBody,
-            style: Imoved.quiet.copyWith(fontSize: 15),
-          ),
-          const SizedBox(height: 28),
-          guide,
+          intro,
           const SizedBox(height: 32),
           form,
         ],
       ),
+      guide: guide,
     );
   }
 }

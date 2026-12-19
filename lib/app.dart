@@ -1319,11 +1319,10 @@ class _IveMovedAppState extends State<IveMovedApp> {
         final run = _selected;
         final account = _account;
         final open = run?.isOpenOn(_today) ?? false;
-        final firstRun = widget.screenshotStage == 'start' ||
-            (_runs.isEmpty &&
-                !_showingSettings &&
-                !_showingMailbox &&
-                (_showingStart || run == null));
+        final emptyHome = _runs.isEmpty &&
+            !_showingSettings &&
+            !_showingMailbox &&
+            (_showingStart || run == null);
 
         Widget page;
         if (_showingMailbox) {
@@ -1361,7 +1360,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
           page = StartPage(
             onStart: _start,
             priceSource: _price,
-            hero: firstRun,
+            hero: emptyHome,
           );
         } else if (account != null && _guided && open) {
           page = AccountPage(
@@ -1510,7 +1509,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
             switchOutCurve: Curves.easeIn,
             child: KeyedSubtree(
               key: ValueKey(
-                '$_showingMailbox$_showingSettings$_showingStart$_selectedId$_accountId$firstRun',
+                '$_showingMailbox$_showingSettings$_showingStart$_selectedId$_accountId$emptyHome',
               ),
               child: page,
             ),
@@ -1544,7 +1543,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
           _toTop();
         }
 
-        MoveRail moveRail({Key? key, double width = 236}) {
+        MoveRail moveRail({Key? key, double? width}) {
           return MoveRail(
             key: key,
             width: width,
@@ -1572,49 +1571,6 @@ class _IveMovedAppState extends State<IveMovedApp> {
               _scaffoldKey.currentState?.closeDrawer();
               _openSettings();
             },
-          );
-        }
-
-        // First-run: no sidebar — one centered composition (Linear/Notion style).
-        if (firstRun) {
-          return Scaffold(
-            body: AppCanvas(
-              child: Stack(
-                children: [
-                  Center(
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        40,
-                        80,
-                        40,
-                        72,
-                      ),
-                      child: content,
-                    ),
-                  ),
-                  PositionedDirectional(
-                    top: 8,
-                    end: 8,
-                    child: ShellChromeActions(
-                      onMailbox: _openMailbox,
-                      onSettings: _openSettings,
-                    ),
-                  ),
-                  if (_devNote && _guided)
-                    PositionedDirectional(
-                      top: 20,
-                      start: 24,
-                      child: Text(
-                        l10n.developmentNote,
-                        style: Imoved.label,
-                      ),
-                    ),
-                ],
-              ),
-            ),
           );
         }
 
@@ -1692,12 +1648,19 @@ class _IveMovedAppState extends State<IveMovedApp> {
                         ),
                       Expanded(
                         child: pageScroll(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            48,
-                            36,
-                            48,
-                            72,
-                          ),
+                          padding: Imoved.macShell
+                              ? const EdgeInsetsDirectional.fromSTEB(
+                                  40,
+                                  28,
+                                  44,
+                                  56,
+                                )
+                              : const EdgeInsetsDirectional.fromSTEB(
+                                  48,
+                                  36,
+                                  48,
+                                  72,
+                                ),
                         ),
                       ),
                     ],

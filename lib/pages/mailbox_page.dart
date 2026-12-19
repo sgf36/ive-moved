@@ -60,9 +60,17 @@ class MailboxPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 520),
-      child: Column(
+    return WorkspaceWithGuide(
+      guide: WalkthroughPanel(
+        title: l10n.howAMoveWorks,
+        compact: true,
+        steps: buildMoveWalkthrough(
+          l10n: l10n,
+          phase: GuidePhase.optionalRank,
+          hasAccounts: true,
+        ),
+      ),
+      workspace: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           QuietButton(label: l10n.backToApp, onPressed: onBack),
@@ -70,16 +78,6 @@ class MailboxPage extends StatelessWidget {
           Text(l10n.connectMailbox, style: Imoved.title),
           const SizedBox(height: 12),
           Text(l10n.connectMailboxBody, style: Imoved.quiet),
-          const SizedBox(height: 16),
-          WalkthroughPanel(
-            title: l10n.howAMoveWorks,
-            compact: true,
-            steps: buildMoveWalkthrough(
-              l10n: l10n,
-              phase: GuidePhase.optionalRank,
-              hasAccounts: true,
-            ),
-          ),
           const SizedBox(height: 16),
           Text(l10n.oauthPreferredNote, style: Imoved.label),
           const SizedBox(height: 8),

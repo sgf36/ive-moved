@@ -71,7 +71,7 @@ class MoveRail extends StatelessWidget {
     required this.onSelect,
     required this.onSettings,
     required this.onMailbox,
-    this.width = 236,
+    this.width,
   });
 
   final List<MigrationRun> runs;
@@ -82,20 +82,24 @@ class MoveRail extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onSettings;
   final VoidCallback onMailbox;
-  final double width;
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final topPad = 22.0 +
+        (Imoved.macShell
+            ? Imoved.macTitlebarInset
+            : 0.0);
     return SizedBox(
-      width: width,
+      width: width ?? Imoved.sidebarWidth,
       child: DecoratedBox(
         decoration: const BoxDecoration(
           color: Color(0xFF0B0B0E),
           border: Border(right: BorderSide(color: Imoved.line)),
         ),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 22, 12, 16),
+          padding: EdgeInsetsDirectional.fromSTEB(16, topPad, 12, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -188,7 +192,7 @@ class _RailNavState extends State<_RailNav> {
           borderRadius: BorderRadius.circular(10),
           hoverColor: Colors.transparent,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Imoved.minTap),
+            constraints: BoxConstraints(minHeight: Imoved.railRowMin),
             child: Padding(
             padding: const EdgeInsetsDirectional.symmetric(
               horizontal: 10,
@@ -278,7 +282,7 @@ class _MoveTileState extends State<_MoveTile> {
                   ),
                 ),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: Imoved.minTap),
+                constraints: BoxConstraints(minHeight: Imoved.railRowMin),
                 child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: 12,
@@ -369,6 +373,48 @@ class BackToAccounts extends StatelessWidget {
   }
 }
 
+/// Wide window: work on the left, walkthrough as a right-hand inspector.
+/// Below [Imoved.splitContent] it stacks (work, then guide) for tablets.
+class WorkspaceWithGuide extends StatelessWidget {
+  const WorkspaceWithGuide({
+    super.key,
+    required this.workspace,
+    required this.guide,
+    this.guideWidth = 360,
+  });
+
+  final Widget workspace;
+  final Widget guide;
+  final double guideWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= Imoved.splitContent;
+        if (wide) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: workspace),
+              const SizedBox(width: 32),
+              SizedBox(width: guideWidth, child: guide),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            workspace,
+            const SizedBox(height: 28),
+            guide,
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Soft canvas behind the main column — depth without card clutter.
 class AppCanvas extends StatelessWidget {
   const AppCanvas({super.key, required this.child});
@@ -430,7 +476,7 @@ class SurfacePanel extends StatelessWidget {
   }
 }
 
-/// Compact top actions for the first-run (no sidebar) layout.
+/// Mailbox and Settings icons for the compact top bar (drawer layout).
 class ShellChromeActions extends StatelessWidget {
   const ShellChromeActions({
     super.key,

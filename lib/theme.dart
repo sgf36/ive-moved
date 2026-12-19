@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +18,24 @@ abstract final class Imoved {
 
   /// Below this width the move list becomes a drawer (tablets, 2-in-1s).
   static const compactBreakpoint = 960.0;
+
+  /// Mac App Store chrome (Things / Craft / 1Password split-view), not Windows.
+  static bool get macShell =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+
+  /// Room for the traffic lights when the titlebar overlays the sidebar.
+  static const macTitlebarInset = 36.0;
+
+  static double get sidebarWidth => macShell ? 248.0 : 236.0;
+
+  static double get railRowMin => macShell ? 32.0 : minTap;
+
+  /// Start / mailbox two-column once the content pane is this wide.
+  static const splitContent = 720.0;
+
+  static BoxConstraints pane({required double windows, double mac = 680}) {
+    return BoxConstraints(maxWidth: macShell ? mac : windows);
+  }
 
   static const displayFamily = 'Georgia';
   static const displayFallback = <String>[
@@ -50,6 +69,10 @@ abstract final class Imoved {
     'Helvetica Neue',
     'Arial',
   ];
+
+  /// Same Georgia + dark palette as Windows; SF Pro is the Mac body face.
+  static String get uiFamilyForPlatform =>
+      macShell ? 'SF Pro Text' : uiFamily;
 
   static const title = TextStyle(
     fontFamily: uiFamily,
@@ -97,9 +120,12 @@ abstract final class Imoved {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      visualDensity: VisualDensity.standard,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      fontFamily: uiFamily,
+      visualDensity:
+          macShell ? VisualDensity.compact : VisualDensity.standard,
+      materialTapTargetSize: macShell
+          ? MaterialTapTargetSize.shrinkWrap
+          : MaterialTapTargetSize.padded,
+      fontFamily: uiFamilyForPlatform,
       scaffoldBackgroundColor: paper,
       // No ink ripple (desktop), but a filled highlight so a finger sees the press.
       splashFactory: NoSplash.splashFactory,

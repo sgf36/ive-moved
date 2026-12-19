@@ -176,9 +176,13 @@ class _AccountPageState extends State<AccountPage> {
     return Focus(
       autofocus: true,
       onKeyEvent: _onKey,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Column(
+      child: WorkspaceWithGuide(
+        guide: WalkthroughPanel(
+          title: l10n.howThisLoginWorks,
+          compact: true,
+          steps: buildLoginWalkthrough(l10n: l10n, account: account),
+        ),
+        workspace: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BackToAccounts(onBack: widget.onBack),
@@ -192,12 +196,6 @@ class _AccountPageState extends State<AccountPage> {
               style: Imoved.quiet,
             ),
             const SizedBox(height: 24),
-            WalkthroughPanel(
-              title: l10n.howThisLoginWorks,
-              compact: true,
-              steps: buildLoginWalkthrough(l10n: l10n, account: account),
-            ),
-            const SizedBox(height: 28),
             Text(
               l10n.whatHappened,
               style: const TextStyle(
@@ -790,9 +788,17 @@ class PurchasePage extends StatelessWidget {
         (storeDisplayPrice != null && storeDisplayPrice!.trim().isNotEmpty)
             ? storeDisplayPrice!.trim()
             : priceSource.formatted;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 460),
-      child: Column(
+    return WorkspaceWithGuide(
+      guide: WalkthroughPanel(
+        title: l10n.howAMoveWorks,
+        compact: true,
+        steps: buildMoveWalkthrough(
+          l10n: l10n,
+          phase: GuidePhase.workList,
+          hasAccounts: run.accounts.isNotEmpty,
+        ),
+      ),
+      workspace: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           BackToAccounts(onBack: onBack),

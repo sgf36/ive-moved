@@ -174,158 +174,161 @@ class _RunPageState extends State<RunPage>
     final activeBand = priorityBandsInOrder[_tabs.index];
     final activeAccounts = groups[activeBand]!;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.leavingDomain(domainOf(run.oldEmail)),
-            style: Imoved.title,
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.leavingDomain(domainOf(run.oldEmail)),
+          style: Imoved.title,
+        ),
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(
+            style: Imoved.body,
+            children: [
+              TextSpan(text: run.oldEmail),
+              TextSpan(text: '  →  ', style: Imoved.quiet),
+              TextSpan(text: run.newEmail),
+            ],
           ),
-          const SizedBox(height: 12),
-          Text.rich(
-            TextSpan(
-              style: Imoved.body,
-              children: [
-                TextSpan(text: run.oldEmail),
-                TextSpan(text: '  →  ', style: Imoved.quiet),
-                TextSpan(text: run.newEmail),
-              ],
-            ),
-          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          open
+              ? l10n.openThrough(formatDay(run.lastDay, locale))
+              : l10n.runEndedOn(formatDay(run.lastDay, locale)),
+          style: Imoved.quiet,
+        ),
+        if (run.accounts.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            open
-                ? l10n.openThrough(formatDay(run.lastDay, locale))
-                : l10n.runEndedOn(formatDay(run.lastDay, locale)),
+            l10n.progressSummary(run.recordedCount, run.accounts.length),
             style: Imoved.quiet,
           ),
-          if (run.accounts.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.progressSummary(run.recordedCount, run.accounts.length),
-              style: Imoved.quiet,
-            ),
-          ],
-          const SizedBox(height: 24),
-          if (!open)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: 24),
-              child: Text(l10n.runEndedNote, style: Imoved.quiet),
-            ),
-          if (run.accounts.isEmpty) ...[
-            WalkthroughPanel(
-              title: l10n.howAMoveWorks,
-              steps: buildMoveWalkthrough(
-                l10n: l10n,
-                phase: GuidePhase.importLogins,
-              ),
-            ),
-            const SizedBox(height: 20),
-            ImportPanel(
-              onImport: widget.onImport,
-              error: widget.error,
-              note: widget.note,
-              onPickFile: widget.onPickFile,
-            ),
-          ] else ...[
-            if (open) ...[
-              WalkthroughPanel(
-                title: l10n.howAMoveWorks,
-                compact: true,
-                steps: buildMoveWalkthrough(
-                  l10n: l10n,
-                  phase: accountsNeedingVaultUpdate(run.accounts).isNotEmpty
-                      ? GuidePhase.updateVault
-                      : accountsHaveMailSignals(run.accounts)
-                          ? GuidePhase.workList
-                          : GuidePhase.optionalRank,
-                  hasAccounts: true,
-                  hasMailSignals: accountsHaveMailSignals(run.accounts),
-                  hasVaultUpdates:
-                      accountsNeedingVaultUpdate(run.accounts).isNotEmpty,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _NextStepPanel(
-                next: next,
-                onContinue: next == null ? null : () => widget.onOpen(next),
-              ),
-              const SizedBox(height: 16),
-              _PriorityCoach(
-                mailboxConnected: widget.mailboxConnected,
-                rankingBusy: widget.rankingBusy,
-                rankingNote: widget.rankingNote,
-                onRank: widget.onRankFromMailbox,
-                onRankFromOutlook: widget.onRankFromOutlookDesktop,
-                onOpenMailbox: widget.onOpenMailbox,
-              ),
-              // Show connect/setup as soon as logins exist — don't wait for
-              // a Changed outcome before the person can link their vault.
-              if (widget.vaultKeepers.isNotEmpty &&
-                  (widget.onRecheckVaultLink != null ||
-                      widget.onInstallVaultCli != null ||
-                      widget._updateVault != null ||
-                      widget.onCreateVaultImport != null)) ...[
-                const SizedBox(height: 12),
-                _VaultExportCoach(
-                  count: accountsNeedingVaultUpdate(run.accounts).length,
-                  note: widget.vaultExportNote,
-                  busy: widget._vaultBusy,
-                  keepers: widget.vaultKeepers,
-                  selectedKeeper: widget.selectedVaultKeeper,
-                  onSelectKeeper: widget.onSelectVaultKeeper,
-                  onUpdateInVault: widget._updateVault,
-                  onRecheckVaultLink: widget.onRecheckVaultLink,
-                  onInstallVaultCli: widget.onInstallVaultCli,
-                  onUnlockVaultHelp: widget.onUnlockVaultHelp,
-                  onCreateImport: widget.onCreateVaultImport,
-                  onExportChecklist: widget.onExportVaultUpdates,
-                ),
-              ],
-              const SizedBox(height: 20),
-            ],
-            if (widget.note != null) ...[
-              Text(widget.note!, style: Imoved.label),
-              const SizedBox(height: 16),
-            ],
-            if (widget.error != null) ...[
-              Text(
-                widget.error!,
-                style: Imoved.quiet.copyWith(color: Imoved.warn),
-              ),
-              const SizedBox(height: 16),
-            ],
-            _PriorityTabs(
-              controller: _tabs,
-              groups: groups,
+        ],
+        if (!open)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 16),
+            child: Text(l10n.runEndedNote, style: Imoved.quiet),
+          ),
+      ],
+    );
+
+    final work = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        header,
+        const SizedBox(height: 24),
+        if (run.accounts.isEmpty)
+          ImportPanel(
+            onImport: widget.onImport,
+            error: widget.error,
+            note: widget.note,
+            onPickFile: widget.onPickFile,
+          )
+        else ...[
+          if (open) ...[
+            _NextStepPanel(
+              next: next,
+              onContinue: next == null ? null : () => widget.onOpen(next),
             ),
             const SizedBox(height: 16),
-            Text(
-              l10n.bandBody(activeBand),
-              style: Imoved.quiet.copyWith(fontSize: 13),
+            _PriorityCoach(
+              mailboxConnected: widget.mailboxConnected,
+              rankingBusy: widget.rankingBusy,
+              rankingNote: widget.rankingNote,
+              onRank: widget.onRankFromMailbox,
+              onRankFromOutlook: widget.onRankFromOutlookDesktop,
+              onOpenMailbox: widget.onOpenMailbox,
             ),
-            const SizedBox(height: 12),
-            if (activeAccounts.isEmpty)
-              Text(l10n.bandEmpty, style: Imoved.label)
-            else
-              for (final account in activeAccounts)
-                _AccountRow(
-                  account: account,
-                  showUsername: activeBand == PriorityBand.disregard ||
-                      activeBand == PriorityBand.optional,
-                  onTap: () => widget.onOpen(account),
-                ),
-            const SizedBox(height: 28),
-            _CollapsedImport(
-              onImport: widget.onImport,
-              onPickFile: widget.onPickFile,
-            ),
+            // Show connect/setup as soon as logins exist — don't wait for
+            // a Changed outcome before the person can link their vault.
+            if (widget.vaultKeepers.isNotEmpty &&
+                (widget.onRecheckVaultLink != null ||
+                    widget.onInstallVaultCli != null ||
+                    widget._updateVault != null ||
+                    widget.onCreateVaultImport != null)) ...[
+              const SizedBox(height: 12),
+              _VaultExportCoach(
+                count: accountsNeedingVaultUpdate(run.accounts).length,
+                note: widget.vaultExportNote,
+                busy: widget._vaultBusy,
+                keepers: widget.vaultKeepers,
+                selectedKeeper: widget.selectedVaultKeeper,
+                onSelectKeeper: widget.onSelectVaultKeeper,
+                onUpdateInVault: widget._updateVault,
+                onRecheckVaultLink: widget.onRecheckVaultLink,
+                onInstallVaultCli: widget.onInstallVaultCli,
+                onUnlockVaultHelp: widget.onUnlockVaultHelp,
+                onCreateImport: widget.onCreateVaultImport,
+                onExportChecklist: widget.onExportVaultUpdates,
+              ),
+            ],
+            const SizedBox(height: 20),
           ],
-          const SizedBox(height: 36),
-          QuietButton(label: l10n.removeThisMove, onPressed: widget.onRemove),
+          if (widget.note != null) ...[
+            Text(widget.note!, style: Imoved.label),
+            const SizedBox(height: 16),
+          ],
+          if (widget.error != null) ...[
+            Text(
+              widget.error!,
+              style: Imoved.quiet.copyWith(color: Imoved.warn),
+            ),
+            const SizedBox(height: 16),
+          ],
+          _PriorityTabs(
+            controller: _tabs,
+            groups: groups,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.bandBody(activeBand),
+            style: Imoved.quiet.copyWith(fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          if (activeAccounts.isEmpty)
+            Text(l10n.bandEmpty, style: Imoved.label)
+          else
+            for (final account in activeAccounts)
+              _AccountRow(
+                account: account,
+                showUsername: activeBand == PriorityBand.disregard ||
+                    activeBand == PriorityBand.optional,
+                onTap: () => widget.onOpen(account),
+              ),
+          const SizedBox(height: 28),
+          _CollapsedImport(
+            onImport: widget.onImport,
+            onPickFile: widget.onPickFile,
+          ),
         ],
+        const SizedBox(height: 36),
+        QuietButton(label: l10n.removeThisMove, onPressed: widget.onRemove),
+      ],
+    );
+
+    final showGuide = open || run.accounts.isEmpty;
+    if (!showGuide) return work;
+
+    return WorkspaceWithGuide(
+      workspace: work,
+      guide: WalkthroughPanel(
+        title: l10n.howAMoveWorks,
+        compact: run.accounts.isNotEmpty,
+        steps: buildMoveWalkthrough(
+          l10n: l10n,
+          phase: run.accounts.isEmpty
+              ? GuidePhase.importLogins
+              : accountsNeedingVaultUpdate(run.accounts).isNotEmpty
+                  ? GuidePhase.updateVault
+                  : accountsHaveMailSignals(run.accounts)
+                      ? GuidePhase.workList
+                      : GuidePhase.optionalRank,
+          hasAccounts: run.accounts.isNotEmpty,
+          hasMailSignals: accountsHaveMailSignals(run.accounts),
+          hasVaultUpdates: accountsNeedingVaultUpdate(run.accounts).isNotEmpty,
+        ),
       ),
     );
   }
