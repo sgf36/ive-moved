@@ -19,6 +19,10 @@ on:
         description: Render 1440×900 MAS screenshots on macos-latest (artifact only)
         type: boolean
         default: false
+      render_ipad_screenshots:
+        description: Render 2732×2048 iPad APP_IPAD_PRO_3GEN_129 screenshots on macos-latest (artifact only)
+        type: boolean
+        default: false
       screenshots_only:
         description: Skip tests and MAS upload so a screenshot run does not mint a build number
         type: boolean
@@ -44,10 +48,10 @@ on:
         type: boolean
         default: false
 
-# Keep screenshot dispatches out of the MAS group. A shared group cancelled
-# the graphic-only upload when a later push arrived (run 50523243944).
+# Keep screenshot / iPad dispatches out of the MAS group. A shared group
+# cancelled the graphic-only upload when a later push arrived (run 50523243944).
 concurrency:
-  group: build-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.inputs.upload_mas || '0' }}-${{ github.event.inputs.render_screenshots || '0' }}
+  group: build-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.inputs.upload_mas || '0' }}-${{ github.event.inputs.render_screenshots || '0' }}-${{ github.event.inputs.render_ipad_screenshots || '0' }}-${{ github.event.inputs.upload_ios || '0' }}
   cancel-in-progress: true
 
 jobs:
@@ -69,7 +73,7 @@ jobs:
   # EasyPost split: one macos-latest job per UI pack. A single job of every
   # pack times out; Windows fonts must not go to App Store Connect.
   locales:
-    if: github.event_name == 'workflow_dispatch' && inputs.render_screenshots
+    if: github.event_name == 'workflow_dispatch' && (inputs.render_screenshots || inputs.render_ipad_screenshots)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -121,6 +125,37 @@ jobs:
         with:
           name: mas-screenshots-${{ matrix.locale }}
           path: packaging/mas/screenshots/${{ matrix.locale }}
+          if-no-files-found: error
+
+  # iPad-only listing shots (APP_IPAD_PRO_3GEN_129). Same renderer as Mac;
+  # size via IM_SCREENSHOT_SIZE. Do not reuse Mac APP_DESKTOP PNGs.
+  ipad_screenshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.render_ipad_screenshots
+    needs: [locales]
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(needs.locales.outputs.list) }}
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.8"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Render 2732×2048 iPad screenshots (${{ matrix.locale }})
+        env:
+          IM_SCREENSHOT_OUT: packaging/tablet/screenshots
+          IM_SCREENSHOT_SIZE: 2732x2048
+          IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
+        run: flutter test test/render_store_screenshots_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipad-screenshots-${{ matrix.locale }}
+          path: packaging/tablet/screenshots/${{ matrix.locale }}
           if-no-files-found: error
 
   mas:

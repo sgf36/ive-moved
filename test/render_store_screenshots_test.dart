@@ -16,9 +16,15 @@ import 'package:ive_moved/price.dart';
 import 'package:ive_moved/purchase/purchase_service.dart';
 import 'package:ive_moved/store.dart';
 
-/// Paint Store screenshots at an Apple Mac size (1440×900) with no window.
+/// Paint Store screenshots with no window.
 ///
+/// Mac App Store (default 1440×900 APP_DESKTOP):
 ///   set IM_SCREENSHOT_OUT=packaging/mas/screenshots
+///   flutter test test/render_store_screenshots_test.dart
+///
+/// iPad App Store (2732×2048 landscape → APP_IPAD_PRO_3GEN_129):
+///   set IM_SCREENSHOT_OUT=packaging/tablet/screenshots
+///   set IM_SCREENSHOT_SIZE=2732x2048
 ///   flutter test test/render_store_screenshots_test.dart
 ///
 /// Skipped during ordinary `flutter test` so CI unit runs stay fast.
@@ -60,7 +66,22 @@ final _fixtureRun = MigrationRun(
 );
 
 const _stages = ['start', 'run', 'account', 'mailbox', 'purchase'];
-const _size = Size(1440, 900);
+const _defaultSize = Size(1440, 900);
+
+Size _screenshotSize() {
+  final raw = Platform.environment['IM_SCREENSHOT_SIZE']?.trim();
+  if (raw == null || raw.isEmpty) return _defaultSize;
+  final parts = raw.toLowerCase().split(RegExp(r'[x×]'));
+  if (parts.length != 2) {
+    fail('IM_SCREENSHOT_SIZE must look like 2732x2048, got "$raw"');
+  }
+  final w = double.tryParse(parts[0].trim());
+  final h = double.tryParse(parts[1].trim());
+  if (w == null || h == null || w <= 0 || h <= 0) {
+    fail('IM_SCREENSHOT_SIZE must look like 2732x2048, got "$raw"');
+  }
+  return Size(w, h);
+}
 
 Locale _localeForPack(String pack) {
   final parts = pack.split('_');
@@ -146,10 +167,12 @@ void main() {
       ? packs
       : only.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 
+  final size = _screenshotSize();
+
   for (final pack in selected) {
     for (final stage in _stages) {
       testWidgets('$pack/$stage', (tester) async {
-        tester.view.physicalSize = _size;
+        tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);

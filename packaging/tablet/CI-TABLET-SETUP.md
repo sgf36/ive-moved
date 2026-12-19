@@ -50,31 +50,96 @@ Fill listing: `py packaging/tablet/fill_ios_listing.py` (34 ASC locales from
 `packaging/mas/listings.json`; does not Submit). Recreate profile if needed:
 `py packaging/tablet/_create_ios_profile.py`. Probe: `py packaging/mas/_ios_state.py`.
 
-### Screenshots (required)
+### What Spencer does next (exact order)
 
-- Display type **`APP_IPAD_PRO_3GEN_129`** (13″ / 12.9″ iPad Pro).
-- Accepted sizes: **2064×2752** or **2048×2732** portrait; landscape swapped.
-- Apple scales down for smaller iPads. Do **not** reuse 1440×900 Mac
-  `APP_DESKTOP` shots. iPhone screenshot sets are not required for an
-  iPad-only binary.
+Do these yourself. Agents must not pipe passwords into `gh secret set`.
 
-### Secrets (`sgf36/ive-moved`)
+#### 1. Push this workflow + scripts to `main`
 
-Same pattern as EasyPost mobile. Spencer sets these himself — never pipe a
-password through an agent `gh secret set`.
+The `render_ipad_screenshots` job only exists after the commit that adds it
+lands on `main`. Commit/push from the parent chat when ready (or ask an agent
+to commit). Files: `.github/workflows/build.yml`,
+`test/render_store_screenshots_test.dart`, `packaging/tablet/*`.
+
+#### 2. Set the four iOS signing secrets (one script)
+
+Defaults: Dawnlist `mas-app.p12` (Apple Distribution `4BX6KZ5K6Y`) and
+`IveMoved_iOS.mobileprovision` already on disk.
 
 ```powershell
-gh secret set IOS_P12_BASE64 -R sgf36/ive-moved                 # Apple Distribution .p12, base64
-gh secret set IOS_P12_PASSWORD -R sgf36/ive-moved               # p12 export password
-gh secret set IOS_PROVISION_PROFILE_BASE64 -R sgf36/ive-moved   # .mobileprovision, base64
-gh secret set IOS_PROVISION_PROFILE_NAME -R sgf36/ive-moved     # I've Moved iOS
+cd C:\Users\SpencerFields\ive-moved
+powershell -NoProfile -ExecutionPolicy Bypass -File packaging\tablet\set-ios-secrets.ps1
 ```
 
-`APPLE_TEAM_ID` and the ASC API key (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
-`ASC_API_KEY_P8_BASE64`) are already set for the Mac job. Reuse them.
+It will:
 
-Do **not** dispatch `upload_ios=true` until Spencer says so (needs
-`app-store` environment approval; competes with in-flight MAS runners).
+1. Base64-upload `IOS_P12_BASE64` from `dawnlist\secrets\mas-app.p12`
+2. Base64-upload `IOS_PROVISION_PROFILE_BASE64` from
+   `…\signing\IveMoved_iOS.mobileprovision`
+3. Set `IOS_PROVISION_PROFILE_NAME` = `I've Moved iOS`
+4. Prompt twice for the p12 password → `IOS_P12_PASSWORD` with **no trailing
+   newline** (same password as Dawnlist/EasyPost MAS)
+
+`APPLE_TEAM_ID` and `ASC_*` are already on the repo from MAS. Reuse them.
+
+#### 3. Render iPad screenshots on GitHub (same lane as Mac)
+
+Wait until in-flight MAS screenshot/upload runners are done if you care about
+runner queue; concurrency groups are separate so they will not cancel each
+other.
+
+```powershell
+gh workflow run Build -R sgf36/ive-moved `
+  -f render_ipad_screenshots=true `
+  -f screenshots_only=true
+
+# Watch:
+gh run list -R sgf36/ive-moved -w Build -L 5
+```
+
+When green, download and upload to ASC (IOS version, not Mac):
+
+```powershell
+$run = <run-id>
+gh run download $run -R sgf36/ive-moved -D packaging/tablet/screenshots -p "ipad-screenshots-*"
+py packaging/tablet/upload_ipad_screenshots.py --all-locales
+# Re-upload after a re-render:
+py packaging/tablet/upload_ipad_screenshots.py --all-locales --replace
+```
+
+CI size: **2732×2048** landscape → display type **`APP_IPAD_PRO_3GEN_129`**.
+Five stages: `start`, `mailbox`, `account`, `run`, `purchase`. Do **not**
+reuse Mac `APP_DESKTOP` 1440×900 shots. iPhone sets are not required for an
+iPad-only binary.
+
+#### 4. OAuth (mailbox sign-in on iPad) — do in browser consoles
+
+**Azure** (public client `f1f9bbd9-1105-47c7-bd65-f47d02b60b7f`):
+
+1. portal.azure.com → App registrations → that client
+2. Authentication → Mobile and desktop applications
+3. Add redirect URI: `com.ivemoved.app://oauth/callback`
+4. Save
+
+**Google Cloud** (new iOS OAuth client — desktop client cannot use a custom scheme):
+
+1. console.cloud.google.com → APIs & Services → Credentials
+2. Create Credentials → OAuth client ID → Application type **iOS**
+3. Bundle ID: `com.ivemoved.app`
+4. Create → copy the client ID
+5. Tell an agent (or set later) for `IM_GOOGLE_IOS_CLIENT_ID`
+
+#### 5. Later — IPA / TestFlight (not yet)
+
+Only after secrets are set **and** you say so in chat (and MAS runners are
+clear):
+
+```powershell
+gh workflow run Build -R sgf36/ive-moved -f build_ios=true -f upload_ios=true
+```
+
+Approve the `app-store` environment when GitHub asks. **Do not** Submit for
+App Review.
 
 ## Android (phones + tablets)
 
@@ -100,19 +165,11 @@ Play upload is **not** wired. Download the AAB artifact and use Play Console
 ## OAuth consoles (mailbox sign-in on tablets)
 
 Loopback `http://127.0.0.1:47831/callback` stays for Windows/Mac.
+Tablet redirect steps are under **What Spencer does next → 4. OAuth** above.
 
-Add the tablet redirect:
-
-- **Azure** (existing public client `f1f9bbd9-1105-47c7-bd65-f47d02b60b7f`):
-  Mobile and desktop → add `com.ivemoved.app://oauth/callback`.
-- **Google**: create an **iOS** client (bundle `com.ivemoved.app`) and an
-  **Android** client (package `com.ivemoved.app`, Play SHA-1). Put those client
-  IDs in GitHub Actions env or tell an agent so they can land in
-  `IM_GOOGLE_IOS_CLIENT_ID` / `IM_GOOGLE_ANDROID_CLIENT_ID`. The desktop Google
-  client cannot use a custom scheme.
-
-Until those mobile Google clients exist, Gmail Connect on a tablet will fail
+Until the mobile Google iOS client exists, Gmail Connect on a tablet will fail
 the token exchange. Microsoft works once the Azure redirect is added.
+Android still needs its own Google client + Play SHA-1 later.
 
 ## What tablets cannot do
 
