@@ -38,6 +38,8 @@ class AppConfig {
       microsoftClientId: 'f1f9bbd9-1105-47c7-bd65-f47d02b60b7f',
       googleClientId:
           '417905892978-el3dpanstate3j70lbp5ajpilau62vus.apps.googleusercontent.com',
+      googleIosClientId:
+          '417905892978-dv6b3tmn6jbivt1l09f985v4lv16i748.apps.googleusercontent.com',
     ),
     playbookBaseUrl: 'https://ive-moved-playbook.sgf36.workers.dev',
     appleProductId: purchaseProductId,

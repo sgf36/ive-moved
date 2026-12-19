@@ -105,22 +105,16 @@ Five stages: `start`, `mailbox`, `account`, `run`, `purchase`. Do **not**
 reuse Mac `APP_DESKTOP` 1440×900 shots. iPhone sets are not required for an
 iPad-only binary.
 
-#### 4. OAuth (mailbox sign-in on iPad) — do in browser consoles
+#### 4. OAuth (mailbox sign-in on iPad) — **done 19 Dec 2026**
 
 **Azure** (public client `f1f9bbd9-1105-47c7-bd65-f47d02b60b7f`):
+redirect `com.ivemoved.app://oauth/callback` on **Mobile and desktop applications**.
 
-1. portal.azure.com → App registrations → that client
-2. Authentication → Mobile and desktop applications
-3. Add redirect URI: `com.ivemoved.app://oauth/callback`
-4. Save
+**Google iOS** client (in `AppConfig.production.googleIosClientId`):
+`417905892978-dv6b3tmn6jbivt1l09f985v4lv16i748.apps.googleusercontent.com`
+(Bundle `com.ivemoved.app`, Team `7WA4F8P743`, App Store ID `6848817079`).
 
-**Google Cloud** (new iOS OAuth client — desktop client cannot use a custom scheme):
-
-1. console.cloud.google.com → APIs & Services → Credentials
-2. Create Credentials → OAuth client ID → Application type **iOS**
-3. Bundle ID: `com.ivemoved.app`
-4. Create → copy the client ID
-5. Tell an agent (or set later) for `IM_GOOGLE_IOS_CLIENT_ID`
+Still open: Google **Android** client when Play is set up.
 
 #### 5. Later — IPA / TestFlight (not yet)
 
