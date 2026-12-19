@@ -17,7 +17,7 @@
 
 [CmdletBinding()]
 param(
-  [string]$P12Path = "C:\Users\SpencerFields\dawnlist\secrets\mas-app.p12",
+  [string]$P12Path = "C:\Users\SpencerFields\OneDrive - Spencer Fields\Apps\Claude MacOS\signing\IveMoved_Apple_Distribution.p12",
   [string]$ProfilePath = "C:\Users\SpencerFields\OneDrive - Spencer Fields\Apps\Claude MacOS\signing\IveMoved_iOS.mobileprovision",
   [string]$Repo = "sgf36/ive-moved",
   [string]$ProfileName = "I've Moved iOS"

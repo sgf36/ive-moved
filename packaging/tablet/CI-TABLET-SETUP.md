@@ -61,26 +61,19 @@ lands on `main`. Commit/push from the parent chat when ready (or ask an agent
 to commit). Files: `.github/workflows/build.yml`,
 `test/render_store_screenshots_test.dart`, `packaging/tablet/*`.
 
-#### 2. Set the four iOS signing secrets (one script)
+#### 2. iOS signing secrets — **done 19 Dec 2026**
 
-Defaults: Dawnlist `mas-app.p12` (Apple Distribution `4BX6KZ5K6Y`) and
-`IveMoved_iOS.mobileprovision` already on disk.
+All four are on `sgf36/ive-moved`:
 
-```powershell
-cd C:\Users\SpencerFields\ive-moved
-powershell -NoProfile -ExecutionPolicy Bypass -File packaging\tablet\set-ios-secrets.ps1
-```
+| Secret | Source |
+|---|---|
+| `IOS_P12_BASE64` | `…\signing\IveMoved_Apple_Distribution.p12` (Apple Distribution `4BX6KZ5K6Y`, same identity as the iOS profile) |
+| `IOS_P12_PASSWORD` | Fresh export password (temp-file `gh secret set`, no trailing newline; not stored on disk) |
+| `IOS_PROVISION_PROFILE_BASE64` | `…\signing\IveMoved_iOS.mobileprovision` |
+| `IOS_PROVISION_PROFILE_NAME` | `I've Moved iOS` |
 
-It will:
-
-1. Base64-upload `IOS_P12_BASE64` from `dawnlist\secrets\mas-app.p12`
-2. Base64-upload `IOS_PROVISION_PROFILE_BASE64` from
-   `…\signing\IveMoved_iOS.mobileprovision`
-3. Set `IOS_PROVISION_PROFILE_NAME` = `I've Moved iOS`
-4. Prompt twice for the p12 password → `IOS_P12_PASSWORD` with **no trailing
-   newline** (same password as Dawnlist/EasyPost MAS)
-
-`APPLE_TEAM_ID` and `ASC_*` are already on the repo from MAS. Reuse them.
+To rotate later: `packaging\tablet\set-ios-secrets.ps1` (defaults to those two
+signing-folder files). `APPLE_TEAM_ID` and `ASC_*` stay shared with MAS.
 
 #### 3. Render iPad screenshots on GitHub (same lane as Mac)
 
