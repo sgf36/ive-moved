@@ -53,6 +53,9 @@ packaging/mas/screenshots/
 packaging/store_app/listing_import/
 packaging/store_app/*.msix
 packaging/store_app/draft_submission.json
+packaging/store_app/_msix_check/
+packaging/store_app/ico_frames/
+packaging/mas/_pkg_check/
 
 # Signing material must never be committed
 *.p12

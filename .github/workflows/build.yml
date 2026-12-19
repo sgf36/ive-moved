@@ -70,6 +70,9 @@ jobs:
       - name: Render 1440×900 Mac screenshots
         env:
           IM_SCREENSHOT_OUT: packaging/mas/screenshots
+          # Primary listing is en-GB; other locales inherit this set.
+          # Rendering all 50 packs here times out the job.
+          IM_SCREENSHOT_PACKS: en
         run: flutter test test/render_store_screenshots_test.dart
       - uses: actions/upload-artifact@v4
         with:

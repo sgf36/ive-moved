@@ -35,7 +35,7 @@ msix_config:
   publisher_display_name: SFields
   publisher: CN=A7D4B6C0-27D4-4F66-82EB-82F5DD466788
   identity_name: SFields.IveMoved
-  msix_version: 1.0.0.0
+  msix_version: 1.0.0.1
   logo_path: windows\runner\resources\app_icon.png
   capabilities: internetClient
   languages: en-us
