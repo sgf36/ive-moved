@@ -8,6 +8,29 @@ typedef VaultProcessRunner = Future<ProcessResult> Function(
   List<int>? stdinBytes,
 });
 
+/// Starts a process and does not wait for it (app / CLI unlock prompts).
+typedef VaultDetachedLauncher = Future<bool> Function(
+  String executable,
+  List<String> arguments,
+);
+
+Future<bool> defaultVaultDetachedLaunch(
+  String executable,
+  List<String> arguments,
+) async {
+  try {
+    await Process.start(
+      executable,
+      arguments,
+      mode: ProcessStartMode.detached,
+      runInShell: false,
+    );
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 Future<ProcessResult> defaultVaultProcessRun(
   String executable,
   List<String> arguments, {

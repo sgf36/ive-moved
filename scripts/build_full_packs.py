@@ -24,6 +24,7 @@ KEEP_ENGLISH = {
     "vaultKeeperNordPass",
     "vaultKeeperProtonPass",
     "vaultKeeperKeeper",
+    "vaultLinkDetailOpCli",
 }
 
 BRAND = "I've Moved"

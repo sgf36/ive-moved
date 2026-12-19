@@ -125,6 +125,47 @@ def clip(value: str | None, cap: int) -> str | None:
     return value if len(value) <= cap else value[:cap]
 
 
+def push_info(locale: str, listing: dict, info_by_locale: dict) -> bool:
+    info_attrs = {
+        "name": clip(listing.get("name") or "I've Moved", LIMITS["name"]),
+        "subtitle": clip(listing.get("subtitle"), LIMITS["subtitle"]),
+        "privacyPolicyUrl": listing.get("privacyPolicyUrl"),
+    }
+    existing = info_by_locale.get(locale)
+    if existing:
+        st, d = call(
+            "PATCH",
+            f"appInfoLocalizations/{existing['id']}",
+            {
+                "data": {
+                    "type": "appInfoLocalizations",
+                    "id": existing["id"],
+                    "attributes": info_attrs,
+                }
+            },
+        )
+    else:
+        st, d = call(
+            "POST",
+            "appInfoLocalizations",
+            {
+                "data": {
+                    "type": "appInfoLocalizations",
+                    "attributes": {**info_attrs, "locale": locale},
+                    "relationships": {
+                        "appInfo": {
+                            "data": {"type": "appInfos", "id": APP_INFO}
+                        }
+                    },
+                }
+            },
+        )
+    if st not in (200, 201):
+        print(f"  info {locale}: {st} {errs(d)}")
+        return False
+    return True
+
+
 def push_locale(locale: str, listing: dict, locs_by_locale: dict) -> bool:
     description = clip(listing.get("description"), LIMITS["description"])
     keywords = clip(listing.get("keywords"), LIMITS["keywords"])
@@ -238,6 +279,15 @@ def main() -> int:
     if "en-GB" not in listings and "en-US" in listings:
         listings = {"en-GB": listings["en-US"], **listings}
 
+    st, infos = call("GET", f"appInfos/{APP_INFO}/appInfoLocalizations?limit=200")
+    if st != 200:
+        print(f"list info locs {st} {errs(infos)}")
+        return 1
+    info_by_locale = {
+        (l.get("attributes") or {}).get("locale"): l
+        for l in (infos.get("data") or [])
+    }
+
     st, locs = call(
         "GET",
         f"appStoreVersions/{VERSION}/appStoreVersionLocalizations?limit=200",
@@ -251,7 +301,9 @@ def main() -> int:
 
     ok = 0
     for locale, listing in listings.items():
-        if push_locale(locale, listing, locs_by_locale):
+        info_ok = push_info(locale, listing, info_by_locale)
+        ver_ok = push_locale(locale, listing, locs_by_locale)
+        if info_ok and ver_ok:
             ok += 1
     print(f"{ok}/{len(listings)} locales")
     print(

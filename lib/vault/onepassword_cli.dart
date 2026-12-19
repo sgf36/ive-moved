@@ -48,6 +48,37 @@ class OnePasswordCli {
     return path != null && path.isNotEmpty;
   }
 
+  /// Asks the desktop app to authorize CLI (`op signin`). Does not wait.
+  ///
+  /// With app integration on, 1Password shows an authorize prompt. With it
+  /// off, the CLI still starts so the user can finish Settings → Developer.
+  Future<bool> requestUnlock({
+    Future<bool> Function(String executable, List<String> arguments)?
+        startDetached,
+  }) async {
+    final op = await resolveExecutable();
+    if (op == null || op.isEmpty) return false;
+    final launch = startDetached ?? _defaultDetachedLaunch;
+    return launch(op, const ['signin']);
+  }
+
+  static Future<bool> _defaultDetachedLaunch(
+    String executable,
+    List<String> arguments,
+  ) async {
+    try {
+      await Process.start(
+        executable,
+        arguments,
+        mode: ProcessStartMode.detached,
+        runInShell: false,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Confirms CLI works and returns a short status line (account email if any).
   Future<String> statusLine() async {
     final op = await _requireOp();
@@ -60,7 +91,8 @@ class OnePasswordCli {
     }
     final decoded = jsonDecode(result.stdout.toString());
     if (decoded is! List || decoded.isEmpty) {
-      throw const OnePasswordException('not_signed_in');
+      // Desktop app can be signed in while CLI integration is off — empty list.
+      throw const OnePasswordException('op_cli_integration');
     }
     final first = decoded.first;
     if (first is Map) {

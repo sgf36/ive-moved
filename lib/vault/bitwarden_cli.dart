@@ -50,8 +50,10 @@ class BitwardenCli {
     if (whichBw != null) return whichBw!();
     return findExecutable(
       'bw',
-      windowsExtra: const [
+      windowsExtra: [
         r'C:\Program Files\Bitwarden CLI\bw.exe',
+        if (Platform.environment['LOCALAPPDATA'] != null)
+          '${Platform.environment['LOCALAPPDATA']}\\Microsoft\\WinGet\\Links\\bw.exe',
       ],
       macExtra: const [
         '/usr/local/bin/bw',

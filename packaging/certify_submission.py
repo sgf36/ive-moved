@@ -25,8 +25,13 @@ from submit_app import APP_ID, Client, OUT_DIR, get_token
 
 ROOT = Path(__file__).resolve().parent
 MSIX = ROOT / "store_app" / "IveMoved.msix"
+ICON = ROOT / "store_app" / "store_logo_300.png"
+ICON_NAME = "store_logo_300.png"
 LISTINGS_PATH = ROOT / "store_app" / "listings.json"
 SHOTS = ROOT / "store_app" / "screenshots"
+# First-publish dump that reached certification: all markets inherit Free
+# except these two. An empty dict on PUT wipes availability ("Not started").
+SANCTIONED_MARKETS = ("LB", "EH")
 IMPORT_IMAGES = ROOT / "store_app" / "listing_import" / "images"
 STAGE1_IMAGES = ROOT / "store_app" / "listing_import_stage1" / "images"
 STAGES = ("start", "run", "account", "mailbox", "purchase")
@@ -105,7 +110,7 @@ def base_listing(listing: dict, images: list[dict]) -> dict:
         "supportContact": listing.get("supportContact", "Apps@spencerfields.com"),
         "copyrightAndTrademarkInfo": "© Spencer Fields",
         "additionalLicenseTerms": "",
-        "websiteUrl": "",
+        "websiteUrl": "https://ivemoved.spencerfields.com",
         "features": FEATURES,
         "images": images,
     }
@@ -120,6 +125,13 @@ def build_listings(
         listing = listings[pc_code]
         pack = listing.get("packKey", "en")
         images = []
+        images.append(
+            {
+                "fileName": ICON_NAME,
+                "fileStatus": "PendingUpload",
+                "imageType": "Icon",
+            }
+        )
         for stage in STAGES:
             name = f"{pc_code}_{stage}.png"
             path = shot_path(pc_code, pack, stage)
@@ -135,6 +147,7 @@ def build_listings(
                 }
             )
         payload[pc_code] = {"baseListing": base_listing(listing, images), "platformOverrides": {}}
+    files[ICON_NAME] = ICON
     return payload, list(files.items())
 
 
@@ -241,11 +254,29 @@ def prepare_submission(sub: dict, listing_payload: dict, privacy: str) -> None:
     )
     sub["pricing"] = {
         "trialPeriod": "NoFreeTrial",
-        "marketSpecificPricings": {"LB": "NotAvailable", "EH": "NotAvailable"},
+        "marketSpecificPricings": {code: "NotAvailable" for code in SANCTIONED_MARKETS},
         "sales": [],
         "priceId": "Free",
-        "isAdvancedPricingModel": True,
     }
+    sub["packageDeliveryOptions"] = sub.get("packageDeliveryOptions") or {
+        "packageRollout": {
+            "isPackageRollout": False,
+            "packageRolloutPercentage": 0.0,
+            "packageRolloutStatus": "PackageRolloutNotStarted",
+            "fallbackSubmissionId": "0",
+        },
+        "isMandatoryUpdate": False,
+    }
+    sub["trailers"] = sub.get("trailers") or []
+
+
+def strip_readonly(sub: dict) -> dict:
+    body = dict(sub)
+    body.pop("status", None)
+    body.pop("statusDetails", None)
+    body.pop("fileUploadUrl", None)
+    body.pop("friendlyName", None)
+    return body
 
 
 def put_and_commit(
@@ -257,8 +288,9 @@ def put_and_commit(
     privacy: str,
 ) -> dict:
     prepare_submission(sub, listing_payload, privacy)
+    body = strip_readonly(sub)
     log(f"PUT {len(listing_payload)} listing(s), {len(files)} zip file(s)...")
-    updated = client.put(f"/applications/{APP_ID}/submissions/{pend}", sub)
+    updated = client.put(f"/applications/{APP_ID}/submissions/{pend}", body)
     upload_url = updated.get("fileUploadUrl") or sub.get("fileUploadUrl")
     if not upload_url:
         refreshed = client.get(f"/applications/{APP_ID}/submissions/{pend}")
@@ -326,23 +358,10 @@ def main() -> int:
     log(json.dumps(details, indent=2, default=str)[:4000])
 
     if state and "Failed" in str(state) and not args.english_only and len(locales) > 1:
-        log("Retrying English-only (atomic-batch / InvalidState workaround)...")
-        if "CommitFailed" in str(state) or "Cannot update" in json.dumps(details):
-            log("  Deleting CommitFailed submission and creating a new one...")
-            client.delete(f"/applications/{APP_ID}/submissions/{pend}")
-            created = client.post(f"/applications/{APP_ID}/submissions")
-            pend = created["id"]
-            log(f"  New submission {pend}")
-        sub = client.get(f"/applications/{APP_ID}/submissions/{pend}")
-        attach_msix(sub, MSIX)
-        en_payload, en_shots = build_listings(["en-us"], listings)
-        en_files = [(MSIX.name, MSIX), *en_shots]
-        status = put_and_commit(client, sub, pend, en_payload, en_files, privacy)
-        state = status.get("status")
-        details = status.get("statusDetails") or {}
-        log(json.dumps(details, indent=2, default=str)[:4000])
-        locales = ["en-us"]
-        files = en_files
+        log(
+            "Commit failed with a full listing payload. Not retrying English-only — "
+            "a partial PUT wipes markets/listings the dashboard then shows as Not started."
+        )
 
     snap = {
         "appId": APP_ID,

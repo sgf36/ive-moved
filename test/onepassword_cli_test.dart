@@ -83,6 +83,30 @@ void main() {
     expect(calls.any((a) => a.contains('edit')), isTrue);
   });
 
+  test('empty account list is CLI integration, not signed-in', () async {
+    final cli = OnePasswordCli(
+      whichOp: () async => 'op',
+      runProcess: (exe, args, {
+        workingDirectory,
+        environment,
+        includeParentEnvironment = true,
+        runInShell = false,
+        stdoutEncoding,
+        stderrEncoding,
+      }) async {
+        expect(args.take(2).toList(), ['account', 'list']);
+        return ProcessResult(0, 0, jsonEncode(const []), '');
+      },
+    );
+    expect(
+      () => cli.statusLine(),
+      throwsA(
+        isA<OnePasswordException>()
+            .having((e) => e.code, 'code', 'op_cli_integration'),
+      ),
+    );
+  });
+
   test('missing CLI surfaces cli_missing', () async {
     final cli = OnePasswordCli(whichOp: () async => null);
     expect(await cli.isAvailable(), isFalse);

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:ive_moved/vault/bitwarden_cli.dart';
 import 'package:ive_moved/vault/connector.dart';
 import 'package:ive_moved/vault/credentials.dart';
+import 'package:ive_moved/vault/desktop_app.dart';
 import 'package:ive_moved/vault/keeper_cli.dart';
 import 'package:ive_moved/vault/keepassxc_cli.dart';
 import 'package:ive_moved/vault/lastpass_cli.dart';
@@ -319,21 +320,35 @@ Future<VaultInstallResult> installOrOpenVaultCli(
   return const VaultInstallResult(ok: false, detail: 'no_installer');
 }
 
-/// Opens unlock / sign-in guidance for a keeper that still needs a session.
+/// Opens the keeper desktop app (and CLI authorize, when that is how
+/// the write CLI attaches). Does not open leftover docs / last-used pages.
 Future<bool> openVaultUnlockHelp(
   VaultConnectorId id, {
   VaultProcessRunner run = defaultVaultProcessRun,
+  VaultDetachedLauncher startDetached = defaultVaultDetachedLaunch,
+  OnePasswordCli? onePassword,
+  NordPassCli? nordpass,
+  Future<String?> Function(VaultConnectorId id)? locateDesktopApp,
 }) async {
-  final uri = switch (id) {
-    VaultConnectorId.onePassword => 'onepassword://',
-    VaultConnectorId.bitwarden => 'https://bitwarden.com/help/cli/',
-    VaultConnectorId.lastpass => 'https://lastpass.com/',
-    VaultConnectorId.nordpass => 'nordpass://',
-    VaultConnectorId.protonPass => 'https://pass.proton.me/',
-    VaultConnectorId.keeper => 'https://keepersecurity.com/vault/',
-    VaultConnectorId.keepassxc => vaultCliHelpUrl(id),
-    _ => vaultCliHelpUrl(id),
-  };
-  if (uri == null || uri.isEmpty) return false;
-  return launchExternalUri(uri, run: run);
+  var opened = await launchVaultDesktopApp(
+    id,
+    run: run,
+    startDetached: startDetached,
+    locateDesktopApp: locateDesktopApp,
+  );
+  if (id == VaultConnectorId.onePassword) {
+    final prompted = await (onePassword ?? OnePasswordCli())
+        .requestUnlock(startDetached: startDetached);
+    opened = opened || prompted;
+  } else if (id == VaultConnectorId.nordpass) {
+    final np = nordpass ?? NordPassCli();
+    final path = await np.resolveExecutable();
+    if (path != null && path.isNotEmpty) {
+      opened = await startDetached(path, const ['unlock']) || opened;
+    }
+  }
+  if (opened) return true;
+  final help = vaultCliHelpUrl(id);
+  if (help == null || help.isEmpty) return false;
+  return launchExternalUri(help, run: run);
 }

@@ -3,6 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ive_moved/ai/key_store.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/mail/outlook_desktop.dart';
+import 'package:ive_moved/models.dart';
+import 'package:ive_moved/pages/mailbox_page.dart';
 import 'package:ive_moved/pages/run_page.dart';
 import 'package:ive_moved/pages/settings_page.dart';
 import 'package:ive_moved/vault/connector.dart';
@@ -105,5 +108,142 @@ void main() {
     expect(find.text('Connect your password manager'), findsWidgets);
     expect(find.text('AI assistant'), findsOneWidget);
     expect(find.byKey(const Key('vault-keeper-onePassword')), findsOneWidget);
+  });
+
+  MigrationRun runWith(List<AccountItem> accounts) {
+    return MigrationRun(
+      id: 'run-1',
+      oldEmail: 'old@example.com',
+      newEmail: 'new@example.com',
+      startedOn: DateTime.utc(2026, 12, 1),
+      accounts: accounts,
+    );
+  }
+
+  RunPage runPage(MigrationRun run) {
+    return RunPage(
+      run: run,
+      today: DateTime.utc(2026, 12, 19),
+      note: null,
+      error: null,
+      onImport: (_) async {},
+      onOpen: (_) {},
+      onRemove: () {},
+      onOpenMailbox: () {},
+      vaultKeepers: const [_readyKeeper],
+      selectedVaultKeeper: VaultConnectorId.onePassword,
+      onSelectVaultKeeper: (_) {},
+      onRecheckVaultLink: () async {},
+      onUpdateInVault: () async {},
+      onCreateVaultImport: () async {},
+    );
+  }
+
+  testWidgets('run page keeps changing logins above vault while work remains',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        runPage(
+          runWith(const [
+            AccountItem(
+              id: 'nyt',
+              name: 'NYT Cooking',
+              host: 'nytimes.com',
+              username: 'old@example.com',
+              outcome: Outcome.changed,
+            ),
+            AccountItem(
+              id: 'gh',
+              name: 'GitHub',
+              host: 'github.com',
+              username: 'old@example.com',
+            ),
+          ]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rankY = tester.getTopLeft(find.byKey(const Key('run-priority-coach'))).dy;
+    final nextY = tester.getTopLeft(find.byKey(const Key('run-next-step'))).dy;
+    final listY = tester.getTopLeft(find.text('GitHub')).dy;
+    final vaultY = tester.getTopLeft(find.byKey(const Key('run-vault-coach'))).dy;
+    expect(rankY, lessThan(nextY));
+    expect(nextY, lessThan(listY));
+    expect(listY, lessThan(vaultY));
+    expect(find.text('Change each important login'), findsOneWidget);
+  });
+
+  testWidgets('run page promotes vault update after every login is recorded',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        runPage(
+          runWith(const [
+            AccountItem(
+              id: 'nyt',
+              name: 'NYT Cooking',
+              host: 'nytimes.com',
+              username: 'old@example.com',
+              outcome: Outcome.changed,
+            ),
+          ]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final nextY = tester.getTopLeft(find.byKey(const Key('run-next-step'))).dy;
+    final vaultY = tester.getTopLeft(find.byKey(const Key('run-vault-coach'))).dy;
+    final listY = tester.getTopLeft(find.text('NYT Cooking')).dy;
+    expect(nextY, lessThan(vaultY));
+    expect(vaultY, lessThan(listY));
+    expect(find.text('Update your password manager'), findsWidgets);
+  });
+
+  testWidgets('mailbox page puts OAuth before IMAP and Outlook', (tester) async {
+    tester.view.physicalSize = const Size(1240, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        MailboxPage(
+          oauthConfigured: (_) => true,
+          connectedAccounts: const [],
+          onConnectOauth: (_) async {},
+          onConnectImap: ({
+            required provider,
+            required email,
+            required appPassword,
+            imapHost,
+          }) async {},
+          onDisconnect: ({required provider, required email}) async {},
+          onBack: () {},
+          onImportOutlookDesktop: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final oauthY = tester.getTopLeft(find.byKey(const Key('mailbox-oauth'))).dy;
+    final imapY = tester.getTopLeft(find.byKey(const Key('mailbox-imap'))).dy;
+    expect(oauthY, lessThan(imapY));
+    if (outlookDesktopSupported()) {
+      final outlookY =
+          tester.getTopLeft(find.byKey(const Key('mailbox-outlook'))).dy;
+      expect(imapY, lessThan(outlookY));
+    }
   });
 }

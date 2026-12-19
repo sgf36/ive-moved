@@ -203,6 +203,30 @@ class _RunPageState extends State<RunPage>
       ],
     );
 
+    final unrecorded = accountsHaveUnrecorded(run.accounts);
+    final vaultPending = accountsNeedingVaultUpdate(run.accounts);
+    final mailSignals = accountsHaveMailSignals(run.accounts);
+    final showVaultCoach = widget.vaultKeepers.isNotEmpty &&
+        (widget.onRecheckVaultLink != null ||
+            widget.onInstallVaultCli != null ||
+            widget._updateVault != null ||
+            widget.onCreateVaultImport != null);
+    final vaultCoach = _VaultExportCoach(
+      key: const Key('run-vault-coach'),
+      count: vaultPending.length,
+      note: widget.vaultExportNote,
+      busy: widget._vaultBusy,
+      keepers: widget.vaultKeepers,
+      selectedKeeper: widget.selectedVaultKeeper,
+      onSelectKeeper: widget.onSelectVaultKeeper,
+      onUpdateInVault: widget._updateVault,
+      onRecheckVaultLink: widget.onRecheckVaultLink,
+      onInstallVaultCli: widget.onInstallVaultCli,
+      onUnlockVaultHelp: widget.onUnlockVaultHelp,
+      onCreateImport: widget.onCreateVaultImport,
+      onExportChecklist: widget.onExportVaultUpdates,
+    );
+
     final work = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -226,41 +250,24 @@ class _RunPageState extends State<RunPage>
           )
         else ...[
           if (open) ...[
+            if (unrecorded) ...[
+              _PriorityCoach(
+                mailboxConnected: widget.mailboxConnected,
+                rankingBusy: widget.rankingBusy,
+                rankingNote: widget.rankingNote,
+                onRank: widget.onRankFromMailbox,
+                onRankFromOutlook: widget.onRankFromOutlookDesktop,
+                onOpenMailbox: widget.onOpenMailbox,
+              ),
+              const SizedBox(height: 16),
+            ],
             _NextStepPanel(
               next: next,
               onContinue: next == null ? null : () => widget.onOpen(next),
             ),
-            const SizedBox(height: 16),
-            _PriorityCoach(
-              mailboxConnected: widget.mailboxConnected,
-              rankingBusy: widget.rankingBusy,
-              rankingNote: widget.rankingNote,
-              onRank: widget.onRankFromMailbox,
-              onRankFromOutlook: widget.onRankFromOutlookDesktop,
-              onOpenMailbox: widget.onOpenMailbox,
-            ),
-            // Show connect/setup as soon as logins exist — don't wait for
-            // a Changed outcome before the person can link their vault.
-            if (widget.vaultKeepers.isNotEmpty &&
-                (widget.onRecheckVaultLink != null ||
-                    widget.onInstallVaultCli != null ||
-                    widget._updateVault != null ||
-                    widget.onCreateVaultImport != null)) ...[
-              const SizedBox(height: 12),
-              _VaultExportCoach(
-                count: accountsNeedingVaultUpdate(run.accounts).length,
-                note: widget.vaultExportNote,
-                busy: widget._vaultBusy,
-                keepers: widget.vaultKeepers,
-                selectedKeeper: widget.selectedVaultKeeper,
-                onSelectKeeper: widget.onSelectVaultKeeper,
-                onUpdateInVault: widget._updateVault,
-                onRecheckVaultLink: widget.onRecheckVaultLink,
-                onInstallVaultCli: widget.onInstallVaultCli,
-                onUnlockVaultHelp: widget.onUnlockVaultHelp,
-                onCreateImport: widget.onCreateVaultImport,
-                onExportChecklist: widget.onExportVaultUpdates,
-              ),
+            if (!unrecorded && showVaultCoach) ...[
+              const SizedBox(height: 16),
+              vaultCoach,
             ],
             const SizedBox(height: 20),
           ],
@@ -295,6 +302,21 @@ class _RunPageState extends State<RunPage>
                     activeBand == PriorityBand.optional,
                 onTap: () => widget.onOpen(account),
               ),
+          if (open && unrecorded && showVaultCoach) ...[
+            const SizedBox(height: 28),
+            vaultCoach,
+          ],
+          if (open && !unrecorded) ...[
+            const SizedBox(height: 28),
+            _PriorityCoach(
+              mailboxConnected: widget.mailboxConnected,
+              rankingBusy: widget.rankingBusy,
+              rankingNote: widget.rankingNote,
+              onRank: widget.onRankFromMailbox,
+              onRankFromOutlook: widget.onRankFromOutlookDesktop,
+              onOpenMailbox: widget.onOpenMailbox,
+            ),
+          ],
           const SizedBox(height: 28),
           _CollapsedImport(
             onImport: widget.onImport,
@@ -320,16 +342,15 @@ class _RunPageState extends State<RunPage>
         compact: run.accounts.isNotEmpty,
         steps: buildMoveWalkthrough(
           l10n: l10n,
-          phase: run.accounts.isEmpty
-              ? GuidePhase.importLogins
-              : accountsNeedingVaultUpdate(run.accounts).isNotEmpty
-                  ? GuidePhase.updateVault
-                  : accountsHaveMailSignals(run.accounts)
-                      ? GuidePhase.workList
-                      : GuidePhase.optionalRank,
+          phase: moveGuidePhase(
+            hasAccounts: run.accounts.isNotEmpty,
+            hasUnrecorded: unrecorded,
+            hasMailSignals: mailSignals,
+            hasVaultPending: vaultPending.isNotEmpty,
+          ),
           hasAccounts: run.accounts.isNotEmpty,
-          hasMailSignals: accountsHaveMailSignals(run.accounts),
-          hasVaultUpdates: accountsNeedingVaultUpdate(run.accounts).isNotEmpty,
+          hasMailSignals: mailSignals,
+          hasUnrecorded: unrecorded,
         ),
       ),
     );
@@ -402,6 +423,7 @@ class _PriorityCoach extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SurfacePanel(
+      key: const Key('run-priority-coach'),
       padding: const EdgeInsetsDirectional.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,6 +471,7 @@ class _PriorityCoach extends StatelessWidget {
 
 class _VaultExportCoach extends StatelessWidget {
   const _VaultExportCoach({
+    super.key,
     required this.count,
     this.busy = false,
     this.keepers = const [],
@@ -557,6 +580,7 @@ class _NextStepPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SurfacePanel(
+      key: const Key('run-next-step'),
       accent: const Color(0xFF3A3226),
       padding: const EdgeInsetsDirectional.all(22),
       child: Column(

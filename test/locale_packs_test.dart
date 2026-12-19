@@ -17,6 +17,7 @@ const _keepEnglish = {
   'vaultKeeperNordPass',
   'vaultKeeperProtonPass',
   'vaultKeeperKeeper',
+  'vaultLinkDetailOpCli',
   'csvHint',
   'vaultLinkCsvShort',
   'vaultLinkDetailAccount',

@@ -57,8 +57,13 @@ def english_listings() -> tuple[dict, list[tuple[str, Path]], str]:
         },
     )
     base["images"] = images
-    files = [(ICON_NAME, ICON), *files]
     privacy = meta.get("privacyPolicyUrl") or listings["en-us"]["privacyPolicyUrl"]
+    base["privacyPolicy"] = privacy
+    base["supportContact"] = listings["en-us"].get(
+        "supportContact", "Apps@spencerfields.com"
+    )
+    base["websiteUrl"] = "https://ivemoved.spencerfields.com"
+    files = [(ICON_NAME, ICON), *files]
     return payload, files, privacy
 
 

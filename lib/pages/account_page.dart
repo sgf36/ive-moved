@@ -186,22 +186,58 @@ class _AccountPageState extends State<AccountPage> {
             BackToAccounts(onBack: widget.onBack),
             const SizedBox(height: 18),
             Text(account.name, style: Imoved.title),
-            const SizedBox(height: 8),
-            Text(
-              account.username.isEmpty
-                  ? account.host
-                  : '${account.host}  ·  ${account.username}',
-              style: Imoved.quiet,
-            ),
+            if (accountPageMetaLine(account).isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(accountPageMetaLine(account), style: Imoved.quiet),
+            ],
             const SizedBox(height: 24),
-            Text(
-              l10n.whatHappened,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Imoved.ink,
+            if (widget.editable &&
+                (widget.onOpenChangePage != null ||
+                    widget.onOpenVaultCredentials != null ||
+                    widget.onRevealVaultCredentials != null)) ...[
+              _AccountSectionTitle(l10n.guideLoginStep1Title),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (widget.onOpenChangePage != null)
+                    FilledButton(
+                      key: const Key('open-change-page'),
+                      onPressed: widget.onOpenChangePage,
+                      child: Text(l10n.openChangePage),
+                    ),
+                  if (widget.onOpenVaultCredentials != null ||
+                      widget.onRevealVaultCredentials != null)
+                    OutlinedButton(
+                      key: const Key('login-credentials'),
+                      onPressed: () => _showCredentialsDialog(context),
+                      child: Text(l10n.vaultCredentials),
+                    ),
+                ],
               ),
-            ),
+              const SizedBox(height: 28),
+            ],
+            if (account.steps.isNotEmpty) ...[
+              _AccountSectionTitle(l10n.guideLoginStep2Title),
+              const SizedBox(height: 8),
+              Text(l10n.guideLoginStep2Body, style: Imoved.quiet),
+              const SizedBox(height: 12),
+              for (var index = 0; index < account.steps.length; index++)
+                _StepRow(
+                  index: index,
+                  label: account.steps[index],
+                  editable: widget.editable,
+                  onRemove: () {
+                    final steps = [...account.steps]..removeAt(index);
+                    widget.onChanged(
+                      account.copyWith(steps: steps, clearSaved: true),
+                    );
+                  },
+                ),
+              const SizedBox(height: 28),
+            ],
+            _AccountSectionTitle(l10n.whatHappened),
             const SizedBox(height: 10),
             for (final outcome in choices) ...[
               _OutcomeChoice(
@@ -251,70 +287,8 @@ class _AccountPageState extends State<AccountPage> {
                 onExportChecklist: widget.onExportVaultUpdates,
               ),
             ],
-            const SizedBox(height: 28),
-            Text(
-              l10n.theWayThrough,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Imoved.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.theWayThroughBody, style: Imoved.quiet),
-            const SizedBox(height: 12),
-            for (var index = 0; index < account.steps.length; index++)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 24,
-                      child: Text('${index + 1}', style: Imoved.label),
-                    ),
-                    Expanded(
-                      child: Text(account.steps[index], style: Imoved.body),
-                    ),
-                    if (widget.editable)
-                      QuietButton(
-                        label: l10n.remove,
-                        onPressed: () {
-                          final steps = [...account.steps]..removeAt(index);
-                          widget.onChanged(
-                            account.copyWith(steps: steps, clearSaved: true),
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            if (widget.editable && account.steps.length < 12) ...[
-              const SizedBox(height: 4),
-              LabeledField(
-                label: l10n.addAStep,
-                hint: l10n.addStepHint,
-                controller: _step,
-                action: TextInputAction.done,
-                onSubmitted: (_) => _addStep(),
-              ),
-              QuietButton(label: l10n.addStep, onPressed: _addStep),
-            ],
-            if (widget.editable && widget.onOpenChangePage != null) ...[
-              const SizedBox(height: 8),
-              QuietButton(
-                label: l10n.openChangePage,
-                onPressed: widget.onOpenChangePage!,
-              ),
-            ],
-            if (widget.onOpenVaultCredentials != null ||
-                widget.onRevealVaultCredentials != null) ...[
-              const SizedBox(height: 8),
-              QuietButton(
-                label: l10n.vaultCredentials,
-                onPressed: () => _showCredentialsDialog(context),
-              ),
-            ],
-            if (widget.editable) ...[
+            if (widget.editable &&
+                outcomeNeedsVaultUpdate(account.outcome)) ...[
               const SizedBox(height: 20),
               _DraftNoticeCard(
                 oldEmail: widget.oldEmail,
@@ -325,6 +299,21 @@ class _AccountPageState extends State<AccountPage> {
                 canSend: widget.canSendNotice,
                 onSend: widget.onSendNotice,
               ),
+            ],
+            const SizedBox(height: 28),
+            _AccountSectionTitle(l10n.theWayThrough),
+            const SizedBox(height: 8),
+            Text(l10n.theWayThroughBody, style: Imoved.quiet),
+            if (widget.editable && account.steps.length < 12) ...[
+              const SizedBox(height: 12),
+              LabeledField(
+                label: l10n.addAStep,
+                hint: l10n.addStepHint,
+                controller: _step,
+                action: TextInputAction.done,
+                onSubmitted: (_) => _addStep(),
+              ),
+              QuietButton(label: l10n.addStep, onPressed: _addStep),
             ],
             if (widget.editable) ...[
               const SizedBox(height: 16),
@@ -381,6 +370,72 @@ class _AccountPageState extends State<AccountPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Host / username under the title, omitting anything already in [account.name].
+String accountPageMetaLine(AccountItem account) {
+  final name = account.name.trim().toLowerCase();
+  final host = account.host.trim();
+  final user = account.username.trim();
+  final parts = <String>[];
+  if (host.isNotEmpty && !name.contains(host.toLowerCase())) {
+    parts.add(host);
+  }
+  if (user.isNotEmpty && !name.contains(user.toLowerCase())) {
+    parts.add(user);
+  }
+  return parts.join('  ·  ');
+}
+
+class _AccountSectionTitle extends StatelessWidget {
+  const _AccountSectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: Imoved.ink,
+      ),
+    );
+  }
+}
+
+class _StepRow extends StatelessWidget {
+  const _StepRow({
+    required this.index,
+    required this.label,
+    required this.editable,
+    required this.onRemove,
+  });
+
+  final int index;
+  final String label;
+  final bool editable;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 8),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 24,
+            child: Text('${index + 1}', style: Imoved.label),
+          ),
+          Expanded(child: Text(label, style: Imoved.body)),
+          if (editable)
+            QuietButton(label: l10n.remove, onPressed: onRemove),
+        ],
       ),
     );
   }

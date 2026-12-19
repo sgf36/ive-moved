@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/platform/open_url.dart';
 import 'package:ive_moved/vault/connector.dart';
+import 'package:ive_moved/vault/desktop_app.dart';
 import 'package:ive_moved/vault/onepassword_cli.dart';
 import 'package:ive_moved/vault/process_util.dart';
 import 'package:ive_moved/vault_update.dart';
@@ -27,6 +28,8 @@ Future<bool> openVaultCredentials({
   required AccountItem account,
   required VaultConnectorId keeper,
   VaultProcessRunner run = defaultVaultProcessRun,
+  VaultDetachedLauncher startDetached = defaultVaultDetachedLaunch,
+  Future<String?> Function(VaultConnectorId id)? locateDesktopApp,
 }) async {
   final query = account.vaultItemId?.trim().isNotEmpty == true
       ? account.vaultItemId!.trim()
@@ -34,7 +37,14 @@ Future<bool> openVaultCredentials({
           ? account.username.trim()
           : account.host);
   final uri = vaultOpenUri(keeper: keeper, query: query, account: account);
-  if (uri == null || uri.isEmpty) return false;
+  if (uri == null || uri.isEmpty) {
+    return launchVaultDesktopApp(
+      keeper,
+      run: run,
+      startDetached: startDetached,
+      locateDesktopApp: locateDesktopApp,
+    );
+  }
   return launchExternalUri(uri, run: run);
 }
 
@@ -74,7 +84,12 @@ Future<bool> launchExternalUri(
       return true;
     }
     if (Platform.isWindows) {
-      final result = await run('cmd', ['/c', 'start', '', uri]);
+      // `cmd /c start` splits on `&` and can reopen a custom-scheme app on
+      // its last page (1Password CLI docs) instead of the intended view.
+      final result = await run(
+        'rundll32',
+        ['url.dll,FileProtocolHandler', uri],
+      );
       return result.exitCode == 0;
     }
     if (Platform.isMacOS) {

@@ -105,19 +105,12 @@ class MailboxPage extends StatelessWidget {
               onUseCsv: onBack,
             ),
           ],
-          if (outlookDesktopSupported() && onImportOutlookDesktop != null) ...[
-            const SizedBox(height: 28),
-            Text(l10n.importFromOutlookDesktop, style: Imoved.label),
-            const SizedBox(height: 8),
-            Text(l10n.outlookDesktopHelp, style: Imoved.quiet),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: busy ? null : () => onImportOutlookDesktop!(),
-              child: Text(l10n.importFromOutlookDesktop),
-            ),
-          ],
           const SizedBox(height: 28),
-          Text(l10n.signInWithOauth, style: Imoved.label),
+          Text(
+            l10n.signInWithOauth,
+            key: const Key('mailbox-oauth'),
+            style: Imoved.label,
+          ),
           const SizedBox(height: 12),
           for (final spec in oauthProviders) ...[
             _OauthCard(
@@ -141,7 +134,11 @@ class MailboxPage extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 16),
-          Text(l10n.imapProvidersTitle, style: Imoved.label),
+          Text(
+            l10n.imapProvidersTitle,
+            key: const Key('mailbox-imap'),
+            style: Imoved.label,
+          ),
           const SizedBox(height: 8),
           Text(l10n.imapAppPasswordHelp, style: Imoved.quiet),
           const SizedBox(height: 12),
@@ -173,6 +170,22 @@ class MailboxPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+          ],
+          if (outlookDesktopSupported() && onImportOutlookDesktop != null) ...[
+            const SizedBox(height: 28),
+            Text(
+              l10n.importFromOutlookDesktop,
+              key: const Key('mailbox-outlook'),
+              style: Imoved.label,
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.outlookDesktopHelp, style: Imoved.quiet),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              key: const Key('import-outlook-desktop'),
+              onPressed: busy ? null : () => onImportOutlookDesktop!(),
+              child: Text(l10n.importFromOutlookDesktop),
+            ),
           ],
           if (connectedAccounts.isNotEmpty && onSetAutoReply != null) ...[
             const SizedBox(height: 28),

@@ -148,6 +148,8 @@ const englishStrings = <String, String>{
   'vaultLinkInstallFailed': 'Could not install the CLI automatically.',
   'vaultLinkUnlockOpened':
       'Opened unlock / sign-in. When finished, click Recheck connection.',
+  'vaultLinkDetailOpCli':
+      ' Unlock 1Password, then Settings → Developer → Integrate with 1Password CLI, approve the prompt, and Recheck.',
   'vaultLinkDetailBwSession': ' Run: bw unlock --raw, then set BW_SESSION.',
   'vaultLinkDetailNeedDatabase':
       ' Set IM_KEEPASSXC_DB to your .kdbx path (and IM_KEEPASSXC_PASSWORD).',

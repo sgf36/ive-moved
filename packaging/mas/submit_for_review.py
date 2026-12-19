@@ -94,6 +94,10 @@ def latest_valid_build() -> dict:
         a = b.get("attributes") or {}
         if a.get("processingState") != "VALID":
             continue
+        st2, inc = call("GET", f"builds/{b['id']}/preReleaseVersion")
+        plat = ((inc.get("data") or {}).get("attributes") or {}).get("platform")
+        if plat != "MAC_OS":
+            continue
         try:
             n = int(str(a.get("version") or "0"))
         except ValueError:

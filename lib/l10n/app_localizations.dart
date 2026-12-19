@@ -88,9 +88,11 @@ class AppLocalizations {
 
   String vaultConnectorError(String code) => switch (code) {
         'cli_missing' => vaultOpCliMissing,
-        'not_signed_in' || 'not_unlocked' => vaultOpNotSignedIn,
+        'not_signed_in' || 'not_unlocked' || 'op_cli_integration' =>
+          vaultOpNotSignedIn,
         'need_database' || 'need_password' => vaultNeedDatabase,
         'reveal_unsupported' => vaultCredentialsRevealFailed,
+        'use_csv' => vaultCsvFallback,
         _ => vaultOpFailed,
       };
 
@@ -171,6 +173,10 @@ class AppLocalizations {
           'bw_session' => _t('vaultLinkDetailBwSession'),
           'need_database' || 'need_password' =>
             _t('vaultLinkDetailNeedDatabase'),
+          'not_signed_in' || 'not_unlocked' || 'op_cli_integration' =>
+            keeper == '1Password'
+                ? _t('vaultLinkDetailOpCli')
+                : '',
           _ => detail.trim().isEmpty
               ? ''
               : _t('vaultLinkDetailAccount')

@@ -37,13 +37,31 @@ class WalkthroughStep {
   final bool current;
 }
 
+/// Which move step the how-to panel should treat as current.
+///
+/// Vault updates pending on a few logins must not jump the whole move to
+/// step 5 while other logins are still unrecorded.
+GuidePhase moveGuidePhase({
+  required bool hasAccounts,
+  required bool hasUnrecorded,
+  required bool hasMailSignals,
+  required bool hasVaultPending,
+}) {
+  if (!hasAccounts) return GuidePhase.importLogins;
+  if (hasUnrecorded) {
+    return hasMailSignals ? GuidePhase.workList : GuidePhase.optionalRank;
+  }
+  if (hasVaultPending) return GuidePhase.updateVault;
+  return GuidePhase.workList;
+}
+
 /// Overall move steps for start / run / mailbox.
 List<WalkthroughStep> buildMoveWalkthrough({
   required AppLocalizations l10n,
   required GuidePhase phase,
   bool hasAccounts = false,
   bool hasMailSignals = false,
-  bool hasVaultUpdates = false,
+  bool hasUnrecorded = true,
 }) {
   final importDone = hasAccounts;
   final rankDone = hasMailSignals;
@@ -51,6 +69,7 @@ List<WalkthroughStep> buildMoveWalkthrough({
       (phase == GuidePhase.workList ||
           phase == GuidePhase.perLogin ||
           phase == GuidePhase.updateVault);
+  final changingLogins = hasUnrecorded || phase == GuidePhase.perLogin;
 
   return [
     WalkthroughStep(
@@ -74,14 +93,15 @@ List<WalkthroughStep> buildMoveWalkthrough({
     WalkthroughStep(
       title: l10n.guideStep4Title,
       body: l10n.guideStep4Body,
-      done: hasVaultUpdates || phase == GuidePhase.updateVault,
-      current: phase == GuidePhase.workList || phase == GuidePhase.perLogin,
+      done: hasAccounts && !hasUnrecorded,
+      current: (phase == GuidePhase.workList || phase == GuidePhase.perLogin) &&
+          changingLogins,
     ),
     WalkthroughStep(
       title: l10n.guideStep5Title,
       body: l10n.guideStep5Body,
       done: false,
-      current: phase == GuidePhase.updateVault || hasVaultUpdates,
+      current: phase == GuidePhase.updateVault,
     ),
   ];
 }
@@ -93,18 +113,19 @@ List<WalkthroughStep> buildLoginWalkthrough({
 }) {
   final recorded = account.outcome != Outcome.unset;
   final needsVault = outcomeNeedsVaultUpdate(account.outcome);
+  final hasSteps = account.steps.isNotEmpty;
   return [
     WalkthroughStep(
       title: l10n.guideLoginStep1Title,
       body: l10n.guideLoginStep1Body,
       done: recorded,
-      current: !recorded,
+      current: !recorded && !hasSteps,
     ),
     WalkthroughStep(
       title: l10n.guideLoginStep2Title,
       body: l10n.guideLoginStep2Body,
       done: recorded,
-      current: false,
+      current: !recorded && hasSteps,
     ),
     WalkthroughStep(
       title: l10n.guideLoginStep3Title,
@@ -124,6 +145,13 @@ List<WalkthroughStep> buildLoginWalkthrough({
 bool accountsHaveMailSignals(Iterable<AccountItem> accounts) {
   for (final account in accounts) {
     if (account.mailHits > 0) return true;
+  }
+  return false;
+}
+
+bool accountsHaveUnrecorded(Iterable<AccountItem> accounts) {
+  for (final account in accounts) {
+    if (account.outcome == Outcome.unset) return true;
   }
   return false;
 }
