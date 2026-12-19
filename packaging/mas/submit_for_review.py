@@ -79,9 +79,10 @@ def errs(d) -> str:
     return "; ".join(out) or json.dumps(d)[:400]
 
 
-# Builds 5 (Flutter F) and 7 (I/M ligature) must not go to App Review.
-# Graphic-only uploads start after GitHub run_number 7.
-MIN_BUILD = 8
+# Builds 5 (Flutter F), 7 (I/M ligature), and 8 (graphic, old centred
+# start layout) must not go to App Review. Layout upload is GitHub
+# run_number 13 on commit 557bed1.
+MIN_BUILD = 13
 
 
 def latest_valid_build() -> dict:
