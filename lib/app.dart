@@ -34,8 +34,10 @@ import 'package:ive_moved/theme.dart';
 import 'package:ive_moved/vault/connector.dart';
 import 'package:ive_moved/vault/connectors.dart';
 import 'package:ive_moved/vault/credentials.dart';
+import 'package:ive_moved/vault/prefs.dart';
 import 'package:ive_moved/vault/ref.dart';
 import 'package:ive_moved/vault/setup.dart';
+import 'package:ive_moved/widgets/vault_connection_panel.dart';
 import 'package:ive_moved/vault_csv.dart';
 import 'package:ive_moved/vault_update.dart';
 import 'package:ive_moved/widgets.dart';
@@ -58,6 +60,8 @@ class IveMovedApp extends StatefulWidget {
     this.locale,
     this.showStartupAnimation = true,
     this.screenshotStage,
+    this.vaultConnectors,
+    this.vaultPrefs,
   });
 
   final RunStore? store;
@@ -78,6 +82,10 @@ class IveMovedApp extends StatefulWidget {
 
   /// Store-screenshot landing: `start`, `run`, `account`, `mailbox`, `purchase`.
   final String? screenshotStage;
+
+  /// Tests inject fake keepers. Production uses [allVaultConnectors].
+  final List<VaultConnector>? vaultConnectors;
+  final VaultPrefsStore? vaultPrefs;
 
   @override
   State<IveMovedApp> createState() => _IveMovedAppState();
@@ -100,7 +108,10 @@ class _IveMovedAppState extends State<IveMovedApp> {
     tokens: widget.mailTokens ?? FileMailTokenStore(),
   );
   late final OutlookDesktopReader _outlookDesktop = OutlookDesktopReader();
-  late final List<VaultConnector> _vaultConnectors = allVaultConnectors();
+  late final List<VaultConnector> _vaultConnectors =
+      widget.vaultConnectors ?? allVaultConnectors();
+  late final VaultPrefsStore _vaultPrefs = widget.vaultPrefs ??
+      (widget.store is MemoryStore ? MemoryVaultPrefs() : FileVaultPrefs());
   late final PlaybookClient _playbook = PlaybookClient(
     transport: _transport,
     baseUrl: widget.config.playbookBaseUrl,
@@ -139,6 +150,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
   String? _vaultExportNote;
   var _vaultUpdateBusy = false;
   var _vaultSetupBusy = false;
+  var _vaultPullBusy = false;
   VaultConnectorId? _selectedVaultKeeper;
   List<VaultKeeperChoice> _vaultKeeperChoices = const [];
 
@@ -167,9 +179,11 @@ class _IveMovedAppState extends State<IveMovedApp> {
   }
 
   Future<void> _load() async {
+    List<MigrationRun> runs = const [];
     try {
-      final runs = await _store.load();
+      runs = await _store.load();
       final ai = await _aiKeys.load();
+      final savedKeeper = await _vaultPrefs.loadSelected();
       final mailSessions = await _mailbox.tokens.loadAll();
       if (!mounted) return;
       setState(() {
@@ -177,6 +191,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
         _selectedId = runs.isEmpty ? null : runs.first.id;
         _showingStart = runs.isEmpty;
         _aiSettings = ai;
+        if (savedKeeper != null) _selectedVaultKeeper = savedKeeper;
         _mailAccounts
           ..clear()
           ..addAll([
@@ -188,24 +203,38 @@ class _IveMovedAppState extends State<IveMovedApp> {
         _ready = true;
         _applyScreenshotStage();
       });
-      await _refreshStore();
-      await _refreshVaultKeepers();
-      await _flushPlaybookOutbox();
-      if (runs.isNotEmpty) {
-        await _refreshEntitlement(runs.first.oldEmail);
-      }
     } on StoreException {
       if (!mounted) return;
       setState(() {
         _loadError = true;
         _ready = true;
       });
+      return;
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _loadError = true;
         _ready = true;
       });
+      return;
+    }
+    try {
+      await _refreshStore();
+    } catch (_) {}
+    final probeKeepers =
+        widget.vaultConnectors != null || widget.store is! MemoryStore;
+    if (probeKeepers) {
+      try {
+        await _refreshVaultKeepers();
+      } catch (_) {}
+    }
+    try {
+      await _flushPlaybookOutbox();
+    } catch (_) {}
+    if (runs.isNotEmpty) {
+      try {
+        await _refreshEntitlement(runs.first.oldEmail);
+      } catch (_) {}
     }
   }
 
@@ -279,6 +308,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
           titleKey: connector.titleKey,
           writeKind: connector.writeKind,
           directAvailable: direct,
+          supportsInventory: connector.supportsInventory,
           linkState: status.state,
           linkDetail: status.detail,
         ),
@@ -303,6 +333,11 @@ class _IveMovedAppState extends State<IveMovedApp> {
         _selectedVaultKeeper = preferred?.id ?? choices.first.id;
       }
     });
+  }
+
+  Future<void> _selectVaultKeeper(VaultConnectorId id) async {
+    setState(() => _selectedVaultKeeper = id);
+    await _vaultPrefs.saveSelected(id);
   }
 
   Future<void> _recheckVaultLink() async {
@@ -443,6 +478,58 @@ class _IveMovedAppState extends State<IveMovedApp> {
     await _persist();
   }
 
+  Future<void> _importFromVault() async {
+    final run = _selected;
+    if (run == null) return;
+    final connector = _activeVaultConnector;
+    setState(() {
+      _vaultPullBusy = true;
+      _importErrorCode = null;
+      _importNote = null;
+    });
+    try {
+      final logins = await connector.listLogins();
+      final result = draftsFromVaultLogins(logins);
+      if (!result.ok) {
+        if (!mounted) return;
+        setState(() {
+          _importErrorCode = result.errorCode;
+          _importNote = null;
+        });
+        return;
+      }
+      final merged = _merge(run, result.accounts);
+      final added = merged.length - run.accounts.length;
+      if (!mounted) return;
+      setState(() {
+        _runs = [
+          for (final current in _runs)
+            if (current.id == run.id)
+              run.copyWith(accounts: merged)
+            else
+              current,
+        ];
+        _importErrorCode = null;
+        _importNote = result.skipped == 0
+            ? 'added:$added'
+            : 'added:$added:skipped:${result.skipped}';
+      });
+      await _persist();
+    } on VaultConnectorException catch (error) {
+      if (!mounted) return;
+      if (error.code == 'use_csv') {
+        setState(() => _importNote = 'vault:use_csv');
+        return;
+      }
+      setState(() => _importErrorCode = error.code);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _importErrorCode = 'unreadable');
+    } finally {
+      if (mounted) setState(() => _vaultPullBusy = false);
+    }
+  }
+
   String? _localizedImportNote(AppLocalizations l10n) {
     final note = _importNote;
     if (note == null) return null;
@@ -456,6 +543,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
       final added = int.tryParse(note.substring(6)) ?? 0;
       return l10n.loginsAdded(added);
     }
+    if (note == 'vault:use_csv') return l10n.vaultCsvFallback;
     return note;
   }
 
@@ -647,6 +735,49 @@ class _IveMovedAppState extends State<IveMovedApp> {
             !outcomeNeedsVaultUpdate(previous.outcome));
     if (becameVaultUpdate) {
       Clipboard.setData(ClipboardData(text: run.newEmail.trim()));
+      _writebackAccount(migrated);
+    }
+  }
+
+  Future<void> _writebackAccount(AccountItem account) async {
+    final run = _selected;
+    if (run == null) return;
+    final connector = _activeVaultConnector;
+    if (connector.writeKind != VaultWriteKind.direct) return;
+    setState(() {
+      _vaultUpdateBusy = true;
+      _vaultExportNote = null;
+    });
+    try {
+      final available = await connector.isDirectAvailable();
+      if (!available) {
+        if (!mounted) return;
+        setState(() => _vaultExportNote = 'vault:cli_missing');
+        return;
+      }
+      final result = await connector.updateUsernames(
+        VaultUsernameUpdate.fromAccounts(
+          accounts: [account],
+          newEmail: run.newEmail,
+        ),
+      );
+      if (!mounted) return;
+      setState(
+        () => _vaultExportNote =
+            'vault_done:${connector.titleKey}:${result.updated}:${result.skipped}',
+      );
+    } on VaultConnectorException catch (error) {
+      if (!mounted) return;
+      if (error.code == 'use_csv') {
+        setState(() => _vaultExportNote = 'vault:use_csv');
+        return;
+      }
+      setState(() => _vaultExportNote = 'vault:${error.code}');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _vaultExportNote = 'vault:failed');
+    } finally {
+      if (mounted) setState(() => _vaultUpdateBusy = false);
     }
   }
 
@@ -1266,6 +1397,16 @@ class _IveMovedAppState extends State<IveMovedApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) {
+        if (!Imoved.ipadShell || child == null) return child ?? const SizedBox.shrink();
+        // iPad HIG: body closer to 17pt than dense desktop 15pt.
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(Imoved.typeScale),
+          ),
+          child: child,
+        );
+      },
       home: _home(),
     );
   }
@@ -1355,6 +1496,14 @@ class _IveMovedAppState extends State<IveMovedApp> {
             settings: _aiSettings,
             onSave: _saveAi,
             onBack: () => setState(() => _showingSettings = false),
+            vaultKeepers: _vaultKeeperChoices,
+            selectedVaultKeeper: _selectedVaultKeeper,
+            onSelectVaultKeeper: _selectVaultKeeper,
+            onRecheckVaultLink: _recheckVaultLink,
+            onInstallVaultCli: _installVaultCli,
+            onUnlockVaultHelp: _unlockVaultHelp,
+            vaultBusy: _vaultSetupBusy,
+            vaultNote: _localizedVaultExportNote(l10n),
           );
         } else if (_showingStart || run == null) {
           page = StartPage(
@@ -1391,8 +1540,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
             playbookShared: _playbookShared,
             vaultKeepers: _vaultKeeperChoices,
             selectedVaultKeeper: _selectedVaultKeeper,
-            onSelectVaultKeeper: (id) =>
-                setState(() => _selectedVaultKeeper = id),
+            onSelectVaultKeeper: _selectVaultKeeper,
             onUpdateInVault: _updateInVault,
             vaultUpdateBusy: _vaultUpdateBusy,
             vaultSetupBusy: _vaultSetupBusy,
@@ -1421,8 +1569,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
             playbookShared: _playbookShared,
             vaultKeepers: _vaultKeeperChoices,
             selectedVaultKeeper: _selectedVaultKeeper,
-            onSelectVaultKeeper: (id) =>
-                setState(() => _selectedVaultKeeper = id),
+            onSelectVaultKeeper: _selectVaultKeeper,
             onUpdateInVault: accountsNeedingVaultUpdate(run.accounts).isEmpty
                 ? null
                 : _updateInVault,
@@ -1488,8 +1635,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
             onOpenMailbox: _openMailbox,
             vaultKeepers: _vaultKeeperChoices,
             selectedVaultKeeper: _selectedVaultKeeper,
-            onSelectVaultKeeper: (id) =>
-                setState(() => _selectedVaultKeeper = id),
+            onSelectVaultKeeper: _selectVaultKeeper,
             onUpdateInVault: _updateInVault,
             vaultUpdateBusy: _vaultUpdateBusy,
             vaultSetupBusy: _vaultSetupBusy,
@@ -1499,6 +1645,9 @@ class _IveMovedAppState extends State<IveMovedApp> {
             onCreateVaultImport: _createVaultImportReady,
             onExportVaultUpdates: _exportVaultUpdates,
             vaultExportNote: _localizedVaultExportNote(l10n),
+            onPullFromVault: _importFromVault,
+            vaultPullBusy: _vaultPullBusy,
+            onOpenSettings: _openSettings,
           );
         }
 
@@ -1648,19 +1797,26 @@ class _IveMovedAppState extends State<IveMovedApp> {
                         ),
                       Expanded(
                         child: pageScroll(
-                          padding: Imoved.macShell
+                          padding: Imoved.ipadShell
                               ? const EdgeInsetsDirectional.fromSTEB(
-                                  40,
-                                  28,
-                                  44,
-                                  56,
-                                )
-                              : const EdgeInsetsDirectional.fromSTEB(
-                                  48,
                                   36,
-                                  48,
-                                  72,
-                                ),
+                                  32,
+                                  36,
+                                  64,
+                                )
+                              : Imoved.macShell
+                                  ? const EdgeInsetsDirectional.fromSTEB(
+                                      40,
+                                      28,
+                                      44,
+                                      56,
+                                    )
+                                  : const EdgeInsetsDirectional.fromSTEB(
+                                      48,
+                                      36,
+                                      48,
+                                      72,
+                                    ),
                         ),
                       ),
                     ],

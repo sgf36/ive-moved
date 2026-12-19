@@ -7,7 +7,7 @@ enum GuidePhase {
   /// Entering old and new addresses.
   addresses,
 
-  /// Importing password-manager CSV.
+  /// Connecting a password manager (CSV only if there is no live connection).
   importLogins,
 
   /// Optional mailbox / Outlook ranking.

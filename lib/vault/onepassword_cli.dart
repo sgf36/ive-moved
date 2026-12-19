@@ -132,6 +132,60 @@ class OnePasswordCli {
     return null;
   }
 
+  /// Lists Login items from `op item list` only — no per-item get, no passwords.
+  ///
+  /// Username comes from `additional_information` (CLI list field) or a title
+  /// that looks like an email. Items without a usable username are skipped.
+  Future<List<({String id, String title, String username, List<String> urls, DateTime? updated})>>
+      listLogins() async {
+    final op = await _requireOp();
+    final listed = await _run(op, const [
+      'item',
+      'list',
+      '--categories',
+      'Login',
+      '--format=json',
+    ]);
+    if (listed.exitCode != 0) {
+      throw OnePasswordException(
+        'list_failed',
+        _stderr(listed).isEmpty ? 'op item list failed' : _stderr(listed),
+      );
+    }
+    final items = jsonDecode(listed.stdout.toString());
+    if (items is! List) {
+      throw const OnePasswordException('list_failed', 'bad_json');
+    }
+    final out = <({String id, String title, String username, List<String> urls, DateTime? updated})>[];
+    for (final raw in items) {
+      if (raw is! Map) continue;
+      final id = '${raw['id'] ?? ''}'.trim();
+      if (id.isEmpty) continue;
+      final title = '${raw['title'] ?? raw['name'] ?? ''}'.trim();
+      var username = '${raw['additional_information'] ?? ''}'.trim();
+      if (username.contains('\n')) {
+        username = username.split(RegExp(r'\r?\n')).first.trim();
+      }
+      if (username.isEmpty && title.contains('@')) username = title;
+      if (username.isEmpty) continue;
+      final urls = _loginUrls(raw);
+      if (urls.isEmpty) continue;
+      DateTime? updated;
+      final stamp = '${raw['updated_at'] ?? raw['updatedAt'] ?? ''}'.trim();
+      if (stamp.isNotEmpty) updated = DateTime.tryParse(stamp)?.toLocal();
+      out.add(
+        (
+          id: id,
+          title: title,
+          username: username,
+          urls: urls,
+          updated: updated,
+        ),
+      );
+    }
+    return out;
+  }
+
   /// Updates login usernames that match [findUsername] on hosts in [updates].
   Future<OnePasswordUpdateResult> updateUsernames({
     required Iterable<({String host, String findUsername, String newUsername})>

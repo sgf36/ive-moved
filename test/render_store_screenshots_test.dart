@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -18,14 +19,19 @@ import 'package:ive_moved/store.dart';
 
 /// Paint Store screenshots with no window.
 ///
-/// Mac App Store (default 1440×900 APP_DESKTOP):
+/// Mac App Store (default 1440×900 APP_DESKTOP @1x logical):
 ///   set IM_SCREENSHOT_OUT=packaging/mas/screenshots
 ///   flutter test test/render_store_screenshots_test.dart
 ///
-/// iPad App Store (2732×2048 landscape → APP_IPAD_PRO_3GEN_129):
+/// iPad App Store (2732×2048 pixels = 1366×1024 pt @2x, APP_IPAD_PRO_3GEN_129):
 ///   set IM_SCREENSHOT_OUT=packaging/tablet/screenshots
 ///   set IM_SCREENSHOT_SIZE=2732x2048
+///   set IM_SCREENSHOT_DPR=2
+///   set IM_SCREENSHOT_PLATFORM=ios
 ///   flutter test test/render_store_screenshots_test.dart
+///
+/// Never paint iPad shots at 2732×2048 with DPR 1 — that is ~2× real iPad
+/// logical size and makes type/chrome look tiny (Things/Craft are ~1366 pt).
 ///
 /// Skipped during ordinary `flutter test` so CI unit runs stay fast.
 class _NoNetworkTransport implements AiTransport {
@@ -81,6 +87,42 @@ Size _screenshotSize() {
     fail('IM_SCREENSHOT_SIZE must look like 2732x2048, got "$raw"');
   }
   return Size(w, h);
+}
+
+/// Pixel density for [Size] above. iPad store shots are @2x (1366×1024 pt).
+double _screenshotDpr(Size pixelSize) {
+  final raw = Platform.environment['IM_SCREENSHOT_DPR']?.trim();
+  if (raw != null && raw.isNotEmpty) {
+    final v = double.tryParse(raw);
+    if (v == null || v <= 0) {
+      fail('IM_SCREENSHOT_DPR must be a positive number, got "$raw"');
+    }
+    return v;
+  }
+  // Default: 12.9″ / 13″ iPad landscape store size → @2x.
+  if (pixelSize.width == 2732 && pixelSize.height == 2048) return 2;
+  if (pixelSize.width == 2752 && pixelSize.height == 2064) return 2;
+  return 1;
+}
+
+TargetPlatform? _screenshotPlatformOverride() {
+  final raw = Platform.environment['IM_SCREENSHOT_PLATFORM']?.trim().toLowerCase();
+  if (raw == null || raw.isEmpty) {
+    // Infer iOS chrome when painting the iPad store size.
+    final size = _screenshotSize();
+    if ((size.width == 2732 && size.height == 2048) ||
+        (size.width == 2752 && size.height == 2064)) {
+      return TargetPlatform.iOS;
+    }
+    return null;
+  }
+  return switch (raw) {
+    'ios' || 'ipad' => TargetPlatform.iOS,
+    'macos' || 'mac' => TargetPlatform.macOS,
+    'windows' || 'win' => TargetPlatform.windows,
+    'android' => TargetPlatform.android,
+    _ => null,
+  };
 }
 
 Locale _localeForPack(String pack) {
@@ -141,11 +183,12 @@ Future<void> _loadStoreFonts() async {
   ]);
 }
 
-Future<void> _savePng(WidgetTester tester, File dest) async {
+Future<void> _savePng(WidgetTester tester, File dest, double dpr) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(const ValueKey('store-shot')),
   );
-  final image = await boundary.toImage(pixelRatio: 1);
+  // Match devicePixelRatio so 1366×1024 pt @2x becomes 2732×2048 px.
+  final image = await boundary.toImage(pixelRatio: dpr);
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
   dest.parent.createSync(recursive: true);
   dest.writeAsBytesSync(bytes!.buffer.asUint8List());
@@ -168,39 +211,48 @@ void main() {
       : only.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
 
   final size = _screenshotSize();
+  final dpr = _screenshotDpr(size);
+  final platformOverride = _screenshotPlatformOverride();
 
   for (final pack in selected) {
     for (final stage in _stages) {
       testWidgets('$pack/$stage', (tester) async {
         tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
+        tester.view.devicePixelRatio = dpr;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(
-          RepaintBoundary(
-            key: const ValueKey('store-shot'),
-            child: IveMovedApp(
-              store: MemoryStore([_fixtureRun]),
-              aiKeyStore: MemoryAiKeyStore(),
-              aiTransport: _NoNetworkTransport(),
-              mailHttp: _NoMailHttp(),
-              mailTokens: MemoryMailTokenStore(),
-              purchase: MemoryPurchaseService(autoGrantInDebug: false),
-              priceSource: PriceSource(localeName: 'en_US'),
-              showDevelopmentNote: false,
-              showStartupAnimation: false,
-              locale: _localeForPack(pack),
-              screenshotStage: stage,
-              guidedStepsOpen: stage == 'purchase' ? false : true,
+        if (platformOverride != null) {
+          debugDefaultTargetPlatformOverride = platformOverride;
+        }
+        try {
+          await tester.pumpWidget(
+            RepaintBoundary(
+              key: const ValueKey('store-shot'),
+              child: IveMovedApp(
+                store: MemoryStore([_fixtureRun]),
+                aiKeyStore: MemoryAiKeyStore(),
+                aiTransport: _NoNetworkTransport(),
+                mailHttp: _NoMailHttp(),
+                mailTokens: MemoryMailTokenStore(),
+                purchase: MemoryPurchaseService(autoGrantInDebug: false),
+                priceSource: PriceSource(localeName: 'en_US'),
+                showDevelopmentNote: false,
+                showStartupAnimation: false,
+                locale: _localeForPack(pack),
+                screenshotStage: stage,
+                guidedStepsOpen: stage == 'purchase' ? false : true,
+              ),
             ),
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.runAsync(() async {
-          await _savePng(tester, File('${out.path}/$pack/$stage.png'));
-        });
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.runAsync(() async {
+            await _savePng(tester, File('${out.path}/$pack/$stage.png'), dpr);
+          });
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
       });
     }
   }

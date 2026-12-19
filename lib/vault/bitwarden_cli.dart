@@ -66,6 +66,67 @@ class BitwardenCli {
     return path != null && path.isNotEmpty;
   }
 
+  /// Lists login items. Passwords and TOTP are dropped immediately and never
+  /// returned.
+  Future<List<({String id, String title, String username, List<String> uris, DateTime? revised})>>
+      listLogins() async {
+    final bw = await _requireBw();
+    final session = sessionFromEnv?.call() ?? Platform.environment['BW_SESSION'];
+    if (session == null || session.isEmpty) {
+      throw const BitwardenException('not_unlocked');
+    }
+    final env = {...Platform.environment, 'BW_SESSION': session};
+    final listed = await run(
+      bw,
+      const ['list', 'items'],
+      environment: env,
+    );
+    if (listed.exitCode != 0) {
+      final err = _stderr(listed);
+      if (err.toLowerCase().contains('vault is locked') ||
+          err.toLowerCase().contains('session')) {
+        throw BitwardenException('not_unlocked', err);
+      }
+      throw BitwardenException(
+        'list_failed',
+        err.isEmpty ? 'bw list items failed' : err,
+      );
+    }
+    final items = jsonDecode(listed.stdout.toString());
+    if (items is! List) {
+      throw const BitwardenException('list_failed', 'bad_json');
+    }
+    final out = <({String id, String title, String username, List<String> uris, DateTime? revised})>[];
+    for (final raw in items) {
+      if (raw is! Map) continue;
+      final type = raw['type'];
+      if (type != 1 && '$type' != '1') continue;
+      final id = '${raw['id'] ?? ''}'.trim();
+      if (id.isEmpty) continue;
+      final login = raw['login'];
+      if (login is! Map) continue;
+      final username = '${login['username'] ?? ''}'.trim();
+      final uris = _uris(login);
+      login['password'] = null;
+      login['totp'] = null;
+      if (username.isEmpty || uris.isEmpty) continue;
+      DateTime? revised;
+      final stamp = '${raw['revisionDate'] ?? raw['revision_date'] ?? ''}'.trim();
+      if (stamp.isNotEmpty) revised = DateTime.tryParse(stamp)?.toLocal();
+      final title = '${raw['name'] ?? raw['title'] ?? ''}'.trim();
+      out.add(
+        (
+          id: id,
+          title: title,
+          username: username,
+          uris: uris,
+          revised: revised,
+        ),
+      );
+    }
+    return out;
+  }
+
   Future<BitwardenUpdateResult> updateUsernames({
     required Iterable<({String host, String findUsername, String newUsername})>
         updates,

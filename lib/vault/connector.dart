@@ -94,6 +94,23 @@ class VaultConnectorException implements Exception {
   String toString() => detail.isEmpty ? code : '$code: $detail';
 }
 
+/// One vault login without secrets — never a password, TOTP, or note body.
+class VaultLogin {
+  const VaultLogin({
+    required this.id,
+    required this.title,
+    required this.host,
+    required this.username,
+    this.lastUsed,
+  });
+
+  final String id;
+  final String title;
+  final String host;
+  final String username;
+  final DateTime? lastUsed;
+}
+
 /// One password keeper integration.
 abstract class VaultConnector {
   VaultConnectorId get id;
@@ -103,8 +120,18 @@ abstract class VaultConnector {
 
   VaultWriteKind get writeKind;
 
+  /// True when [listLogins] can fill the inventory without a CSV.
+  bool get supportsInventory => false;
+
   /// True when a local CLI needed for direct writes is installed (and ready).
   Future<bool> isDirectAvailable();
+
+  /// List sites and usernames from a live connection. Never includes passwords.
+  ///
+  /// CSV-only keepers throw [VaultConnectorException] `use_csv`.
+  Future<List<VaultLogin>> listLogins() async {
+    throw const VaultConnectorException('use_csv');
+  }
 
   /// Apply username updates for direct connectors.
   ///

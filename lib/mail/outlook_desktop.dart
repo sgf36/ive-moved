@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:ive_moved/mail/inventory.dart';
 
 /// Errors from reading classic Outlook Desktop via COM.
@@ -15,7 +16,13 @@ class OutlookDesktopException implements Exception {
 }
 
 /// Whether this build can attempt an Outlook Desktop inventory.
-bool outlookDesktopSupported() => Platform.isWindows;
+/// Classic Outlook COM is Windows-only. Honour [defaultTargetPlatform] so
+/// iPad store screenshots (IM_SCREENSHOT_PLATFORM=ios on a Windows host) do
+/// not show a desktop-only control.
+bool outlookDesktopSupported() =>
+    !kIsWeb &&
+    Platform.isWindows &&
+    defaultTargetPlatform == TargetPlatform.windows;
 
 /// Reads recent Inbox senders from classic Outlook Desktop (Windows COM).
 ///

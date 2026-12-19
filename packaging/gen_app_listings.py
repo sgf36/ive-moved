@@ -38,7 +38,9 @@ EN = {
         "autofill tool."
     ),
     "keywords": ["email", "migration", "forwarding", "outlook", "gmail"],
-    "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+    "privacyPolicyUrl": "https://ivemoved.spencerfields.com/privacy.html",
+    "supportUrl": "https://ivemoved.spencerfields.com/contact.html",
+    "marketingUrl": "https://ivemoved.spencerfields.com/",
     "supportContact": "Apps@spencerfields.com",
 }
 
@@ -147,8 +149,8 @@ def main() -> None:
             "promotionalText": "",
             "description": EN["description"],
             "keywords": ",".join(EN["keywords"])[:100],
-            "supportUrl": EN["privacyPolicyUrl"],
-            "marketingUrl": EN["privacyPolicyUrl"],
+            "supportUrl": EN["supportUrl"],
+            "marketingUrl": EN["marketingUrl"],
             "privacyPolicyUrl": EN["privacyPolicyUrl"],
             "packKey": "en",
         }
@@ -185,8 +187,8 @@ def main() -> None:
             "promotionalText": "",
             "description": desc,
             "keywords": ",".join(keywords)[:100],
-            "supportUrl": EN["privacyPolicyUrl"],
-            "marketingUrl": EN["privacyPolicyUrl"],
+            "supportUrl": EN["supportUrl"],
+            "marketingUrl": EN["marketingUrl"],
             "privacyPolicyUrl": EN["privacyPolicyUrl"],
             "packKey": pack,
         }

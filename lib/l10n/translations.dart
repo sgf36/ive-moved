@@ -16,7 +16,7 @@ const englishStrings = <String, String>{
       'Tell I’ve Moved which address you are leaving and which address should replace it. That pair is this move.',
   'guideStep2Title': 'Bring in your saved logins',
   'guideStep2Body':
-      'Export a CSV from your password manager or browser (1Password, Chrome, Dashlane, and similar). Paste or drop it here. Passwords are discarded; only sites and usernames are kept.',
+      'Connect a supported password manager in Settings (or here). When it is unlocked, I’ve Moved fills the login list from that connection — no CSV. A CSV export is only for keepers without a live connection. Passwords are discarded; only sites and usernames are kept.',
   'guideStep3Title': 'Optionally rank by recent mail',
   'guideStep3Body':
       'Connect the old mailbox (or import from Outlook Desktop on Windows) so tabs can put logins you still hear from near the top. You can skip this and work the list as-is.',
@@ -25,7 +25,7 @@ const englishStrings = <String, String>{
       'Start with Essential. Open a row, change the email on that website to your new address, then come back and record what happened. Repeat until the list feels done.',
   'guideStep5Title': 'Update your password manager',
   'guideStep5Body':
-      'Pick your password manager. When its CLI is installed and unlocked (1Password, Bitwarden, LastPass, KeePassXC, NordPass, Proton Pass, or Keeper), update matching logins in place. Otherwise create an import-ready CSV from a full vault export (usernames rewritten, passwords kept — not stored in the app). The no-password checklist is a fallback only and must never be imported.',
+      'When a password manager is connected, I’ve Moved writes the new email back to that login after you record the change on the site. If you are not connected, create an import-ready CSV from a full vault export (usernames rewritten, passwords kept — not stored in the app). The no-password checklist is a fallback only and must never be imported.',
   'guideLoginStep1Title': 'Open the site',
   'guideLoginStep1Body':
       'Use “Open change-email page” if shown, or sign in on the website yourself.',
@@ -37,14 +37,18 @@ const englishStrings = <String, String>{
       'Pick what happened below (changed, both inboxes, needs support, or cannot change). That keeps your progress on this computer.',
   'guideLoginStep4Title': 'Update the vault entry',
   'guideLoginStep4Body':
-      'Update in place via your password manager’s CLI when available, or create an import-ready CSV from a full export. Or copy the new email and edit the login yourself. Never import the no-password checklist.',
+      'If a password manager is connected, I’ve Moved writes the new email back through that connection after you record the change. Otherwise create an import-ready CSV, or copy the new email and edit the login yourself. Never import the no-password checklist.',
   'youAreHere': 'You are here',
   'vaultUpdateTitle': 'Update your password manager',
   'vaultUpdateBody':
-      'Choose your password manager. Prefer updating in place when a CLI is available (1Password, Bitwarden, LastPass, KeePassXC, NordPass, Proton Pass, Keeper). Dashlane and browser vaults use the import-ready CSV path. Do not empty your vault first. Passwords are never stored in I’ve Moved.',
+      'A connected password manager is updated as you record each change. You can also update matching logins in one click. Dashlane and browser vaults use the import-ready CSV path. Do not empty your vault first. Passwords are never stored in I’ve Moved.',
   'vaultConnectTitle': 'Connect your password manager',
   'vaultConnectBody':
-      'Do this before or while you change logins. Pick your keeper, install its CLI if needed, unlock / sign in, then Recheck. When you mark logins Changed, you can update matching vault entries in one click. Passwords are never stored in I’ve Moved.',
+      'Set this up in Settings. Pick your keeper, install its CLI if needed, unlock / sign in, then Recheck. A live connection fills your login list and writes the new email back after each change. Passwords are never stored in I’ve Moved.',
+  'vaultBringInFrom': 'Bring in logins from {keeper}',
+  'vaultBringInFromBusy': 'Reading logins from {keeper}…',
+  'vaultCsvFallback':
+      'No live connection? Use a CSV export. Passwords are discarded.',
   'vaultKeeperLabel': 'Password manager',
   'vaultKeeperOnePassword': '1Password',
   'vaultKeeperBitwarden': 'Bitwarden',
@@ -177,7 +181,7 @@ const englishStrings = <String, String>{
       'Recorded outcomes stay in the list. Guiding another address is a new move.',
   'bringInLogins': 'Bring in your saved logins',
   'bringInLoginsBody':
-      'This is step 2. Export a CSV from your password manager or browser, then paste or drop it below. The site and username are kept; the password is discarded before anything is saved. Supported exports include 1Password, Apple Passwords, Chrome, Edge, Bitwarden, Dashlane, LastPass, KeePassXC, NordPass, Proton Pass, Keeper, Firefox, and similar.',
+      'This is step 2. Connect a supported password manager so I’ve Moved can fill the list from that vault. CSV is only when there is no live connection. The site and username are kept; the password is discarded. Direct connections: 1Password, Bitwarden, LastPass, KeePassXC, NordPass, Proton Pass, Keeper. CSV: Dashlane, Apple Passwords, Chrome, Edge, Firefox, and similar.',
   'addAnotherExport': 'Add another export',
   'importTheseLogins': 'Import these logins',
   'reading': 'Reading',
@@ -294,6 +298,12 @@ const englishStrings = <String, String>{
   'saveAiSettings': 'Save',
   'aiKeyKeptNote':
       'Your key stays on this computer. Ordinary API keys are often kept by the provider for abuse monitoring, commonly about 30 days, unless that customer has zero-retention.',
+  'noAiKeyEnrollTitle': 'Don’t have a key yet?',
+  'noAiKeyEnrollBody':
+      'An API key is a password from CometAPI. I’ve Moved keeps it on this computer and uses it only to suggest the next step. You do not need an OpenAI account.\n\nTheir public site is a developer catalogue. Skip the banners and model lists. On the signup page:\n1. Create an account with Google, GitHub, or email. No card needed to start.\n2. Open API Keys (it may say Tokens). Create a key and copy it.\n3. Paste it above and Save.',
+  'noAiKeyEnrollOpen': 'Open CometAPI signup',
+  'aggregatorAffiliateNote':
+      'You pay {provider}, not I’ve Moved. Signing up through this link may earn Spencer Fields Software a commission. {provider} can show us the email on that billed account, amounts paid to them, and whether the referral is active. I’ve Moved never receives your API key.',
   'suggestWithAi': 'Suggest steps',
   'approveSuggestion': 'Use this suggestion',
   'discardSuggestion': 'Discard',

@@ -23,17 +23,34 @@ abstract final class Imoved {
   static bool get macShell =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
 
+  /// iPadOS store binary (TARGETED_DEVICE_FAMILY = 2).
+  static bool get ipadShell =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// SF Pro + Apple-leaning chrome on Mac and iPad.
+  static bool get appleShell => macShell || ipadShell;
+
   /// Room for the traffic lights when the titlebar overlays the sidebar.
   static const macTitlebarInset = 36.0;
 
-  static double get sidebarWidth => macShell ? 248.0 : 236.0;
+  /// iPad landscape is ~1366×1024 pt (12.9″ @2x). Sidebar a touch wider
+  /// than phone-density Windows chrome — closer to Things / Craft on iPad.
+  static double get sidebarWidth =>
+      ipadShell ? 268.0 : (macShell ? 248.0 : 236.0);
 
   static double get railRowMin => macShell ? 32.0 : minTap;
+
+  /// Walkthrough inspector width (Notion / Things secondary column).
+  static double get guideWidth => ipadShell ? 400.0 : 360.0;
 
   /// Start / mailbox two-column once the content pane is this wide.
   static const splitContent = 720.0;
 
+  /// Keep form columns readable on a wide iPad content pane.
+  static double get readableColumn => ipadShell ? 560.0 : 640.0;
+
   static BoxConstraints pane({required double windows, double mac = 680}) {
+    if (ipadShell) return BoxConstraints(maxWidth: readableColumn);
     return BoxConstraints(maxWidth: macShell ? mac : windows);
   }
 
@@ -70,9 +87,12 @@ abstract final class Imoved {
     'Arial',
   ];
 
-  /// Same Georgia + dark palette as Windows; SF Pro is the Mac body face.
+  /// Same Georgia + dark palette as Windows; SF Pro on Mac and iPad.
   static String get uiFamilyForPlatform =>
-      macShell ? 'SF Pro Text' : uiFamily;
+      appleShell ? 'SF Pro Text' : uiFamily;
+
+  /// iPad HIG leans larger than dense desktop (body ~17pt; Things/Craft feel).
+  static double get typeScale => ipadShell ? 1.18 : 1.0;
 
   static const title = TextStyle(
     fontFamily: uiFamily,
@@ -120,8 +140,11 @@ abstract final class Imoved {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      visualDensity:
-          macShell ? VisualDensity.compact : VisualDensity.standard,
+      visualDensity: macShell
+          ? VisualDensity.compact
+          : (ipadShell
+              ? const VisualDensity(horizontal: 0, vertical: 0.5)
+              : VisualDensity.standard),
       materialTapTargetSize: macShell
           ? MaterialTapTargetSize.shrinkWrap
           : MaterialTapTargetSize.padded,
@@ -152,11 +175,14 @@ abstract final class Imoved {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: elevated,
-        contentPadding: const EdgeInsetsDirectional.symmetric(
+        contentPadding: EdgeInsetsDirectional.symmetric(
           horizontal: 16,
-          vertical: 16,
+          vertical: ipadShell ? 18 : 16,
         ),
-        hintStyle: const TextStyle(color: Color(0xFF6E6A64), fontSize: 16),
+        hintStyle: TextStyle(
+          color: const Color(0xFF6E6A64),
+          fontSize: ipadShell ? 17 : 16,
+        ),
         border: border,
         enabledBorder: border,
         focusedBorder: focused,

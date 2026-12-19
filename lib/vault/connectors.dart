@@ -6,6 +6,7 @@ import 'package:ive_moved/vault/lastpass_cli.dart';
 import 'package:ive_moved/vault/nordpass_cli.dart';
 import 'package:ive_moved/vault/onepassword_cli.dart';
 import 'package:ive_moved/vault/protonpass_cli.dart';
+import 'package:ive_moved/vault_csv.dart';
 
 /// 1Password via `op`.
 class OnePasswordConnector implements VaultConnector {
@@ -23,7 +24,30 @@ class OnePasswordConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => true;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    try {
+      final items = await _cli.listLogins();
+      return [
+        for (final item in items)
+          if (hostFromCell(item.urls.first) != null)
+            VaultLogin(
+              id: item.id,
+              title: item.title,
+              host: hostFromCell(item.urls.first)!,
+              username: item.username,
+              lastUsed: item.updated,
+            ),
+      ];
+    } on OnePasswordException catch (error) {
+      throw VaultConnectorException(error.code, error.detail);
+    }
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -59,7 +83,30 @@ class BitwardenConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => true;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    try {
+      final items = await _cli.listLogins();
+      return [
+        for (final item in items)
+          if (hostFromCell(item.uris.first) != null)
+            VaultLogin(
+              id: item.id,
+              title: item.title,
+              host: hostFromCell(item.uris.first)!,
+              username: item.username,
+              lastUsed: item.revised,
+            ),
+      ];
+    } on BitwardenException catch (error) {
+      throw VaultConnectorException(error.code, error.detail);
+    }
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -95,7 +142,29 @@ class LastPassConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => true;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    try {
+      final items = await _cli.listLogins();
+      return [
+        for (final item in items)
+          if (hostFromCell(item.url) != null)
+            VaultLogin(
+              id: item.id,
+              title: item.title,
+              host: hostFromCell(item.url)!,
+              username: item.username,
+            ),
+      ];
+    } on LastPassException catch (error) {
+      throw VaultConnectorException(error.code, error.detail);
+    }
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -131,7 +200,15 @@ class KeePassXcConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => false;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    throw const VaultConnectorException('use_csv');
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -167,7 +244,15 @@ class NordPassConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => false;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    throw const VaultConnectorException('use_csv');
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -203,7 +288,15 @@ class ProtonPassConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => false;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    throw const VaultConnectorException('use_csv');
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -239,7 +332,15 @@ class KeeperConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.direct;
 
   @override
+  bool get supportsInventory => false;
+
+  @override
   Future<bool> isDirectAvailable() => _cli.isAvailable();
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    throw const VaultConnectorException('use_csv');
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(
@@ -276,7 +377,15 @@ class CsvAssistedConnector implements VaultConnector {
   VaultWriteKind get writeKind => VaultWriteKind.csvImportReady;
 
   @override
+  bool get supportsInventory => false;
+
+  @override
   Future<bool> isDirectAvailable() async => false;
+
+  @override
+  Future<List<VaultLogin>> listLogins() async {
+    throw const VaultConnectorException('use_csv');
+  }
 
   @override
   Future<VaultConnectorUpdateResult> updateUsernames(

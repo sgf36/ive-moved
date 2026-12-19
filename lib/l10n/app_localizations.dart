@@ -56,6 +56,11 @@ class AppLocalizations {
   String get vaultUpdateBody => _t('vaultUpdateBody');
   String get vaultConnectTitle => _t('vaultConnectTitle');
   String get vaultConnectBody => _t('vaultConnectBody');
+  String vaultBringInFrom(String keeper) =>
+      _t('vaultBringInFrom').replaceAll('{keeper}', keeper);
+  String vaultBringInFromBusy(String keeper) =>
+      _t('vaultBringInFromBusy').replaceAll('{keeper}', keeper);
+  String get vaultCsvFallback => _t('vaultCsvFallback');
   String get vaultKeeperLabel => _t('vaultKeeperLabel');
   String vaultKeeperTitle(String titleKey) => _t(titleKey);
   String vaultUpdateDirect(String keeper) =>
@@ -355,6 +360,11 @@ class AppLocalizations {
   String get modelOptional => _t('modelOptional');
   String get saveAiSettings => _t('saveAiSettings');
   String get aiKeyKeptNote => _t('aiKeyKeptNote');
+  String get noAiKeyEnrollTitle => _t('noAiKeyEnrollTitle');
+  String get noAiKeyEnrollBody => _t('noAiKeyEnrollBody');
+  String get noAiKeyEnrollOpen => _t('noAiKeyEnrollOpen');
+  String aggregatorAffiliateNote(String provider) =>
+      _t('aggregatorAffiliateNote').replaceAll('{provider}', provider);
   String get suggestWithAi => _t('suggestWithAi');
   String get approveSuggestion => _t('approveSuggestion');
   String get discardSuggestion => _t('discardSuggestion');
@@ -485,7 +495,7 @@ class AppLocalizations {
         'empty' => csvEmpty,
         'unreadable' => csvUnreadable,
         'no website column' => csvNoWebsiteColumn,
-        _ => csvUnreadable,
+        _ => vaultConnectorError(code),
       };
 }
 

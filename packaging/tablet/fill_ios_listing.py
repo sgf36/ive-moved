@@ -259,7 +259,7 @@ def main() -> int:
         "(2064x2752 or 2048x2732 portrait; landscape swapped). "
         "Do not reuse Mac APP_DESKTOP shots. Age rating / privacy "
         f"policy live on shared appInfo {APP_INFO} (FOUR_PLUS; "
-        "https://ive-moved-playbook.sgf36.workers.dev/privacy)."
+        "https://ivemoved.spencerfields.com/privacy.html)."
     )
     return 0 if ok else 1
 

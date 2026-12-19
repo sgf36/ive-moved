@@ -58,6 +58,60 @@ class LastPassCli {
     return path != null && path.isNotEmpty;
   }
 
+  /// Lists logins (username + url only). Password fields from `lpass show`
+  /// are never kept.
+  Future<List<({String id, String title, String username, String url})>>
+      listLogins() async {
+    final lpass = await _requireLpass();
+    final status = await run(lpass, const ['status', '--quiet']);
+    if (status.exitCode != 0) {
+      throw const LastPassException('not_signed_in');
+    }
+    final listed = await run(
+      lpass,
+      const ['ls', '--sync=no', '--format=%ai'],
+    );
+    if (listed.exitCode != 0) {
+      throw LastPassException(
+        'list_failed',
+        _stderr(listed).isEmpty ? 'lpass ls failed' : _stderr(listed),
+      );
+    }
+    final ids = listed.stdout
+        .toString()
+        .split(RegExp(r'\r?\n'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    final out = <({String id, String title, String username, String url})>[];
+    for (final id in ids) {
+      final shown = await run(
+        lpass,
+        ['show', '--sync=no', '--json', id],
+      );
+      if (shown.exitCode != 0) continue;
+      final item = _parseShow(shown.stdout.toString());
+      if (item == null) continue;
+      final username = '${item['username'] ?? ''}'.trim();
+      final url = '${item['url'] ?? ''}'.trim();
+      if (username.isEmpty || url.isEmpty || _isSecureNote(url)) continue;
+      final title = '${item['name'] ?? item['fullname'] ?? ''}'.trim();
+      out.add((id: id, title: title, username: username, url: url));
+    }
+    return out;
+  }
+
+  static Map? _parseShow(String stdout) {
+    try {
+      final decoded = jsonDecode(stdout);
+      if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
+        return decoded.first as Map;
+      }
+      if (decoded is Map) return decoded;
+    } catch (_) {}
+    return null;
+  }
+
   Future<LastPassUpdateResult> updateUsernames({
     required Iterable<({String host, String findUsername, String newUsername})>
         updates,

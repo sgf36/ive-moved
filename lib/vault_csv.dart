@@ -1,5 +1,6 @@
 import 'package:csv/csv.dart';
 import 'package:ive_moved/models.dart';
+import 'package:ive_moved/vault/connector.dart';
 import 'package:ive_moved/vault/ref.dart';
 
 class AccountDraft {
@@ -39,6 +40,46 @@ class ImportResult {
   final String? errorCode;
 
   bool get ok => errorCode == null && accounts.isNotEmpty;
+}
+
+/// Turns live vault inventory (no passwords) into the same drafts CSV import uses.
+ImportResult draftsFromVaultLogins(Iterable<VaultLogin> logins) {
+  final accounts = <AccountDraft>[];
+  final seen = <String>{};
+  var skipped = 0;
+  for (final login in logins) {
+    final host = hostFromCell(login.host) ??
+        (login.host.contains('.') ? registrableHost(login.host) : null);
+    final username = login.username.trim();
+    if (host == null || host.isEmpty || username.isEmpty) {
+      skipped++;
+      continue;
+    }
+    final key = '$host|${username.toLowerCase()}';
+    if (!seen.add(key)) {
+      skipped++;
+      continue;
+    }
+    final title = login.title.trim();
+    accounts.add(
+      AccountDraft(
+        name: title.isEmpty ? host : title,
+        host: host,
+        username: username,
+        lastUsed: login.lastUsed,
+        vaultItemId: login.id,
+        vaultRef: computeVaultRef(host: host, username: username),
+      ),
+    );
+  }
+  if (accounts.isEmpty) {
+    return ImportResult(
+      accounts: const [],
+      skipped: skipped,
+      errorCode: 'empty',
+    );
+  }
+  return ImportResult(accounts: accounts, skipped: skipped);
 }
 
 /// Parses CSV exports from common password managers and browser vaults.

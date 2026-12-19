@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ive_moved/mail/outlook_desktop.dart';
 
@@ -34,7 +37,8 @@ void main() {
   });
 
   test('outlookDesktopSupported is Windows-only', () {
-    // This test host is Windows for Spencer's machine; still assert the gate exists.
-    expect(outlookDesktopSupported(), isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(outlookDesktopSupported(), !kIsWeb && Platform.isWindows);
   });
 }

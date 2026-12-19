@@ -380,15 +380,16 @@ class WorkspaceWithGuide extends StatelessWidget {
     super.key,
     required this.workspace,
     required this.guide,
-    this.guideWidth = 360,
+    this.guideWidth,
   });
 
   final Widget workspace;
   final Widget guide;
-  final double guideWidth;
+  final double? guideWidth;
 
   @override
   Widget build(BuildContext context) {
+    final inspector = guideWidth ?? Imoved.guideWidth;
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= Imoved.splitContent;
@@ -397,8 +398,8 @@ class WorkspaceWithGuide extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: workspace),
-              const SizedBox(width: 32),
-              SizedBox(width: guideWidth, child: guide),
+              SizedBox(width: Imoved.ipadShell ? 40 : 32),
+              SizedBox(width: inspector, child: guide),
             ],
           );
         }

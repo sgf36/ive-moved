@@ -157,13 +157,19 @@ class _StartPageState extends State<StartPage> {
     );
 
     return WorkspaceWithGuide(
-      workspace: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          intro,
-          const SizedBox(height: 32),
-          form,
-        ],
+      workspace: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Imoved.readableColumn),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              intro,
+              const SizedBox(height: 32),
+              form,
+            ],
+          ),
+        ),
       ),
       guide: guide,
     );

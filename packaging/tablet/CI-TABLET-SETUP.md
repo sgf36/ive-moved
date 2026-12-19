@@ -100,8 +100,10 @@ py packaging/tablet/upload_ipad_screenshots.py --all-locales
 py packaging/tablet/upload_ipad_screenshots.py --all-locales --replace
 ```
 
-CI size: **2732×2048** landscape → display type **`APP_IPAD_PRO_3GEN_129`**.
-Five stages: `start`, `mailbox`, `account`, `run`, `purchase`. Do **not**
+CI size: **2732×2048** px landscape = **1366×1024 pt @2x** (real 12.9″ iPad),
+display type **`APP_IPAD_PRO_3GEN_129`**. Env: `IM_SCREENSHOT_DPR=2` and
+`IM_SCREENSHOT_PLATFORM=ios`. Never paint at DPR 1 — that makes chrome look
+tiny. Five stages: `start`, `mailbox`, `account`, `run`, `purchase`. Do **not**
 reuse Mac `APP_DESKTOP` 1440×900 shots. iPhone sets are not required for an
 iPad-only binary.
 

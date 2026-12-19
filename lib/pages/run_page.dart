@@ -10,24 +10,7 @@ import 'package:ive_moved/vault/setup.dart';
 import 'package:ive_moved/vault_update.dart';
 import 'package:ive_moved/walkthrough.dart';
 import 'package:ive_moved/widgets.dart';
-
-class VaultKeeperChoice {
-  const VaultKeeperChoice({
-    required this.id,
-    required this.titleKey,
-    required this.writeKind,
-    required this.directAvailable,
-    this.linkState = VaultLinkState.csvOnly,
-    this.linkDetail = '',
-  });
-
-  final VaultConnectorId id;
-  final String titleKey;
-  final VaultWriteKind writeKind;
-  final bool directAvailable;
-  final VaultLinkState linkState;
-  final String linkDetail;
-}
+import 'package:ive_moved/widgets/vault_connection_panel.dart';
 
 class RunPage extends StatefulWidget {
   const RunPage({
@@ -60,6 +43,9 @@ class RunPage extends StatefulWidget {
     this.onCreateVaultImport,
     this.onExportVaultUpdates,
     this.vaultExportNote,
+    this.onPullFromVault,
+    this.vaultPullBusy = false,
+    this.onOpenSettings,
   });
 
   final MigrationRun run;
@@ -90,6 +76,9 @@ class RunPage extends StatefulWidget {
   final Future<void> Function()? onCreateVaultImport;
   final Future<void> Function()? onExportVaultUpdates;
   final String? vaultExportNote;
+  final Future<void> Function()? onPullFromVault;
+  final bool vaultPullBusy;
+  final VoidCallback? onOpenSettings;
 
   Future<void> Function()? get _updateVault =>
       onUpdateInVault ?? onUpdateIn1Password;
@@ -225,6 +214,15 @@ class _RunPageState extends State<RunPage>
             error: widget.error,
             note: widget.note,
             onPickFile: widget.onPickFile,
+            vaultKeepers: widget.vaultKeepers,
+            selectedVaultKeeper: widget.selectedVaultKeeper,
+            onSelectVaultKeeper: widget.onSelectVaultKeeper,
+            onRecheckVaultLink: widget.onRecheckVaultLink,
+            onInstallVaultCli: widget.onInstallVaultCli,
+            onUnlockVaultHelp: widget.onUnlockVaultHelp,
+            vaultBusy: widget._vaultBusy || widget.vaultPullBusy,
+            onPullFromVault: widget.onPullFromVault,
+            onOpenSettings: widget.onOpenSettings,
           )
         else ...[
           if (open) ...[
@@ -301,6 +299,10 @@ class _RunPageState extends State<RunPage>
           _CollapsedImport(
             onImport: widget.onImport,
             onPickFile: widget.onPickFile,
+            onPullFromVault: widget.onPullFromVault,
+            vaultPullBusy: widget.vaultPullBusy,
+            selectedKeeper: widget.selectedVaultKeeper,
+            keepers: widget.vaultKeepers,
           ),
         ],
         const SizedBox(height: 36),
@@ -496,83 +498,19 @@ class _VaultExportCoach extends StatelessWidget {
         onUpdateInVault != null &&
         pendingUpdates;
 
-    return SurfacePanel(
-      accent: Imoved.recorded.withValues(alpha: 0.45),
-      padding: const EdgeInsetsDirectional.all(18),
-      child: Column(
+    return VaultConnectionPanel(
+      keepers: keepers,
+      selectedKeeper: selectedKeeper,
+      onSelectKeeper: onSelectKeeper,
+      onRecheckVaultLink: onRecheckVaultLink,
+      onInstallVaultCli: onInstallVaultCli,
+      onUnlockVaultHelp: onUnlockVaultHelp,
+      busy: busy,
+      title: pendingUpdates ? l10n.vaultUpdateTitle : l10n.vaultConnectTitle,
+      body: pendingUpdates ? l10n.vaultUpdateBody : l10n.vaultConnectBody,
+      footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            pendingUpdates ? l10n.vaultUpdateTitle : l10n.vaultConnectTitle,
-            style: Imoved.label,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            pendingUpdates ? l10n.vaultUpdateBody : l10n.vaultConnectBody,
-            style: Imoved.quiet.copyWith(fontSize: 14),
-          ),
-          if (keepers.isNotEmpty && onSelectKeeper != null) ...[
-            const SizedBox(height: 12),
-            Text(l10n.vaultKeeperLabel, style: Imoved.label),
-            const SizedBox(height: 6),
-            DropdownButtonFormField<VaultConnectorId>(
-              key: Key('vault-keeper-${selected?.id.name ?? 'none'}'),
-              initialValue: selected?.id,
-              decoration: const InputDecoration(isDense: true),
-              items: [
-                for (final keeper in keepers)
-                  DropdownMenuItem(
-                    value: keeper.id,
-                    child: Text(
-                      '${l10n.vaultKeeperTitle(keeper.titleKey)}'
-                      '${_keeperStatusSuffix(l10n, keeper)}',
-                    ),
-                  ),
-              ],
-              onChanged: busy
-                  ? null
-                  : (value) {
-                      if (value != null) onSelectKeeper!(value);
-                    },
-            ),
-          ],
-          if (selected != null &&
-              selected.writeKind == VaultWriteKind.direct) ...[
-            const SizedBox(height: 10),
-            Text(
-              l10n.vaultLinkStatus(linkState, selected.linkDetail, keeperTitle),
-              style: Imoved.label,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (linkState == VaultLinkState.missingCli &&
-                    onInstallVaultCli != null)
-                  FilledButton(
-                    onPressed: busy ? null : () => onInstallVaultCli!(),
-                    child: Text(l10n.vaultLinkInstallCli),
-                  ),
-                if (linkState == VaultLinkState.needsUnlock &&
-                    onUnlockVaultHelp != null)
-                  FilledButton(
-                    onPressed: busy ? null : () => onUnlockVaultHelp!(),
-                    child: Text(l10n.vaultLinkUnlock),
-                  ),
-                if (onRecheckVaultLink != null)
-                  OutlinedButton(
-                    onPressed: busy ? null : () => onRecheckVaultLink!(),
-                    child: Text(
-                      busy
-                          ? l10n.vaultLinkRecheckBusy
-                          : l10n.vaultLinkRecheck,
-                    ),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 12),
           if (canDirect)
             FilledButton(
               onPressed: busy ? null : () => onUpdateInVault!(),
@@ -604,15 +542,6 @@ class _VaultExportCoach extends StatelessWidget {
       ),
     );
   }
-}
-
-String _keeperStatusSuffix(AppLocalizations l10n, VaultKeeperChoice keeper) {
-  return switch (keeper.linkState) {
-    VaultLinkState.ready => ' — ${l10n.vaultLinkReadyShort}',
-    VaultLinkState.missingCli => ' — ${l10n.vaultLinkMissingShort}',
-    VaultLinkState.needsUnlock => ' — ${l10n.vaultLinkUnlockShort}',
-    VaultLinkState.csvOnly => ' — ${l10n.vaultLinkCsvShort}',
-  };
 }
 
 class _NextStepPanel extends StatelessWidget {
@@ -675,10 +604,18 @@ class _CollapsedImport extends StatefulWidget {
   const _CollapsedImport({
     required this.onImport,
     this.onPickFile,
+    this.onPullFromVault,
+    this.vaultPullBusy = false,
+    this.selectedKeeper,
+    this.keepers = const [],
   });
 
   final Future<void> Function(String csv) onImport;
   final Future<void> Function()? onPickFile;
+  final Future<void> Function()? onPullFromVault;
+  final bool vaultPullBusy;
+  final VaultConnectorId? selectedKeeper;
+  final List<VaultKeeperChoice> keepers;
 
   @override
   State<_CollapsedImport> createState() => _CollapsedImportState();
@@ -699,9 +636,39 @@ class _CollapsedImportState extends State<_CollapsedImport> {
         onPickFile: widget.onPickFile,
       );
     }
-    return QuietButton(
-      label: l10n.addAnotherExport,
-      onPressed: () => setState(() => _open = true),
+    VaultKeeperChoice? selected;
+    for (final keeper in widget.keepers) {
+      if (keeper.id == widget.selectedKeeper) {
+        selected = keeper;
+        break;
+      }
+    }
+    selected ??= widget.keepers.isEmpty ? null : widget.keepers.first;
+    final canPull = selected != null &&
+        selected.canPullInventory &&
+        widget.onPullFromVault != null;
+    final keeperTitle = selected == null
+        ? ''
+        : l10n.vaultKeeperTitle(selected.titleKey);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (canPull)
+          FilledButton(
+            key: const Key('refresh-from-vault'),
+            onPressed: widget.vaultPullBusy ? null : widget.onPullFromVault,
+            child: Text(
+              widget.vaultPullBusy
+                  ? l10n.vaultBringInFromBusy(keeperTitle)
+                  : l10n.vaultBringInFrom(keeperTitle),
+            ),
+          ),
+        if (canPull) const SizedBox(height: 8),
+        QuietButton(
+          label: l10n.addAnotherExport,
+          onPressed: () => setState(() => _open = true),
+        ),
+      ],
     );
   }
 }
@@ -825,6 +792,15 @@ class ImportPanel extends StatefulWidget {
     required this.note,
     this.compact = false,
     this.onPickFile,
+    this.vaultKeepers = const [],
+    this.selectedVaultKeeper,
+    this.onSelectVaultKeeper,
+    this.onRecheckVaultLink,
+    this.onInstallVaultCli,
+    this.onUnlockVaultHelp,
+    this.vaultBusy = false,
+    this.onPullFromVault,
+    this.onOpenSettings,
   });
 
   final Future<void> Function(String csv) onImport;
@@ -832,6 +808,15 @@ class ImportPanel extends StatefulWidget {
   final String? note;
   final bool compact;
   final Future<void> Function()? onPickFile;
+  final List<VaultKeeperChoice> vaultKeepers;
+  final VaultConnectorId? selectedVaultKeeper;
+  final ValueChanged<VaultConnectorId>? onSelectVaultKeeper;
+  final Future<void> Function()? onRecheckVaultLink;
+  final Future<void> Function()? onInstallVaultCli;
+  final Future<void> Function()? onUnlockVaultHelp;
+  final bool vaultBusy;
+  final Future<void> Function()? onPullFromVault;
+  final VoidCallback? onOpenSettings;
 
   @override
   State<ImportPanel> createState() => _ImportPanelState();
@@ -841,11 +826,13 @@ class _ImportPanelState extends State<ImportPanel> {
   final _csv = TextEditingController();
   var _busy = false;
   var _dragging = false;
+  var _csvOpen = false;
 
   @override
   void initState() {
     super.initState();
     _csv.addListener(() => setState(() {}));
+    _csvOpen = widget.compact;
   }
 
   @override
@@ -888,6 +875,59 @@ class _ImportPanelState extends State<ImportPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    VaultKeeperChoice? selected;
+    for (final keeper in widget.vaultKeepers) {
+      if (keeper.id == widget.selectedVaultKeeper) {
+        selected = keeper;
+        break;
+      }
+    }
+    selected ??=
+        widget.vaultKeepers.isEmpty ? null : widget.vaultKeepers.first;
+    final canPull = !widget.compact &&
+        selected != null &&
+        selected.canPullInventory &&
+        widget.onPullFromVault != null;
+    final keeperTitle = selected == null
+        ? l10n.vaultKeeperTitle('vaultKeeperOnePassword')
+        : l10n.vaultKeeperTitle(selected.titleKey);
+    final showCsv = widget.compact || _csvOpen || !canPull;
+    final csvBlock = <Widget>[
+      Text(l10n.dropCsvHint, style: Imoved.label),
+      const SizedBox(height: 16),
+      TextField(
+        key: const Key('csv-paste'),
+        controller: _csv,
+        minLines: 4,
+        maxLines: 8,
+        scrollPadding: const EdgeInsets.all(80),
+        style: const TextStyle(fontSize: 13, height: 1.4, color: Imoved.ink),
+        decoration: InputDecoration(hintText: l10n.csvHint),
+      ),
+      const SizedBox(height: 14),
+      FilledButton(
+        key: const Key('choose-csv'),
+        onPressed: _busy || _csv.text.trim().isEmpty ? null : _import,
+        child: Text(_busy ? l10n.reading : l10n.importTheseLogins),
+      ),
+      if (widget.onPickFile != null) ...[
+        const SizedBox(height: 10),
+        OutlinedButton(
+          key: const Key('pick-csv-file'),
+          onPressed: _busy
+              ? null
+              : () async {
+                  setState(() => _busy = true);
+                  try {
+                    await widget.onPickFile!();
+                  } finally {
+                    if (mounted) setState(() => _busy = false);
+                  }
+                },
+          child: Text(l10n.chooseCsvFile),
+        ),
+      ],
+    ];
     Widget panel = AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       width: double.infinity,
@@ -923,41 +963,55 @@ class _ImportPanelState extends State<ImportPanel> {
             const SizedBox(height: 10),
             Text(l10n.bringInLoginsBody, style: Imoved.quiet),
           ],
-          const SizedBox(height: 8),
-          Text(l10n.dropCsvHint, style: Imoved.label),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('csv-paste'),
-            controller: _csv,
-            minLines: 4,
-            maxLines: 8,
-            scrollPadding: const EdgeInsets.all(80),
-            style:
-                const TextStyle(fontSize: 13, height: 1.4, color: Imoved.ink),
-            decoration: InputDecoration(hintText: l10n.csvHint),
-          ),
-          const SizedBox(height: 14),
-          FilledButton(
-            key: const Key('choose-csv'),
-            onPressed: _busy || _csv.text.trim().isEmpty ? null : _import,
-            child: Text(_busy ? l10n.reading : l10n.importTheseLogins),
-          ),
-          if (widget.onPickFile != null) ...[
-            const SizedBox(height: 10),
-            OutlinedButton(
-              key: const Key('pick-csv-file'),
-              onPressed: _busy
-                  ? null
-                  : () async {
-                      setState(() => _busy = true);
-                      try {
-                        await widget.onPickFile!();
-                      } finally {
-                        if (mounted) setState(() => _busy = false);
-                      }
-                    },
-              child: Text(l10n.chooseCsvFile),
+          if (!widget.compact && widget.vaultKeepers.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            VaultConnectionPanel(
+              keepers: widget.vaultKeepers,
+              selectedKeeper: widget.selectedVaultKeeper,
+              onSelectKeeper: widget.onSelectVaultKeeper,
+              onRecheckVaultLink: widget.onRecheckVaultLink,
+              onInstallVaultCli: widget.onInstallVaultCli,
+              onUnlockVaultHelp: widget.onUnlockVaultHelp,
+              busy: widget.vaultBusy || _busy,
+              footer: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (canPull)
+                    FilledButton(
+                      key: const Key('pull-from-vault'),
+                      onPressed: widget.vaultBusy || _busy
+                          ? null
+                          : () => widget.onPullFromVault!(),
+                      child: Text(
+                        widget.vaultBusy
+                            ? l10n.vaultBringInFromBusy(keeperTitle)
+                            : l10n.vaultBringInFrom(keeperTitle),
+                      ),
+                    ),
+                  if (widget.onOpenSettings != null) ...[
+                    const SizedBox(height: 8),
+                    QuietButton(
+                      label: l10n.settings,
+                      onPressed: widget.onOpenSettings!,
+                    ),
+                  ],
+                ],
+              ),
             ),
+          ],
+          if (!widget.compact && canPull && !showCsv) ...[
+            const SizedBox(height: 16),
+            QuietButton(
+              label: l10n.vaultCsvFallback,
+              onPressed: () => setState(() => _csvOpen = true),
+            ),
+          ],
+          if (showCsv) ...[
+            const SizedBox(height: 16),
+            if (!widget.compact)
+              Text(l10n.vaultCsvFallback, style: Imoved.label),
+            if (!widget.compact) const SizedBox(height: 8),
+            ...csvBlock,
           ],
           if (widget.note != null) ...[
             const SizedBox(height: 12),

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:ive_moved/ai/suggestion.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
 import 'package:ive_moved/models.dart';
-import 'package:ive_moved/pages/run_page.dart';
+import 'package:ive_moved/widgets/vault_connection_panel.dart';
 import 'package:ive_moved/price.dart';
 import 'package:ive_moved/theme.dart';
 import 'package:ive_moved/vault/connector.dart';
@@ -798,56 +798,67 @@ class PurchasePage extends StatelessWidget {
           hasAccounts: run.accounts.isNotEmpty,
         ),
       ),
-      workspace: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          BackToAccounts(onBack: onBack),
-          const SizedBox(height: 18),
-          Text(l10n.guidedChanges, style: Imoved.title),
-          const SizedBox(height: 12),
-          Text(
-            l10n.guidedChangesBody(domainOf(run.oldEmail)),
-            style: Imoved.body,
-          ),
-          const SizedBox(height: 28),
-          Text(
-            priceLabel,
-            style: Imoved.title.copyWith(fontSize: 40),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            l10n.guidedOpenThrough(formatDay(run.lastDay, locale)),
-            style: Imoved.quiet,
-          ),
-          if (!(hideUnavailableStoreCopy && !storeAvailable)) ...[
-            const SizedBox(height: 18),
-            Text(
-              storeAvailable
-                  ? l10n.purchaseViaStore
-                  : l10n.purchaseNotConnected,
-              style: Imoved.quiet,
-            ),
-            if (!storeAvailable) ...[
-              const SizedBox(height: 10),
-              Text(l10n.storePurchaseLater, style: Imoved.label),
+      workspace: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Imoved.readableColumn),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BackToAccounts(onBack: onBack),
+              const SizedBox(height: 18),
+              Text(l10n.guidedChanges, style: Imoved.title),
+              const SizedBox(height: 12),
+              Text(
+                l10n.guidedChangesBody(domainOf(run.oldEmail)),
+                style: Imoved.body,
+              ),
+              const SizedBox(height: 28),
+              Text(
+                priceLabel,
+                style: Imoved.title.copyWith(
+                  fontSize: Imoved.ipadShell ? 48 : 40,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                l10n.guidedOpenThrough(formatDay(run.lastDay, locale)),
+                style: Imoved.quiet,
+              ),
+              if (!(hideUnavailableStoreCopy && !storeAvailable)) ...[
+                const SizedBox(height: 18),
+                Text(
+                  storeAvailable
+                      ? l10n.purchaseViaStore
+                      : l10n.purchaseNotConnected,
+                  style: Imoved.quiet,
+                ),
+                if (!storeAvailable) ...[
+                  const SizedBox(height: 10),
+                  Text(l10n.storePurchaseLater, style: Imoved.label),
+                ],
+              ],
+              if (onPurchase != null) ...[
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const Key('buy-guided'),
+                    onPressed: purchasing ? null : () => onPurchase!(),
+                    child: Text(l10n.buyGuided),
+                  ),
+                ),
+              ],
+              if (purchaseError) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.purchaseFailed,
+                  style: Imoved.quiet.copyWith(color: Imoved.warn),
+                ),
+              ],
             ],
-          ],
-          if (onPurchase != null) ...[
-            const SizedBox(height: 24),
-            FilledButton(
-              key: const Key('buy-guided'),
-              onPressed: purchasing ? null : () => onPurchase!(),
-              child: Text(l10n.buyGuided),
-            ),
-          ],
-          if (purchaseError) ...[
-            const SizedBox(height: 12),
-            Text(
-              l10n.purchaseFailed,
-              style: Imoved.quiet.copyWith(color: Imoved.warn),
-            ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

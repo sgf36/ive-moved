@@ -12,6 +12,7 @@ class AiProvider {
     required this.kind,
     required this.defaultBaseUrl,
     required this.defaultModel,
+    this.signupUrl,
   });
 
   final String id;
@@ -19,7 +20,14 @@ class AiProvider {
   final AiProviderKind kind;
   final String defaultBaseUrl;
   final String defaultModel;
+
+  /// Optional account-creation URL (affiliate query allowed). Null = BYOK only.
+  final String? signupUrl;
 }
+
+/// CometAPI console (login / create account), not the marketing homepage.
+/// Tolt `ref=spencer` must stay on this first URL.
+const cometApiSignupUrl = 'https://www.cometapi.com/console/?ref=spencer';
 
 const aiProviders = <AiProvider>[
   AiProvider(
@@ -63,6 +71,14 @@ const aiProviders = <AiProvider>[
     kind: AiProviderKind.openaiCompatible,
     defaultBaseUrl: 'https://openrouter.ai/api/v1',
     defaultModel: 'openai/gpt-4o-mini',
+  ),
+  AiProvider(
+    id: 'cometapi',
+    label: 'CometAPI',
+    kind: AiProviderKind.openaiCompatible,
+    defaultBaseUrl: 'https://api.cometapi.com/v1',
+    defaultModel: 'gpt-4o-mini',
+    signupUrl: cometApiSignupUrl,
   ),
   AiProvider(
     id: 'together',

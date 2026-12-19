@@ -14,6 +14,8 @@ export default {
       return json({ ok: true });
     }
     if (url.pathname === "/privacy" || url.pathname === "/privacy.html") {
+      // Keep serving here until Bluehost CNAME for ivemoved.spencerfields.com
+      // points at ive-moved.pages.dev; then switch to a 301 to that host.
       return privacyHtml();
     }
     if (url.pathname === "/v1/cards" && request.method === "POST") {
@@ -143,7 +145,8 @@ function privacyHtml() {
 <ul>
 <li><strong>Mailbox sign-in.</strong> Microsoft or Google OAuth (or IMAP with an app password you enter) runs between your computer and that provider. Spencer Fields does not receive your mailbox password.</li>
 <li><strong>Shared playbook.</strong> If you choose to share guidance, the app may send only a host, path, step labels, result, and time — never your name, email address, account numbers, typed form values, or query strings.</li>
-<li><strong>Bring-your-own AI key.</strong> If you enable suggestions, prompts go to the provider you configure. Keys stay on your device. Do not include email addresses in prompts; the app is designed not to.</li>
+<li><strong>Bring-your-own AI key.</strong> If you enable suggestions, prompts go to the provider you configure. Keys stay on your device and are never sent to Spencer Fields. Do not include email addresses in prompts; the app is designed not to.</li>
+<li><strong>Optional CometAPI signup.</strong> Settings can open CometAPI through a Spencer Fields Software referral link. You pay CometAPI, not I've Moved. If you create or top up a CometAPI account after following that link, CometAPI's affiliate dashboard can show Spencer Fields Software the email address on that CometAPI account, amounts paid to CometAPI, commission on those payments, and whether the referral is active. Attribution uses a cookie on CometAPI's site after you leave the app (typically 120 days). I've Moved never receives your API key, prompts, or mailbox through that programme, and the app does not upload that affiliate data.</li>
 <li><strong>Store purchases.</strong> Microsoft Store / Apple handle payment; Spencer Fields receives entitlement signals from the store, not your card details.</li>
 </ul>
 <h2>Children</h2>

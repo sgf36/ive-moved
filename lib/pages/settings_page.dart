@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:ive_moved/ai/key_store.dart';
 import 'package:ive_moved/ai/providers.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/platform/open_url.dart';
 import 'package:ive_moved/theme.dart';
+import 'package:ive_moved/vault/connector.dart';
 import 'package:ive_moved/widgets.dart';
+import 'package:ive_moved/widgets/vault_connection_panel.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
@@ -11,11 +14,27 @@ class SettingsPage extends StatefulWidget {
     required this.settings,
     required this.onSave,
     required this.onBack,
+    this.vaultKeepers = const [],
+    this.selectedVaultKeeper,
+    this.onSelectVaultKeeper,
+    this.onRecheckVaultLink,
+    this.onInstallVaultCli,
+    this.onUnlockVaultHelp,
+    this.vaultBusy = false,
+    this.vaultNote,
   });
 
   final AiSettings settings;
   final Future<void> Function(AiSettings settings) onSave;
   final VoidCallback onBack;
+  final List<VaultKeeperChoice> vaultKeepers;
+  final VaultConnectorId? selectedVaultKeeper;
+  final ValueChanged<VaultConnectorId>? onSelectVaultKeeper;
+  final Future<void> Function()? onRecheckVaultLink;
+  final Future<void> Function()? onInstallVaultCli;
+  final Future<void> Function()? onUnlockVaultHelp;
+  final bool vaultBusy;
+  final String? vaultNote;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -79,6 +98,25 @@ class _SettingsPageState extends State<SettingsPage> {
         children: [
           QuietButton(label: l10n.backToApp, onPressed: widget.onBack),
           const SizedBox(height: 18),
+          Text(l10n.vaultConnectTitle, style: Imoved.title),
+          const SizedBox(height: 12),
+          if (widget.vaultKeepers.isNotEmpty)
+            VaultConnectionPanel(
+              keepers: widget.vaultKeepers,
+              selectedKeeper: widget.selectedVaultKeeper,
+              onSelectKeeper: widget.onSelectVaultKeeper,
+              onRecheckVaultLink: widget.onRecheckVaultLink,
+              onInstallVaultCli: widget.onInstallVaultCli,
+              onUnlockVaultHelp: widget.onUnlockVaultHelp,
+              busy: widget.vaultBusy,
+            )
+          else
+            Text(l10n.vaultConnectBody, style: Imoved.quiet),
+          if (widget.vaultNote != null) ...[
+            const SizedBox(height: 10),
+            Text(widget.vaultNote!, style: Imoved.label),
+          ],
+          const SizedBox(height: 36),
           Text(l10n.aiSettings, style: Imoved.title),
           const SizedBox(height: 12),
           Text(l10n.aiKeyKeptNote, style: Imoved.quiet),
@@ -94,7 +132,10 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
             onChanged: (value) {
               if (value == null) return;
-              setState(() => _providerId = value);
+              setState(() {
+                _providerId = value;
+                if (value == 'cometapi') _baseUrl.clear();
+              });
             },
             decoration: const InputDecoration(),
             dropdownColor: Imoved.elevated,
@@ -108,6 +149,35 @@ class _SettingsPageState extends State<SettingsPage> {
             fieldKey: const Key('ai-api-key'),
           ),
           QuietButton(label: l10n.forgetKey, onPressed: _forget),
+          if (_key.text.trim().isEmpty) ...[
+            const SizedBox(height: 18),
+            Text(l10n.noAiKeyEnrollTitle, style: Imoved.label),
+            const SizedBox(height: 8),
+            Text(l10n.noAiKeyEnrollBody, style: Imoved.quiet),
+            const SizedBox(height: 8),
+            QuietButton(
+              key: const Key('ai-enroll-cometapi'),
+              label: l10n.noAiKeyEnrollOpen,
+              onPressed: () {
+                setState(() {
+                  _providerId = 'cometapi';
+                  _baseUrl.clear();
+                });
+                openExternalUrl(Uri.parse(cometApiSignupUrl));
+              },
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.aggregatorAffiliateNote(providerById('cometapi').label),
+              style: Imoved.quiet,
+            ),
+          ] else if (provider.signupUrl != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.aggregatorAffiliateNote(provider.label),
+              style: Imoved.quiet,
+            ),
+          ],
           if (needsBaseUrl || _baseUrl.text.isNotEmpty) ...[
             const SizedBox(height: 12),
             LabeledField(

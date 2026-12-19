@@ -149,7 +149,11 @@ jobs:
       - name: Render 2732×2048 iPad screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/tablet/screenshots
+          # 2732×2048 px = 1366×1024 pt @2x (real 12.9″ iPad landscape). DPR 1
+          # painted a 2732-pt-wide UI and made type look tiny in the store.
           IM_SCREENSHOT_SIZE: 2732x2048
+          IM_SCREENSHOT_DPR: "2"
+          IM_SCREENSHOT_PLATFORM: ios
           IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
         run: flutter test test/render_store_screenshots_test.dart
       - uses: actions/upload-artifact@v4
