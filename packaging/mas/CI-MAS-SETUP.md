@@ -73,6 +73,19 @@ in a chat.
 
 ## Screenshots
 
-`flutter test test/render_store_screenshots_test.dart` paints the five stages
-at **1440×900** (Apple's Mac size), no window, no desk Mac. CI job `screenshots`
-uploads them as an artifact. Do not send the Windows 1550×1050 captures to ASC.
+Same lane as EasyPost: **macos-latest**, no desk Mac. One job per UI pack
+(a single job of every pack times out). Five stages, 1440×900, matching
+Partner Center. Do not send a Windows render — reviewers see the fonts.
+
+```powershell
+gh workflow run Build -R sgf36/ive-moved -f render_screenshots=true -f screenshots_only=true
+# locale=all is the default (every packKey in packaging/mas/listings.json).
+# screenshots_only skips the test job and does not mint a MAS build number.
+
+gh run download <id> -R sgf36/ive-moved -D packaging/mas/screenshots -p "mas-screenshots-*"
+py packaging/mas/upload_screenshots.py --all-locales
+```
+
+`screenshots_only` must stay on for a screenshot dispatch. The MAS upload
+uses `github.run_number` as CFBundleVersion; a combined dispatch would
+burn a build and can cancel an in-flight `upload_mas` run.

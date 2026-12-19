@@ -16,9 +16,17 @@ on:
         type: boolean
         default: false
       render_screenshots:
-        description: Render 1440×900 MAS screenshots (artifact only)
+        description: Render 1440×900 MAS screenshots on macos-latest (artifact only)
         type: boolean
         default: false
+      screenshots_only:
+        description: Skip tests and MAS upload so a screenshot run does not mint a build number
+        type: boolean
+        default: false
+      locale:
+        description: "UI packs to render, comma-separated, or 'all' for every listings.json packKey"
+        type: string
+        default: all
       build_ios:
         description: Compile iOS (signed IPA if secrets exist; never App Review)
         type: boolean
@@ -36,12 +44,15 @@ on:
         type: boolean
         default: false
 
+# Keep screenshot dispatches out of the MAS group. A shared group cancelled
+# the graphic-only upload when a later push arrived (run 50523243944).
 concurrency:
-  group: build-${{ github.workflow }}-${{ github.ref }}
+  group: build-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.inputs.upload_mas || '0' }}-${{ github.event.inputs.render_screenshots || '0' }}
   cancel-in-progress: true
 
 jobs:
   test:
+    if: github.event.inputs.screenshots_only != 'true'
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -55,10 +66,44 @@ jobs:
       - run: flutter analyze --fatal-infos
       - run: flutter test
 
+  # EasyPost split: one macos-latest job per UI pack. A single job of every
+  # pack times out; Windows fonts must not go to App Store Connect.
+  locales:
+    if: github.event_name == 'workflow_dispatch' && inputs.render_screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.split.outputs.list }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: split
+        env:
+          RAW: ${{ inputs.locale || 'all' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          raw = os.environ.get("RAW", "all").strip()
+          listings = json.load(open("packaging/mas/listings.json", encoding="utf-8"))["listings"]
+          all_packs = sorted({row["packKey"] for row in listings.values()})
+          if raw.lower() in ("", "all"):
+              packs = all_packs
+          else:
+              packs = [p.strip() for p in raw.split(",") if p.strip()]
+          matrix = json.dumps(packs)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"list={matrix}\n")
+          print(f"capturing {len(packs)} packs: {','.join(packs)}")
+          PY
+
   screenshots:
     if: github.event_name == 'workflow_dispatch' && inputs.render_screenshots
+    needs: [locales]
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(needs.locales.outputs.list) }}
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
@@ -67,17 +112,15 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Render 1440×900 Mac screenshots
+      - name: Render 1440×900 Mac screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/mas/screenshots
-          # Primary listing is en-GB; other locales inherit this set.
-          # Rendering all 50 packs here times out the job.
-          IM_SCREENSHOT_PACKS: en
+          IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
         run: flutter test test/render_store_screenshots_test.dart
       - uses: actions/upload-artifact@v4
         with:
-          name: mas-screenshots
-          path: packaging/mas/screenshots
+          name: mas-screenshots-${{ matrix.locale }}
+          path: packaging/mas/screenshots/${{ matrix.locale }}
           if-no-files-found: error
 
   mas:

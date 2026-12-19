@@ -1,11 +1,15 @@
-"""Upload Mac-rendered APP_DESKTOP screenshots to the en-GB listing.
+"""Upload Mac-rendered APP_DESKTOP screenshots to App Store Connect.
 
 The PNGs must come from the GitHub `screenshots` job (macos-latest), not
 from a Windows render — reviewers see the fonts. Apple size: 1440×900.
 
-  gh run download <id> -R sgf36/ive-moved -n mas-screenshots -D packaging/mas/screenshots
-  py packaging/mas/upload_screenshots.py
-  py packaging/mas/upload_screenshots.py --replace
+Five stages per language, matching Partner Center. Default is every
+version localization that has a pack on disk:
+
+  gh workflow run Build -R sgf36/ive-moved -f render_screenshots=true -f screenshots_only=true
+  gh run download <id> -R sgf36/ive-moved -D packaging/mas/screenshots -p "mas-screenshots-*"
+  py packaging/mas/upload_screenshots.py --all-locales
+  py packaging/mas/upload_screenshots.py --all-locales --replace
 """
 
 from __future__ import annotations
@@ -20,12 +24,12 @@ import urllib.request
 from pathlib import Path
 
 VERSION = "6b86d15e-5551-43cf-afc1-e21d69828b8b"
-LOCALE = "en-GB"
 DISPLAY_TYPE = "APP_DESKTOP"
 EXPECTED = (1440, 900)
 ORDER = ["start", "mailbox", "account", "run", "purchase"]
 HERE = Path(__file__).resolve().parent
-SRC = HERE / "screenshots" / "en"
+SRC = HERE / "screenshots"
+LISTINGS = HERE / "listings.json"
 KEY_PATH = Path(
     os.environ.get(
         "ASC_KEY_PATH",
@@ -83,6 +87,38 @@ def errs(d) -> str:
         src = (e.get("source") or {}).get("pointer") or ""
         out.append(f"{bit}{f'  [{src}]' if src else ''}")
     return "; ".join(out) or json.dumps(d)[:400]
+
+
+def listing_map() -> dict[str, dict]:
+    listings = json.loads(LISTINGS.read_text(encoding="utf-8"))["listings"]
+    if "en-GB" not in listings and "en-US" in listings:
+        listings = {"en-GB": listings["en-US"], **listings}
+    return listings
+
+
+def pack_key_for(locale: str, listings: dict[str, dict]) -> str:
+    row = listings.get(locale)
+    if row and row.get("packKey"):
+        return row["packKey"]
+    if locale.startswith("en"):
+        return "en"
+    return locale.split("-")[0]
+
+
+def pack_dir(pack: str) -> Path | None:
+    candidates = [
+        SRC / pack,
+        SRC / f"mas-screenshots-{pack}",
+        HERE / "screenshots" / pack,
+    ]
+    for folder in candidates:
+        if (folder / f"{ORDER[0]}.png").is_file():
+            return folder
+    return None
+
+
+def stage_files(folder: Path) -> list[Path]:
+    return [folder / f"{name}.png" for name in ORDER]
 
 
 def upload_one(set_id: str, path: Path) -> tuple[bool, str]:
@@ -143,37 +179,7 @@ def upload_one(set_id: str, path: Path) -> tuple[bool, str]:
     return False, "still not COMPLETE after two minutes"
 
 
-def main() -> int:
-    replace = "--replace" in sys.argv
-    files = [SRC / f"{n}.png" for n in ORDER]
-    missing = [p.name for p in files if not p.exists()]
-    if missing:
-        raise SystemExit(f"missing: {', '.join(missing)} — download the CI artifact first")
-
-    from PIL import Image
-
-    wrong = [f"{p.name} is {Image.open(p).size}" for p in files if Image.open(p).size != EXPECTED]
-    if wrong:
-        raise SystemExit(
-            "Apple requires every image in a set to be "
-            f"{EXPECTED[0]}x{EXPECTED[1]}:\n  " + "\n  ".join(wrong)
-        )
-
-    st, loc = call(
-        "GET",
-        f"appStoreVersions/{VERSION}/appStoreVersionLocalizations?limit=200",
-    )
-    if st != 200:
-        raise SystemExit(f"localizations {st}: {errs(loc)}")
-    row = next(
-        (l for l in loc.get("data") or [] if l["attributes"].get("locale") == LOCALE),
-        None,
-    )
-    if not row:
-        raise SystemExit(f"no {LOCALE} version localization")
-    lid = row["id"]
-    print(f"locale {LOCALE} {lid}")
-
+def upload_locale(lid: str, locale: str, files: list[Path], replace: bool) -> int:
     st, sets = call("GET", f"appStoreVersionLocalizations/{lid}/appScreenshotSets")
     existing = [
         s
@@ -188,14 +194,14 @@ def main() -> int:
             for shot in have:
                 st2, _ = call("DELETE", f"appScreenshots/{shot['id']}")
                 if st2 not in (204, 200):
-                    raise SystemExit(f"could not delete {shot['id']} -> {st2}")
-            print(f"removed {len(have)} existing screenshot(s) from set {set_id}")
+                    print(f"  {locale}: could not delete {shot['id']} -> {st2}")
+                    return 0
+            print(f"  {locale}: removed {len(have)} existing screenshot(s)")
         elif len(have) >= len(files):
-            print(f"set already holds {len(have)} screenshot(s) — nothing to do.")
-            print("Pass --replace to swap them for the ones in", SRC)
-            return 0
+            print(f"  {locale}: already {len(have)} — skip (pass --replace)")
+            return len(files)
         else:
-            print(f"reusing set {set_id} ({len(have)} already there)")
+            print(f"  {locale}: reusing set ({len(have)} already there)")
     else:
         st, d = call(
             "POST",
@@ -216,18 +222,80 @@ def main() -> int:
             },
         )
         if st != 201:
-            raise SystemExit(f"creating the set -> {st}: {errs(d)}")
+            print(f"  {locale}: creating the set -> {st}: {errs(d)}")
+            return 0
         set_id = d["data"]["id"]
-        print(f"created set {set_id}")
+        print(f"  {locale}: created set {set_id}")
 
     ok = 0
-    for p in files:
-        print(f"  {p.name:<22} ", end="", flush=True)
-        good, why = upload_one(set_id, p)
-        print(why)
+    for path in files:
+        good, why = upload_one(set_id, path)
+        print(f"    {path.name:<22} {why}")
         ok += int(good)
-    print(f"\n{ok}/{len(files)} uploaded")
-    return 0 if ok == len(files) else 1
+    return ok
+
+
+def main() -> int:
+    replace = "--replace" in sys.argv
+    all_locales = "--all-locales" in sys.argv or "--all" in sys.argv
+    wanted = [
+        a
+        for a in sys.argv[1:]
+        if not a.startswith("-")
+    ]
+
+    from PIL import Image
+
+    listings = listing_map()
+    st, loc = call(
+        "GET",
+        f"appStoreVersions/{VERSION}/appStoreVersionLocalizations?limit=200",
+    )
+    if st != 200:
+        raise SystemExit(f"localizations {st}: {errs(loc)}")
+    rows = loc.get("data") or []
+    if wanted:
+        rows = [r for r in rows if r["attributes"].get("locale") in wanted]
+    elif not all_locales:
+        rows = [r for r in rows if r["attributes"].get("locale") == "en-GB"]
+        if not rows:
+            raise SystemExit("no en-GB version localization")
+
+    failed = []
+    done = 0
+    for row in rows:
+        locale = row["attributes"].get("locale") or ""
+        pack = pack_key_for(locale, listings)
+        folder = pack_dir(pack)
+        if folder is None:
+            failed.append(f"{locale}: no PNGs for pack {pack}")
+            continue
+        files = stage_files(folder)
+        missing = [p.name for p in files if not p.exists()]
+        if missing:
+            failed.append(f"{locale}: missing {', '.join(missing)} in {folder}")
+            continue
+        wrong = [
+            f"{p.name} is {Image.open(p).size}"
+            for p in files
+            if Image.open(p).size != EXPECTED
+        ]
+        if wrong:
+            failed.append(f"{locale}: " + "; ".join(wrong))
+            continue
+        ok = upload_locale(row["id"], locale, files, replace)
+        if ok == len(files):
+            done += 1
+        else:
+            failed.append(f"{locale}: {ok}/{len(files)} uploaded")
+
+    print(f"\n{done}/{len(rows)} locales have {len(ORDER)} APP_DESKTOP screenshots")
+    if failed:
+        print("failures:")
+        for line in failed:
+            print(f"  {line}")
+        return 1
+    return 0 if done == len(rows) and rows else 1
 
 
 if __name__ == "__main__":
