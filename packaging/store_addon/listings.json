@@ -1,0 +1,211 @@
+{
+  "brand": "I've Moved",
+  "priceTier": "Tier1202",
+  "priceNote": "Tier1202 == GBP 49.99 / USD 59.99; other markets use Microsoft corresponding values.",
+  "listings": {
+    "en": {
+      "title": "I've Moved — guided run",
+      "description": "90-day guided migration for one old email: inventory senders, open change-email pages, track progress, draft notices. Viewing the list is free."
+    },
+    "es": {
+      "title": "I've Moved — carrera guiada",
+      "description": "Desbloquea una migración guiada de 90 días para una dirección de correo electrónico antigua: inventariar remitentes, abrir páginas de correo electrónico de cambios, realizar un seguimiento del…"
+    },
+    "fr": {
+      "title": "I've Moved — course guidée",
+      "description": "Débloque une migration guidée de 90 jours pour une ancienne adresse e-mail : inventoriez les expéditeurs, ouvrez les pages d'e-mails de modification, suivez les progrès et rédigez des avis. La…"
+    },
+    "de": {
+      "title": "I've Moved — geführter Lauf",
+      "description": "Schaltet eine 90-tägige geführte Migration für eine alte E-Mail-Adresse frei: Absender inventarisieren, E-Mail-Änderungsseiten öffnen, Fortschritt verfolgen und Benachrichtigungen entwerfen. Die…"
+    },
+    "it": {
+      "title": "I've Moved — corsa guidata",
+      "description": "Sblocca una migrazione guidata di 90 giorni per un vecchio indirizzo e-mail: mittenti dell'inventario, pagine di modifica e-mail aperte, monitoraggio dell'avanzamento e bozze di avvisi. La…"
+    },
+    "pt": {
+      "title": "I've Moved — corrida guiada",
+      "description": "Desbloqueia uma migração guiada de 90 dias para um endereço de e-mail antigo: inventário de remetentes, abertura de páginas de alteração de e-mail, acompanhamento do progresso e rascunhos de avisos…"
+    },
+    "nl": {
+      "title": "I've Moved — begeleide run",
+      "description": "Ontgrendelt een begeleide migratie van 90 dagen voor één oud e-mailadres: inventarisafzenders, open pagina's voor e-mailwijzigingen, volg de voortgang en stel mededelingen op. Het bekijken van de…"
+    },
+    "ja": {
+      "title": "I've Moved — ガイド付きランニング",
+      "description": "1 つの古い電子メール アドレスに対して、90 日間のガイド付き移行のロックを解除します。インベントリ送信者、電子メール変更ページを開き、進捗状況を追跡し、通知の下書きを行います。リストの閲覧は引き続き無料です。"
+    },
+    "zh-hans": {
+      "title": "I've Moved — 引导运行",
+      "description": "为一个旧电子邮件地址解锁 90 天的指导迁移：清点发件人、打开更改电子邮件页面、跟踪进度和草稿通知。查看列表是免费的。"
+    },
+    "zh-hant": {
+      "title": "I've Moved — 引導運行",
+      "description": "為一個舊電子郵件地址解鎖 90 天的指導遷移：清點寄件者、打開更改電子郵件頁面、追蹤進度和草稿通知。查看清單是免費的。"
+    },
+    "ar": {
+      "title": "I've Moved — تشغيل موجه",
+      "description": "يفتح ترحيلًا موجهًا لمدة 90 يومًا لعنوان بريد إلكتروني قديم واحد: مرسلو المخزون، وفتح صفحات البريد الإلكتروني للتغيير، وتتبع التقدم، ومسودة الإشعارات. رؤية القائمة تبقى مجانية."
+    },
+    "ko": {
+      "title": "I've Moved — 안내 실행",
+      "description": "하나의 이전 이메일 주소에 대한 90일 안내 마이그레이션을 잠금 해제합니다(인벤토리 발신자, 이메일 변경 페이지 열기, 진행 상황 추적 및 초안 알림). 목록 보기는 무료입니다."
+    },
+    "pl": {
+      "title": "I've Moved — bieg z przewodnikiem",
+      "description": "Odblokowuje 90-dniową migrację z przewodnikiem dla jednego starego adresu e-mail: nadawcy zapasów, otwieranie stron e-mail ze zmianami, śledzenie postępu i powiadomienia o wersjach roboczych…"
+    },
+    "ru": {
+      "title": "I've Moved — управляемый бег",
+      "description": "Разблокирует 90-дневную управляемую миграцию для одного старого адреса электронной почты: список отправителей, открытие страниц изменения электронной почты, отслеживание прогресса и составление…"
+    },
+    "sv": {
+      "title": "I've Moved — guidad löpning",
+      "description": "Låser upp en 90-dagars guidad migrering för en gammal e-postadress: lageravsändare, öppna e-postsidor för ändringar, spåra framsteg och utkast till meddelanden. Att se listan förblir gratis."
+    },
+    "nb": {
+      "title": "I've Moved — guidet løp",
+      "description": "Låser opp en 90-dagers guidet migrering for én gammel e-postadresse: beholdningsavsendere, åpne endrings-e-postsider, spor fremdrift og utkast til merknader. Å se listen forblir gratis."
+    },
+    "he": {
+      "title": "I've Moved — ריצה מודרכת",
+      "description": "פותחת העברה מודרכת של 90 יום עבור כתובת דוא\"ל ישנה אחת: שולחי מלאי, פתיחת דפי אימייל לשינוי, מעקב אחר התקדמות והודעות טיוטות. לראות את הרשימה נשאר בחינם."
+    },
+    "da": {
+      "title": "I've Moved — guidet løb",
+      "description": "Låser op for en 90-dages guidet migrering for én gammel e-mailadresse: lagerafsendere, åbne ændrings-e-mail-sider, spor fremskridt og udkast til meddelelser. Det er gratis at se listen."
+    },
+    "fi": {
+      "title": "I've Moved — ohjattu juoksu",
+      "description": "Avaa 90 päivän ohjatun siirron yhdelle vanhalle sähköpostiosoitteelle: varaston lähettäjät, avoimet muutossähköpostisivut, edistymisen seuranta ja ilmoitusluonnokset. Listan katsominen on ilmaista."
+    },
+    "cs": {
+      "title": "I've Moved — řízený běh",
+      "description": "Odemkne 90denní řízenou migraci pro jednu starou e-mailovou adresu: odesílatelé inventáře, otevřené stránky e-mailů se změnami, sledování průběhu a koncepty oznámení. Zobrazení seznamu zůstává zdarma."
+    },
+    "hu": {
+      "title": "I've Moved — vezetett futás",
+      "description": "Feloldja a 90 napos irányított migrációt egyetlen régi e-mail címhez: leltárfeladók, változási e-mail-oldalak megnyitása, előrehaladás nyomon követése és közleménytervezetek. A lista megtekintése…"
+    },
+    "ro": {
+      "title": "I've Moved — alergare dirijată",
+      "description": "Deblochează o migrare ghidată de 90 de zile pentru o singură adresă de e-mail veche: expeditori de inventar, pagini deschise de e-mailuri de modificare, urmăriți progresul și notificări…"
+    },
+    "el": {
+      "title": "I've Moved — καθοδηγούμενο τρέξιμο",
+      "description": "Ξεκλειδώνει μια καθοδηγούμενη μετεγκατάσταση 90 ημερών για μια παλιά διεύθυνση email: αποστολείς αποθέματος, άνοιγμα σελίδων ηλεκτρονικού ταχυδρομείου αλλαγής, παρακολούθηση προόδου και πρόχειρες…"
+    },
+    "tr": {
+      "title": "I've Moved — rehberli koşu",
+      "description": "Eski bir e-posta adresi için 90 günlük rehberli geçişin kilidini açar: envanter gönderenleri, değişiklik e-posta sayfalarını açın, ilerlemeyi izleyin ve taslak bildirimleri. Listeyi görmek ücretsiz…"
+    },
+    "uk": {
+      "title": "I've Moved — керований біг",
+      "description": "Розблоковує 90-денну керовану міграцію для однієї старої адреси електронної пошти: інвентаризація відправників, відкриті сторінки електронних листів зі змінами, відстеження прогресу та чернетки…"
+    },
+    "th": {
+      "title": "I've Moved — วิ่งนำทาง",
+      "description": "ปลดล็อกการย้ายข้อมูลพร้อมคำแนะนำ 90 วันสำหรับที่อยู่อีเมลเก่าหนึ่งรายการ: ผู้ส่งสินค้าคงคลัง เปิดหน้าอีเมลเปลี่ยนแปลง ติดตามความคืบหน้า และประกาศฉบับร่าง การดูรายการยังคงฟรี"
+    },
+    "vi": {
+      "title": "I've Moved — chạy có hướng dẫn",
+      "description": "Mở khóa quá trình di chuyển có hướng dẫn trong 90 ngày cho một địa chỉ email cũ: người gửi hàng tồn kho, mở các trang email thay đổi, theo dõi tiến trình và thông báo dự thảo. Xem danh sách vẫn miễn…"
+    },
+    "id": {
+      "title": "I've Moved — lari yang dipandu",
+      "description": "Membuka migrasi terpandu selama 90 hari untuk satu alamat email lama: pengirim inventaris, membuka halaman email perubahan, melacak kemajuan, dan membuat draf pemberitahuan. Melihat daftarnya tetap…"
+    },
+    "hi": {
+      "title": "I've Moved — निर्देशित रन",
+      "description": "एक पुराने ईमेल पते के लिए 90-दिवसीय निर्देशित माइग्रेशन को अनलॉक करता है: इन्वेंट्री प्रेषक, परिवर्तन-ईमेल पृष्ठ खोलें, प्रगति को ट्रैक करें, और ड्राफ्ट नोटिस। सूची देखना निःशुल्क रहता है।"
+    },
+    "sk": {
+      "title": "I've Moved — riadený beh",
+      "description": "Odomkne 90-dňovú riadenú migráciu pre jednu starú e-mailovú adresu: odosielatelia inventára, otvorené stránky e-mailov so zmenami, sledovanie priebehu a koncepty upozornení. Zobrazenie zoznamu…"
+    },
+    "bg": {
+      "title": "I've Moved — ръководено бягане",
+      "description": "Отключва 90-дневна насочена миграция за един стар имейл адрес: податели на инвентара, отваряне на страници за промяна на имейли, проследяване на напредъка и чернови на известия. Прегледът на списъка…"
+    },
+    "hr": {
+      "title": "I've Moved — vođeno trčanje",
+      "description": "Otključava 90-dnevnu vođenu migraciju za jednu staru adresu e-pošte: pošiljatelji inventara, otvorene stranice za promjenu e-pošte, praćenje napretka i skice obavijesti. Pregled popisa ostaje…"
+    },
+    "lt": {
+      "title": "I've Moved — bėgimas su vadovu",
+      "description": "Atrakina 90 dienų vadovaujamą vieno seno el. pašto adreso perkėlimą: inventoriaus siuntėjus, atidaro pakeitimų el. pašto puslapius, seka pažangą ir pranešimų juodraščius. Sąrašo peržiūra lieka…"
+    },
+    "ms": {
+      "title": "I've Moved — larian berpandu",
+      "description": "Membuka kunci penghijrahan berpandu 90 hari untuk satu alamat e-mel lama: penghantar inventori, membuka halaman e-mel perubahan, menjejak kemajuan dan draf notis. Melihat senarai tetap percuma."
+    },
+    "fa": {
+      "title": "I've Moved — دویدن هدایت شده",
+      "description": "یک انتقال هدایت‌شده 90 روزه را برای یک آدرس ایمیل قدیمی باز می‌کند: فرستنده‌های موجودی، باز کردن صفحات ایمیل تغییر، پیگیری پیشرفت، و پیش‌نویس اعلامیه‌ها. دیدن لیست رایگان می ماند."
+    },
+    "et": {
+      "title": "I've Moved — juhendatud jooks",
+      "description": "Avab 90-päevase juhitud migratsiooni ühe vana e-posti aadressi jaoks: varude saatjad, muudatuste meililehtede avamine, edenemise jälgimine ja teatiste mustandid. Nimekirja vaatamine jääb tasuta."
+    },
+    "lv": {
+      "title": "I've Moved — skrējiens ar gidu",
+      "description": "Atbloķē 90 dienu vadītu migrāciju vienai vecai e-pasta adresei: krājumu sūtītāji, atver izmaiņu e-pasta lapas, izseko progresu un paziņojumu melnrakstus. Saraksta skatīšana paliek bez maksas."
+    },
+    "sl": {
+      "title": "I've Moved — voden tek",
+      "description": "Odklene 90-dnevno vodeno selitev za en stari e-poštni naslov: pošiljatelji inventarja, odpiranje strani za spremembo e-pošte, spremljanje napredka in osnutki obvestil. Ogled seznama ostane brezplačen."
+    },
+    "ca": {
+      "title": "I've Moved — cursa guiada",
+      "description": "Desbloqueja una migració guiada de 90 dies per a una adreça de correu electrònic antiga: remitents d'inventari, pàgines obertes de correu electrònic de canvis, seguiment del progrés i esborranys…"
+    },
+    "ur": {
+      "title": "I've Moved — ہدایت یافتہ رن",
+      "description": "ایک پرانے ای میل ایڈریس کے لیے 90 دن کی رہنمائی شدہ منتقلی کو غیر مقفل کرتا ہے: انوینٹری بھیجنے والے، تبدیلی کے ای میل کے صفحات کھولیں، پیشرفت کو ٹریک کریں، اور ڈرافٹ نوٹس۔ فہرست دیکھ کر آزاد رہتا ہے۔"
+    },
+    "bn": {
+      "title": "I've Moved — নির্দেশিত রান",
+      "description": "একটি পুরানো ইমেল ঠিকানার জন্য একটি 90-দিনের নির্দেশিত স্থানান্তর আনলক করে: ইনভেন্টরি প্রেরক, পরিবর্তন-ইমেল পৃষ্ঠাগুলি খুলুন, অগ্রগতি ট্র্যাক করুন এবং খসড়া বিজ্ঞপ্তিগুলি৷ লিস্ট দেখে ফ্রি থাকে।"
+    },
+    "fil": {
+      "title": "I've Moved — may gabay na pagtakbo",
+      "description": "Nagbubukas ng 90-araw na may gabay na paglipat para sa isang lumang email address: mga nagpadala ng imbentaryo, buksan ang mga page ng pagbabago-email, subaybayan ang pag-unlad, at mga draft na…"
+    },
+    "af": {
+      "title": "I've Moved — begeleide hardloop",
+      "description": "Ontsluit 'n 90-dae geleide migrasie vir een ou e-posadres: voorraadsenders, maak veranderings-e-posbladsye oop, hou vordering na en konsepkennisgewings. Om die lys te sien bly gratis."
+    },
+    "sq": {
+      "title": "I've Moved — vrapim i drejtuar",
+      "description": "Zhbllokon një migrim të udhëhequr 90-ditor për një adresë të vjetër emaili: dërguesit e inventarit, hapja e faqeve të email-it të ndryshimeve, gjurmimi i progresit dhe draft njoftimet. Shikimi i…"
+    },
+    "sw": {
+      "title": "I've Moved — kuongozwa kukimbia",
+      "description": "Hufungua uhamishaji unaoongozwa wa siku 90 kwa anwani moja ya zamani ya barua pepe: watumaji wa orodha, kurasa za barua pepe za mabadiliko wazi, kufuatilia maendeleo na arifa za rasimu. Kuona orodha…"
+    },
+    "gl": {
+      "title": "I've Moved — carreira guiada",
+      "description": "Desbloquea unha migración guiada de 90 días para un enderezo de correo electrónico antigo: remitentes de inventario, páxinas abertas de correo electrónico de cambios, seguimento do progreso e…"
+    },
+    "eu": {
+      "title": "I've Moved — korrika gidatua",
+      "description": "Helbide elektroniko zahar baterako 90 eguneko migrazio gidatua desblokeatzen du: inbentario-igorleak, aldaketa-mezu elektronikoen orriak ireki, aurrerapenaren jarraipena eta jakinarazpen…"
+    },
+    "is": {
+      "title": "I've Moved — hlaup með leiðsögn",
+      "description": "Opnar 90 daga flutning með leiðsögn fyrir eitt gamalt netfang: sendendur birgða, ​​opnar breytingapóstsíður, fylgist með framvindu og drög að tilkynningum. Að sjá listann er ókeypis."
+    },
+    "cy": {
+      "title": "I've Moved — rhediad tywys",
+      "description": "Yn datgloi mudo tywysedig 90 diwrnod ar gyfer un hen gyfeiriad e-bost: anfonwyr rhestr eiddo, tudalennau e-bost newid agored, olrhain cynnydd, a hysbysiadau drafft. Mae gweld y rhestr yn aros am ddim."
+    },
+    "ne": {
+      "title": "I've Moved — निर्देशित रन",
+      "description": "एउटा पुरानो इमेल ठेगानाको लागि 90-दिन निर्देशित माइग्रेसन अनलक गर्दछ: सूची प्रेषकहरू, परिवर्तन-इमेल पृष्ठहरू खोल्नुहोस्, प्रगति ट्र्याक गर्नुहोस्, र मस्यौदा सूचनाहरू। सूची हेर्दा नि: शुल्क रहन्छ।"
+    },
+    "ta": {
+      "title": "I've Moved — வழிநடத்தப்பட்ட ஓட்டம்",
+      "description": "ஒரு பழைய மின்னஞ்சல் முகவரிக்கான 90-நாள் வழிகாட்டுதல் இடம்பெயர்வைத் திறக்கும்: சரக்கு அனுப்புநர்கள், திறந்த மாற்று-மின்னஞ்சல் பக்கங்கள், டிராக் முன்னேற்றம் மற்றும் வரைவு அறிவிப்புகள். பட்டியலைப்…"
+    }
+  }
+}

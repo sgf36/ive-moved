@@ -1,0 +1,773 @@
+{
+  "brand": "I've Moved",
+  "applicationCategory": "Productivity",
+  "priceId": "Free",
+  "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+  "listings": {
+    "en-us": {
+      "title": "I've Moved",
+      "shortDescription": "Guided migration off an old email: inventory logins, open change pages, draft notices you approve.",
+      "description": "I've Moved coaches you through leaving an old email address. Connect a mailbox or paste a password-manager CSV to see the scale, then unlock a guided 90-day run for that address: open change-email pages, track outcomes, and draft notices you approve before anything is sent. Mail and passwords stay on your computer. This is a guided migration utility — not an unattended login changer and not a bank autofill tool.",
+      "keywords": [
+        "email",
+        "migration",
+        "forwarding",
+        "outlook",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "en"
+    },
+    "es": {
+      "title": "I've Moved",
+      "shortDescription": "Migración guiada de un correo electrónico antiguo: inicios de sesión de inventario, abrir páginas de cambios, borradores de avisos que usted aprueba.",
+      "description": "I've Moved te ayuda a dejar una dirección de correo electrónico antigua. Conecte un buzón de correo o pegue un CSV de administrador de contraseñas para ver la escala, luego desbloquee una ejecución guiada de 90 días para esa dirección: abra páginas de cambio de correo electrónico, realice un seguimiento de los resultados y redacte avisos que apruebe antes de enviar algo. El correo y las contraseñas permanecen en su computadora. Esta es una utilidad de migración guiada, no un cambiador de inicio de sesión desatendido ni una herramienta de autocompletar bancario.",
+      "keywords": [
+        "correo electrónico",
+        "migración",
+        "reenvío",
+        "perspectiva",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "es"
+    },
+    "fr": {
+      "title": "I've Moved",
+      "shortDescription": "Migration guidée à partir d'un ancien e-mail : inventaire des connexions, pages de modification ouvertes, brouillons d'avis que vous approuvez.",
+      "description": "I've Moved vous accompagne dans la façon de laisser une ancienne adresse e-mail. Connectez une boîte aux lettres ou collez un CSV de gestionnaire de mots de passe pour voir l'échelle, puis débloquez une exécution guidée de 90 jours pour cette adresse : ouvrez les pages de modification des e-mails, suivez les résultats et rédigez les avis que vous approuvez avant que quoi que ce soit ne soit envoyé. Le courrier et les mots de passe restent sur votre ordinateur. Il s'agit d'un utilitaire de migration guidée – et non d'un changeur de connexion sans surveillance ni d'un outil de saisie automatique bancaire.",
+      "keywords": [
+        "e-mail",
+        "migration",
+        "expéditeur",
+        "perspectives",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "fr"
+    },
+    "de": {
+      "title": "I've Moved",
+      "shortDescription": "Geführte Migration von einer alten E-Mail: Bestandsanmeldungen, offene Änderungsseiten, von Ihnen genehmigte Entwurfsbenachrichtigungen.",
+      "description": "I've Moved coacht Sie, indem Sie eine alte E-Mail-Adresse hinterlassen. Verknüpfen Sie ein Postfach oder fügen Sie eine Passwort-Manager-CSV-Datei ein, um die Skala anzuzeigen, und schalten Sie dann einen geführten 90-Tage-Lauf für diese Adresse frei: Öffnen Sie E-Mail-Änderungsseiten, verfolgen Sie Ergebnisse und entwerfen Sie Benachrichtigungen, die Sie genehmigen, bevor etwas gesendet wird. E-Mails und Passwörter bleiben auf Ihrem Computer. Dies ist ein geführtes Migrationsdienstprogramm – kein unbeaufsichtigter Login-Änderer und kein Tool zum automatischen Ausfüllen von Bankdaten.",
+      "keywords": [
+        "E-Mail",
+        "Migration",
+        "Weiterleitung",
+        "Ausblick",
+        "Google Mail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "de"
+    },
+    "it": {
+      "title": "I've Moved",
+      "shortDescription": "Migrazione guidata da una vecchia email: accessi all'inventario, pagine di modifica aperte, bozze di avvisi approvati.",
+      "description": "I've Moved ti guida nel lasciare un vecchio indirizzo email. Collega una casella di posta o incolla un CSV di gestione password per visualizzare la scala, quindi sblocca una corsa guidata di 90 giorni per quell'indirizzo: apri le pagine di modifica delle email, monitora i risultati e crea bozze di avvisi che approvi prima che venga inviato qualsiasi cosa. La posta e le password rimangono sul tuo computer. Si tratta di un'utilità di migrazione guidata, non di un cambio di accesso automatico e non di uno strumento di compilazione automatica della banca.",
+      "keywords": [
+        "e-mail",
+        "migrazione",
+        "inoltro",
+        "veduta",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "it"
+    },
+    "pt": {
+      "title": "I've Moved",
+      "shortDescription": "Migração guiada de um e-mail antigo: logins de inventário, páginas de alteração abertas, rascunhos de avisos que você aprova.",
+      "description": "I've Moved orienta você a deixar um endereço de e-mail antigo. Conecte uma caixa de correio ou cole um CSV do gerenciador de senhas para ver a escala e, em seguida, desbloqueie uma execução guiada de 90 dias para esse endereço: abra páginas de alteração de e-mail, acompanhe resultados e rascunhos de avisos que você aprova antes que qualquer coisa seja enviada. O e-mail e as senhas permanecem no seu computador. Este é um utilitário de migração guiada – não um trocador de login autônomo e nem uma ferramenta de preenchimento automático do banco.",
+      "keywords": [
+        "e-mail",
+        "migração",
+        "encaminhamento",
+        "panorama",
+        "Gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "pt"
+    },
+    "nl": {
+      "title": "I've Moved",
+      "shortDescription": "Begeleide migratie van een oude e-mail: inventarisaanmeldingen, wijzigingspagina's openen, conceptmeldingen die u goedkeurt.",
+      "description": "I've Moved begeleidt je bij het achterlaten van een oud e-mailadres. Sluit een mailbox aan of plak een CSV-bestand voor wachtwoordbeheer om de schaal te zien, en ontgrendel vervolgens een begeleide run van 90 dagen voor dat adres: open e-mailpagina's voor wijzigingen, houd de resultaten bij en stel notificaties op die u goedkeurt voordat er iets wordt verzonden. E-mail en wachtwoorden blijven op uw computer staan. Dit is een hulpprogramma voor begeleide migratie – geen onbeheerde login-wisselaar en geen tool voor automatisch aanvullen van banken.",
+      "keywords": [
+        "e-mail",
+        "migratie",
+        "doorsturen",
+        "vooruitzichten",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "nl"
+    },
+    "ja": {
+      "title": "I've Moved",
+      "shortDescription": "古いメールからのガイド付き移行: インベントリへのログイン、変更ページを開く、承認する通知の下書き。",
+      "description": "「I've Moved」では、古いメール アドレスを残す方法について説明します。メールボックスを接続するか、パスワード マネージャーの CSV を貼り付けてスケールを確認し、そのアドレスに対するガイド付き 90 日間の実行のロックを解除します。メール変更ページを開いて結果を追跡し、何かが送信される前に承認した通知の下書きを作成します。メールとパスワードはコンピュータ上に残ります。これはガイド付き移行ユーティリティであり、無人ログイン変更ツールや銀行の自動入力ツールではありません。",
+      "keywords": [
+        "電子メール",
+        "移住",
+        "転送",
+        "見通し",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ja"
+    },
+    "zh-hans": {
+      "title": "I've Moved",
+      "shortDescription": "引导迁移旧电子邮件：库存登录、打开更改页面、您批准的草稿通知。",
+      "description": "I've Moved 会指导您留下旧的电子邮件地址。连接邮箱或粘贴密码管理器 CSV 以查看规模，然后解锁该地址的 90 天指导运行：打开更改电子邮件页面、跟踪结果以及在发送任何内容之前起草您批准的通知。邮件和密码保留在您的计算机上。这是一个引导式迁移实用程序 - 不是无人值守的登录更改器，也不是银行自动填充工具。",
+      "keywords": [
+        "电子邮件",
+        "迁移",
+        "转发",
+        "前景",
+        "谷歌邮箱"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "zh_Hans"
+    },
+    "zh-hant": {
+      "title": "I've Moved",
+      "shortDescription": "引導遷移舊電子郵件：庫存登入、開啟變更頁面、您批准的草稿通知。",
+      "description": "I've Moved 會引導您留下舊的電子郵件地址。連接郵箱或貼上密碼管理器 CSV 以查看規模，然後解鎖該地址的 90 天指導運行：打開更改電子郵件頁面、追蹤結果以及在發送任何內容之前起草您批准的通知。郵件和密碼保留在您的電腦上。這是一個引導式遷移實用程式 - 不是無人值守的登入更改器，也不是銀行自動填充工具。",
+      "keywords": [
+        "電子郵件",
+        "遷移",
+        "轉發",
+        "前景",
+        "Google信箱"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "zh_Hant"
+    },
+    "ar": {
+      "title": "I've Moved",
+      "shortDescription": "الترحيل الموجه من بريد إلكتروني قديم: تسجيلات دخول المخزون، وفتح صفحات التغيير، ومسودة الإشعارات التي توافق عليها.",
+      "description": "لقد قمت بتدريبك على ترك عنوان بريد إلكتروني قديم. قم بتوصيل صندوق بريد أو الصق ملف CSV لمدير كلمات المرور لرؤية المقياس، ثم قم بفتح تشغيل إرشادي لمدة 90 يومًا لهذا العنوان: افتح صفحات تغيير البريد الإلكتروني، وتتبع النتائج، وقم بمسودة الإشعارات التي توافق عليها قبل إرسال أي شيء. يبقى البريد وكلمات المرور على جهاز الكمبيوتر الخاص بك. هذه أداة مساعدة للترحيل موجهة - وليست أداة تغيير تسجيل دخول غير مراقبة وليست أداة تعبئة تلقائية للبنك.",
+      "keywords": [
+        "بريد إلكتروني",
+        "الهجرة",
+        "إعادة توجيه",
+        "التوقعات",
+        "com.gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ar"
+    },
+    "ko": {
+      "title": "I've Moved",
+      "shortDescription": "기존 이메일에서 마이그레이션 안내: 재고 로그인, 변경 페이지 열기, 승인한 공지 초안.",
+      "description": "이전 이메일 주소를 남겨서 코치를 옮겼습니다. 사서함을 연결하거나 비밀번호 관리자 CSV를 붙여넣어 규모를 확인한 다음 해당 주소에 대한 90일 안내 실행을 잠금 해제하세요. 이메일 변경 페이지를 열고, 결과를 추적하고, 항목이 전송되기 전에 승인한 초안 알림을 확인하세요. 메일과 비밀번호는 컴퓨터에 남아 있습니다. 이는 무인 로그인 변경 프로그램이나 은행 자동 완성 도구가 아닌 안내식 마이그레이션 유틸리티입니다.",
+      "keywords": [
+        "이메일",
+        "이주",
+        "전송",
+        "시야",
+        "지메일"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ko"
+    },
+    "pl": {
+      "title": "I've Moved",
+      "shortDescription": "Kierowana migracja ze starej wiadomości e-mail: dane logowania do zasobów, otwarte strony zmian, zatwierdzone przez Ciebie wersje robocze powiadomień.",
+      "description": "I've Moved przeprowadzi Cię przez pozostawienie starego adresu e-mail. Podłącz skrzynkę pocztową lub wklej plik CSV menedżera haseł, aby zobaczyć skalę, a następnie odblokuj 90-dniowy okres z przewodnikiem dla tego adresu: otwieraj strony e-maili ze zmianami, śledź wyniki i zatwierdzane wersje robocze powiadomień, zanim cokolwiek zostanie wysłane. Poczta i hasła pozostają na Twoim komputerze. Jest to narzędzie do migracji z przewodnikiem — a nie narzędzie do zmiany loginu bez nadzoru ani narzędzie do automatycznego uzupełniania danych bankowych.",
+      "keywords": [
+        "e-mail",
+        "emigracja",
+        "przekierowanie",
+        "perspektywy",
+        "Gmaila"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "pl"
+    },
+    "ru": {
+      "title": "I've Moved",
+      "shortDescription": "Управляемый переход со старого электронного письма: входы в инвентарь, открытые страницы изменений, проекты уведомлений, которые вы утверждаете.",
+      "description": "I’ve Moved обучает вас тому, как оставить старый адрес электронной почты. Подключите почтовый ящик или вставьте CSV-файл менеджера паролей, чтобы увидеть масштаб, а затем разблокируйте управляемый 90-дневный запуск для этого адреса: открывайте страницы изменения электронной почты, отслеживайте результаты и составляйте проекты уведомлений, которые вы утверждаете, прежде чем что-либо будет отправлено. Почта и пароли остаются на вашем компьютере. Это утилита управляемой миграции, а не средство автоматической смены логинов и не инструмент автозаполнения банковских данных.",
+      "keywords": [
+        "электронная почта",
+        "миграция",
+        "пересылка",
+        "мировоззрение",
+        "Gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ru"
+    },
+    "sv": {
+      "title": "I've Moved",
+      "shortDescription": "Guidad migrering från ett gammalt e-postmeddelande: lagerinloggningar, öppna ändringssidor, utkast till meddelanden som du godkänner.",
+      "description": "I've Moved coachar dig genom att lämna en gammal e-postadress. Anslut en brevlåda eller klistra in en lösenordshanterare CSV för att se skalan, lås sedan upp en guidad 90-dagarskörning för den adressen: öppna e-postsidor för ändringar, spåra resultat och utkast till meddelanden som du godkänner innan något skickas. E-post och lösenord finns kvar på din dator. Det här är ett guidad migreringsverktyg – inte en obevakad inloggningsväxlare och inte ett verktyg för bankautofyll.",
+      "keywords": [
+        "e-post",
+        "migration",
+        "spedition",
+        "syn",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "sv"
+    },
+    "nb": {
+      "title": "I've Moved",
+      "shortDescription": "Veiledet migrering fra en gammel e-post: inventarpålogging, åpne endringssider, utkast til merknader du godkjenner.",
+      "description": "I've Moved veileder deg gjennom å legge igjen en gammel e-postadresse. Koble til en postboks eller lim inn en passordbehandler-CSV for å se skalaen, og lås opp en guidet 90-dagers kjøring for den adressen: åpne endrings-e-postsider, spor utfall og utkast til meldinger du godkjenner før noe sendes. E-post og passord forblir på datamaskinen. Dette er et guidet migreringsverktøy – ikke en uovervåket påloggingsveksler og ikke et bankautofyllverktøy.",
+      "keywords": [
+        "e-post",
+        "migrasjon",
+        "videresending",
+        "utsikter",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "nb"
+    },
+    "he": {
+      "title": "I've Moved",
+      "shortDescription": "העברה מודרכת ממייל ישן: כניסות למלאי, פתיחת דפי שינוי, טיוטת הודעות שאתה מאשר.",
+      "description": "I've Moved מאמן אותך בהשארת כתובת אימייל ישנה. חבר תיבת דואר או הדבק קובץ CSV של מנהל סיסמאות כדי לראות את קנה המידה, ולאחר מכן פתח ריצה מודרכת של 90 יום עבור כתובת זו: פתח דפי שינוי דוא\"ל, עקוב אחר תוצאות וטיוטת הודעות שאתה מאשר לפני שמשהו יישלח. דואר וסיסמאות נשארים במחשב שלך. זהו כלי הגירה מודרך - לא מחליף כניסה ללא השגחה ולא כלי מילוי אוטומטי של הבנק.",
+      "keywords": [
+        "אֶלֶקטרוֹנִי",
+        "הֲגִירָה",
+        "העברה",
+        "הַשׁקָפָה",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "he"
+    },
+    "da": {
+      "title": "I've Moved",
+      "shortDescription": "Guidet migrering fra en gammel e-mail: lagerlogin, åbne ændringssider, udkast til meddelelser, du godkender.",
+      "description": "I've Moved coacher dig ved at efterlade en gammel e-mailadresse. Tilslut en postkasse, eller indsæt en password-manager CSV for at se skalaen, og lås derefter op for en guidet 90-dages kørsel for den adresse: Åbn ændrings-e-mail-sider, spor resultater og udkast til meddelelser, du godkender, før noget sendes. Mail og adgangskoder bliver på din computer. Dette er et guidet migreringsværktøj - ikke en uovervåget login-skifter og ikke et bankautofyldværktøj.",
+      "keywords": [
+        "e-mail",
+        "migration",
+        "videresendelse",
+        "udsigter",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "da"
+    },
+    "fi": {
+      "title": "I've Moved",
+      "shortDescription": "Ohjattu siirto vanhasta sähköpostista: varastokirjautumiset, avoimet muutossivut, hyväksymäsi ilmoitusluonnokset.",
+      "description": "Olen Moved valmentaa sinua jättämään vanhan sähköpostiosoitteen. Yhdistä postilaatikko tai liitä salasanan hallintaohjelman CSV nähdäksesi mittakaavan ja avaa sitten ohjattu 90 päivän ajo kyseiselle osoitteelle: avaa muutossähköpostisivut, seuraa tuloksia ja hyväksy ilmoitusluonnoksia ennen kuin mitään lähetetään. Sähköposti ja salasanat pysyvät tietokoneellasi. Tämä on ohjattu siirtoapuohjelma – ei valvomaton kirjautumisen vaihtaja eikä pankin automaattinen täyttötyökalu.",
+      "keywords": [
+        "sähköposti",
+        "muuttoliike",
+        "edelleenlähetys",
+        "näkymät",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "fi"
+    },
+    "cs": {
+      "title": "I've Moved",
+      "shortDescription": "Řízená migrace ze starého e-mailu: přihlášení k inventáři, otevřené stránky změn, návrhy oznámení, které schvalujete.",
+      "description": "I've Moved vás trénuje tím, že zanecháte starou e-mailovou adresu. Připojte poštovní schránku nebo vložte CSV se správcem hesel, abyste viděli měřítko, a poté odemkněte řízený 90denní běh pro danou adresu: otevírejte stránky e-mailů se změnami, sledujte výsledky a koncepty oznámení, které schvalujete, než bude cokoli odesláno. Pošta a hesla zůstanou ve vašem počítači. Toto je nástroj pro migraci s průvodcem – ne bezobslužný měnič přihlášení ani nástroj pro automatické vyplňování banky.",
+      "keywords": [
+        "e-mail",
+        "migrace",
+        "přeposílání",
+        "výhled",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "cs"
+    },
+    "hu": {
+      "title": "I've Moved",
+      "shortDescription": "Irányított migráció egy régi e-mailről: készletbejelentkezés, módosítási oldalak megnyitása, jóváhagyott értesítési vázlatok.",
+      "description": "A Moved felkészíti Önt egy régi e-mail cím elhagyására. Csatlakoztasson egy postafiókot vagy illesszen be egy jelszókezelő CSV-fájlt a skála megtekintéséhez, majd nyissa meg a 90 napos irányított futtatást az adott címhez: nyissa meg az e-mail-változtatási oldalakat, kövesse nyomon az eredményeket, és hagyja jóvá az értesítéseket, mielőtt bármit elküldene. A levelek és a jelszavak a számítógépen maradnak. Ez egy irányított áttelepítési segédprogram – nem egy felügyelet nélküli bejelentkezési váltó és nem egy banki automatikus kitöltési eszköz.",
+      "keywords": [
+        "email",
+        "migráció",
+        "szállítmányozás",
+        "kilátások",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "hu"
+    },
+    "ro": {
+      "title": "I've Moved",
+      "shortDescription": "Migrare ghidată dintr-un e-mail vechi: autentificări de inventar, pagini de modificare deschise, notificări nefinalizate pe care le aprobi.",
+      "description": "I've Moved vă îndrumă să lăsați o veche adresă de e-mail. Conectați o cutie poștală sau inserați un CSV de gestionare a parolelor pentru a vedea scara, apoi deblocați o rulare ghidată de 90 de zile pentru acea adresă: deschideți pagini de e-mail de modificare, urmăriți rezultatele și schițați notificări pe care le aprobați înainte de a trimite ceva. E-mailul și parolele rămân pe computer. Acesta este un utilitar de migrare ghidată - nu un schimbător de autentificare nesupravegheat și nu un instrument de completare automată a băncii.",
+      "keywords": [
+        "e-mail",
+        "migrație",
+        "expediere",
+        "perspectiva",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ro"
+    },
+    "el": {
+      "title": "I've Moved",
+      "shortDescription": "Καθοδηγούμενη μετεγκατάσταση από ένα παλιό email: συνδέσεις αποθέματος, άνοιγμα σελίδων αλλαγών, πρόχειρα ειδοποιήσεις που εγκρίνετε.",
+      "description": "Το I've Moved σας καθοδηγεί αφήνοντας μια παλιά διεύθυνση email. Συνδέστε ένα γραμματοκιβώτιο ή επικολλήστε ένα CSV διαχείρισης κωδικών πρόσβασης για να δείτε την κλίμακα και, στη συνέχεια, ξεκλειδώστε μια καθοδηγούμενη εκτέλεση 90 ημερών για αυτήν τη διεύθυνση: ανοίξτε σελίδες αλλαγής email, παρακολουθήστε τα αποτελέσματα και προσχέδια ειδοποιήσεων που εγκρίνετε πριν αποσταλεί οτιδήποτε. Η αλληλογραφία και οι κωδικοί πρόσβασης παραμένουν στον υπολογιστή σας. Αυτό είναι ένα βοηθητικό πρόγραμμα καθοδηγούμενης μετεγκατάστασης — όχι ένα πρόγραμμα αλλαγής σύνδεσης χωρίς επίβλεψη και όχι ένα εργαλείο αυτόματης συμπλήρωσης τράπεζας.",
+      "keywords": [
+        "e-mail",
+        "μετανάστευση",
+        "προώθηση",
+        "άποψη",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "el"
+    },
+    "tr": {
+      "title": "I've Moved",
+      "shortDescription": "Eski bir e-postadan rehberli geçiş: envanter girişleri, açık değişiklik sayfaları, onayladığınız taslak bildirimleri.",
+      "description": "I'm Move, eski bir e-posta adresini bırakmanız konusunda size koçluk yapar. Ölçeği görmek için bir posta kutusu bağlayın veya bir şifre yöneticisi CSV'si yapıştırın, ardından bu adres için 90 günlük rehberli çalışmanın kilidini açın: değişiklik e-posta sayfalarını açın, sonuçları takip edin ve herhangi bir şey gönderilmeden önce onayladığınız taslak bildirimleri yapın. Posta ve şifreler bilgisayarınızda kalır. Bu, gözetimsiz bir oturum açma değiştirici veya banka otomatik doldurma aracı değil, yönlendirmeli bir geçiş yardımcı programıdır.",
+      "keywords": [
+        "e-posta",
+        "göç",
+        "yönlendirme",
+        "görünüm",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "tr"
+    },
+    "uk": {
+      "title": "I've Moved",
+      "shortDescription": "Керована міграція зі старої електронної пошти: вхід до списку, відкриті сторінки змін, чернетки повідомлень, які ви схвалюєте.",
+      "description": "I've Moved навчає вас, залишаючи стару електронну адресу. Підключіть поштову скриньку або вставте CSV-файл менеджера паролів, щоб побачити масштаб, а потім розблокуйте керований 90-денний запуск для цієї адреси: відкривайте сторінки електронної пошти зі змінами, відстежуйте результати та чернетки повідомлень, які ви схвалюєте, перш ніж щось буде надіслано. Пошта та паролі залишаються на вашому комп’ютері. Це утиліта керованої міграції, а не автоматична зміна логіна і не банківський інструмент автозаповнення.",
+      "keywords": [
+        "електронною поштою",
+        "міграція",
+        "пересилання",
+        "світогляд",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "uk"
+    },
+    "th": {
+      "title": "I've Moved",
+      "shortDescription": "คำแนะนำในการย้ายออกจากอีเมลเก่า: การเข้าสู่ระบบสินค้าคงคลัง เปิดหน้าการเปลี่ยนแปลง ร่างประกาศที่คุณอนุมัติ",
+      "description": "ฉันได้ย้ายโค้ชให้คุณโดยทิ้งที่อยู่อีเมลเก่าไว้ เชื่อมต่อกล่องจดหมายหรือวาง CSV ผู้จัดการรหัสผ่านเพื่อดูมาตราส่วน จากนั้นปลดล็อกการดำเนินการ 90 วันตามคำแนะนำสำหรับที่อยู่นั้น: เปิดหน้าอีเมลการเปลี่ยนแปลง ติดตามผลลัพธ์ และร่างประกาศที่คุณอนุมัติก่อนที่จะส่งสิ่งใด เมลและรหัสผ่านจะยังคงอยู่ในคอมพิวเตอร์ของคุณ นี่คือยูทิลิตี้การย้ายข้อมูลแบบมีคำแนะนำ — ไม่ใช่เครื่องมือเปลี่ยนการเข้าสู่ระบบโดยที่ไม่ต้องดูแลและไม่ใช่เครื่องมือป้อนข้อความอัตโนมัติของธนาคาร",
+      "keywords": [
+        "อีเมล",
+        "การโยกย้าย",
+        "การส่งต่อ",
+        "แนวโน้ม",
+        "Gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "th"
+    },
+    "vi": {
+      "title": "I've Moved",
+      "shortDescription": "Di chuyển có hướng dẫn khỏi email cũ: thông tin đăng nhập hàng tồn kho, mở trang thay đổi, thông báo dự thảo mà bạn phê duyệt.",
+      "description": "Tôi đã hướng dẫn bạn cách để lại địa chỉ email cũ. Kết nối hộp thư hoặc dán CSV quản lý mật khẩu để xem thang đo, sau đó mở khóa quá trình chạy 90 ngày được hướng dẫn cho địa chỉ đó: mở các trang email thay đổi, theo dõi kết quả và thông báo dự thảo mà bạn phê duyệt trước khi gửi bất kỳ nội dung nào. Thư và mật khẩu vẫn còn trên máy tính của bạn. Đây là tiện ích di chuyển có hướng dẫn — không phải là công cụ thay đổi thông tin đăng nhập không được giám sát và không phải là công cụ tự động điền ngân hàng.",
+      "keywords": [
+        "e-mail",
+        "di cư",
+        "chuyển tiếp",
+        "triển vọng",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "vi"
+    },
+    "id": {
+      "title": "I've Moved",
+      "shortDescription": "Migrasi terpandu dari email lama: login inventaris, halaman perubahan terbuka, draf pemberitahuan yang Anda setujui.",
+      "description": "Saya telah Pindah melatih Anda untuk meninggalkan alamat email lama. Hubungkan kotak surat atau tempelkan CSV pengelola kata sandi untuk melihat skalanya, lalu buka panduan jangka waktu 90 hari untuk alamat tersebut: buka halaman perubahan email, lacak hasil, dan draf pemberitahuan yang Anda setujui sebelum apa pun dikirim. Email dan kata sandi tetap ada di komputer Anda. Ini adalah utilitas migrasi terpandu — bukan pengubah login tanpa pengawasan dan bukan alat pengisian otomatis bank.",
+      "keywords": [
+        "e-mail",
+        "migrasi",
+        "penerusan",
+        "pandangan",
+        "Gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "id"
+    },
+    "hi": {
+      "title": "I've Moved",
+      "shortDescription": "पुराने ईमेल से निर्देशित माइग्रेशन: इन्वेंट्री लॉगिन, खुले परिवर्तन पृष्ठ, आपके द्वारा स्वीकृत ड्राफ्ट नोटिस।",
+      "description": "आई हैव मूव्ड आपको एक पुराना ईमेल पता छोड़कर प्रशिक्षित करता है। स्केल देखने के लिए एक मेलबॉक्स कनेक्ट करें या एक पासवर्ड-मैनेजर सीएसवी पेस्ट करें, फिर उस पते के लिए निर्देशित 90-दिवसीय रन को अनलॉक करें: कुछ भी भेजने से पहले परिवर्तन-ईमेल पेज खोलें, परिणामों को ट्रैक करें और आपके द्वारा अनुमोदित ड्राफ्ट नोटिस। मेल और पासवर्ड आपके कंप्यूटर पर रहते हैं. यह एक निर्देशित माइग्रेशन उपयोगिता है - न कि कोई अप्राप्य लॉगिन परिवर्तक और न ही कोई बैंक ऑटोफ़िल टूल।",
+      "keywords": [
+        "ईमेल",
+        "प्रवास",
+        "अग्रेषित करना",
+        "आउटलुक",
+        "जीमेल लगीं"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "hi"
+    },
+    "sk": {
+      "title": "I've Moved",
+      "shortDescription": "Riadená migrácia zo starého e-mailu: prihlásenia inventára, otvorené stránky zmien, koncepty upozornení, ktoré schválite.",
+      "description": "I've Moved vás prevedie zanechaním starej e-mailovej adresy. Pripojte poštovú schránku alebo prilepte súbor CSV so správcom hesiel, aby ste videli rozsah a potom odomknite riadenú 90-dňovú prevádzku pre danú adresu: otvorte stránky e-mailov so zmenami, sledujte výsledky a koncepty oznámení, ktoré schválite predtým, než sa čokoľvek odošle. Pošta a heslá zostanú vo vašom počítači. Toto je pomôcka na migráciu so sprievodcom – nie bezobslužný menič prihlásení a nie nástroj na automatické dopĺňanie bánk.",
+      "keywords": [
+        "email",
+        "migrácia",
+        "preposielanie",
+        "výhľad",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "sk"
+    },
+    "bg": {
+      "title": "I've Moved",
+      "shortDescription": "Насочвана миграция от стар имейл: влизане в инвентара, отворени страници за промяна, чернови на известия, които одобрявате.",
+      "description": "I've Moved ви обучава чрез оставяне на стар имейл адрес. Свържете пощенска кутия или поставете CSV на мениджъра на пароли, за да видите скалата, след което отключете насочван 90-дневен цикъл за този адрес: отворете страници за промяна на имейли, проследете резултатите и чернови на известия, които одобрявате, преди да бъде изпратено нещо. Пощата и паролите остават на вашия компютър. Това е помощна програма за насочена миграция — не автоматична промяна на данните за влизане и не банков инструмент за автоматично попълване.",
+      "keywords": [
+        "имейл",
+        "миграция",
+        "препращане",
+        "перспектива",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "bg"
+    },
+    "hr": {
+      "title": "I've Moved",
+      "shortDescription": "Vođena migracija sa stare e-pošte: prijave na inventar, otvorene stranice za izmjene, skice obavijesti koje odobravate.",
+      "description": "I've Moved vas podučava ostavljanjem stare adrese e-pošte. Povežite poštanski sandučić ili zalijepite CSV upravitelja lozinkama da biste vidjeli ljestvicu, a zatim otključajte vođeni 90-dnevni rad za tu adresu: otvorite stranice za promjenu e-pošte, pratite ishode i nacrte obavijesti koje odobrite prije nego što se bilo što pošalje. Pošta i lozinke ostaju na vašem računalu. Ovo je uslužni program za vođenu migraciju — nije automatski izmjenjivač prijave niti bankovni alat za automatsko popunjavanje.",
+      "keywords": [
+        "elektronička pošta",
+        "migracija",
+        "prosljeđivanje",
+        "izgledi",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "hr"
+    },
+    "lt": {
+      "title": "I've Moved",
+      "shortDescription": "Vadovaujamas perkėlimas iš seno el. pašto: atsargų prisijungimai, atidaryti pakeitimų puslapiai, jūsų patvirtintų pranešimų juodraščiai.",
+      "description": "Aš Moved moko jus palikti seną el. pašto adresą. Prijunkite pašto dėžutę arba įklijuokite slaptažodžio tvarkyklės CSV, kad pamatytumėte mastą, tada atrakinkite 90 dienų valdymą šiuo adresu: atidarykite pakeitimų el. pašto puslapius, stebėkite rezultatus ir pranešimų juodraščius, kuriuos patvirtinate prieš ką nors išsiųsdami. Paštas ir slaptažodžiai lieka jūsų kompiuteryje. Tai yra valdoma perkėlimo programa – ne neprižiūrimas prisijungimo keitiklis ir ne banko automatinio pildymo įrankis.",
+      "keywords": [
+        "paštu",
+        "migracija",
+        "persiuntimas",
+        "perspektyva",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "lt"
+    },
+    "ms": {
+      "title": "I've Moved",
+      "shortDescription": "Penghijrahan berpandu daripada e-mel lama: log masuk inventori, buka halaman perubahan, draf notis yang anda luluskan.",
+      "description": "Saya telah Menggerakkan jurulatih anda dengan meninggalkan alamat e-mel lama. Sambungkan peti mel atau tampal CSV pengurus kata laluan untuk melihat skala, kemudian buka kunci larian 90 hari berpandu untuk alamat tersebut: buka halaman e-mel perubahan, jejak hasil dan draf notis yang anda luluskan sebelum apa-apa dihantar. Mel dan kata laluan kekal pada komputer anda. Ini ialah utiliti migrasi berpandu — bukan penukar log masuk tanpa pengawasan dan bukan alat autolengkap bank.",
+      "keywords": [
+        "emel",
+        "penghijrahan",
+        "pemajuan",
+        "pandangan",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ms"
+    },
+    "fa": {
+      "title": "I've Moved",
+      "shortDescription": "انتقال هدایت‌شده از یک ایمیل قدیمی: ورود به موجودی، باز کردن صفحات تغییر، پیش‌نویس اعلامیه‌هایی که تأیید می‌کنید.",
+      "description": "I've Moved شما را با گذاشتن یک آدرس ایمیل قدیمی راهنمایی می کند. یک صندوق پستی را وصل کنید یا یک CSV مدیر رمز عبور را جایگذاری کنید تا مقیاس را ببینید، سپس قفل یک اجرای هدایت‌شده 90 روزه را برای آن آدرس باز کنید: صفحات تغییر ایمیل را باز کنید، نتایج را پیگیری کنید، و پیش‌نویس اعلامیه‌هایی را که تأیید می‌کنید قبل از ارسال هر چیزی. ایمیل و رمزهای عبور در رایانه شما باقی می مانند. این یک ابزار مهاجرت هدایت‌شده است - نه یک تغییر دهنده ورود بدون نظارت و نه یک ابزار تکمیل خودکار بانک.",
+      "keywords": [
+        "ایمیل",
+        "مهاجرت",
+        "حمل و نقل",
+        "چشم انداز",
+        "جیمیل"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "fa"
+    },
+    "et": {
+      "title": "I've Moved",
+      "shortDescription": "Juhendatud üleviimine vanast meilist: varude sisselogimised, avatud muutmislehed, kinnitatud teatiste mustandid.",
+      "description": "Olen Moved juhendab teid vana e-posti aadressi jätmisel. Skaala nägemiseks ühendage postkast või kleepige paroolihalduri CSV-fail, seejärel avage selle aadressi juhendatud 90-päevane käitamine: avage muudatuste meililehed, jälgige tulemusi ja teatiste mustandeid, mille kinnitate enne kui midagi saadetakse. Kirjad ja paroolid jäävad teie arvutisse. See on juhitud migratsiooniutiliit – mitte järelevalveta sisselogimismuutja ega panga automaatse täitmise tööriist.",
+      "keywords": [
+        "email",
+        "ränne",
+        "edastamine",
+        "väljavaade",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "et"
+    },
+    "lv": {
+      "title": "I've Moved",
+      "shortDescription": "Vadīta migrācija no vecā e-pasta: krājumu pieteikšanās, atvērtas izmaiņu lapas, jūsu apstiprināto paziņojumu melnraksti.",
+      "description": "Esmu Moved apmāca jūs atstāt veco e-pasta adresi. Pievienojiet pastkasti vai ielīmējiet paroļu pārvaldnieka CSV failu, lai skatītu mērogu, un pēc tam atbloķējiet 90 dienu vadīšanu šai adresei: atveriet izmaiņu e-pasta lapas, izsekojiet rezultātus un apstipriniet paziņojumu melnrakstus, pirms kaut kas tiek nosūtīts. Pasts un paroles paliek jūsu datorā. Šī ir vadīta migrācijas utilīta — nevis bez uzraudzības pieteikšanās mainītājs, ne bankas automātiskās aizpildes rīks.",
+      "keywords": [
+        "e-pasts",
+        "migrācija",
+        "pārsūtīšana",
+        "perspektīvas",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "lv"
+    },
+    "sl": {
+      "title": "I've Moved",
+      "shortDescription": "Vodena selitev s stare e-pošte: prijave v inventar, odprte strani za spremembe, osnutki obvestil, ki jih odobrite.",
+      "description": "I've Moved vas uči tako, da pustite stari e-poštni naslov. Povežite nabiralnik ali prilepite CSV upravitelja gesel, da si ogledate lestvico, nato pa odklenite vodeno 90-dnevno izvajanje za ta naslov: odprite strani za spremembo e-pošte, spremljajte rezultate in osnutke obvestil, ki jih odobrite, preden se kaj pošlje. Pošta in gesla ostanejo v vašem računalniku. To je pripomoček za vodeno selitev – ne nenadzorovan menjalnik prijave in ne bančno orodje za samodejno izpolnjevanje.",
+      "keywords": [
+        "e-pošta",
+        "migracije",
+        "posredovanje",
+        "obeti",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "sl"
+    },
+    "ca": {
+      "title": "I've Moved",
+      "shortDescription": "Migració guiada des d'un correu electrònic antic: inicis de sessió d'inventari, pàgines de canvi obertes, esborranys d'avisos que aproveu.",
+      "description": "I've Moved t'ensenya a deixar una adreça de correu electrònic antiga. Connecteu una bústia de correu o enganxeu un CSV de gestor de contrasenyes per veure l'escala i, a continuació, desbloquegeu una execució guiada de 90 dies per a aquesta adreça: obriu pàgines de canvi de correu electrònic, feu un seguiment dels resultats i esborranys avisos que aproveu abans que s'enviï res. El correu i les contrasenyes romanen a l'ordinador. Aquesta és una utilitat de migració guiada, no un canviador d'inici de sessió sense vigilància ni una eina d'emplenament automàtic bancari.",
+      "keywords": [
+        "correu electrònic",
+        "migració",
+        "reenviament",
+        "perspectiva",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ca"
+    },
+    "ur": {
+      "title": "I've Moved",
+      "shortDescription": "ایک پرانے ای میل سے گائیڈڈ ہجرت: انوینٹری لاگ ان، تبدیلی کے صفحات کھولیں، آپ کے منظور کردہ نوٹس کا مسودہ۔",
+      "description": "میں نے پرانا ای میل ایڈریس چھوڑ کر آپ کو منتقل کر دیا ہے۔ اسکیل دیکھنے کے لیے میل باکس کو جوڑیں یا پاس ورڈ مینیجر CSV پیسٹ کریں، پھر اس ایڈریس کے لیے 90 دن کی گائیڈڈ رن کو غیر مقفل کریں: تبدیلی-ای میل کے صفحات کھولیں، نتائج کا پتہ لگائیں، اور ڈرافٹ نوٹسز جنہیں آپ کچھ بھیجا جانے سے پہلے منظور کرتے ہیں۔ میل اور پاس ورڈ آپ کے کمپیوٹر پر رہتے ہیں۔ یہ ایک گائیڈڈ مائیگریشن یوٹیلیٹی ہے — نہ کہ لاگ ان چینجر اور نہ ہی بینک آٹو فل ٹول۔",
+      "keywords": [
+        "ای میل",
+        "نقل مکانی",
+        "فارورڈنگ",
+        "نقطہ نظر",
+        "جی میل"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ur"
+    },
+    "bn": {
+      "title": "I've Moved",
+      "shortDescription": "একটি পুরানো ইমেল থেকে গাইডেড মাইগ্রেশন: ইনভেন্টরি লগইন, পরিবর্তন পৃষ্ঠাগুলি খুলুন, আপনার অনুমোদনের খসড়া বিজ্ঞপ্তি৷",
+      "description": "আমি একটি পুরানো ইমেল ঠিকানা ছেড়ে দিয়ে আপনাকে প্রশিক্ষক সরানো করেছি. একটি মেলবক্স সংযুক্ত করুন বা স্কেল দেখতে একটি পাসওয়ার্ড-ম্যানেজার CSV পেস্ট করুন, তারপর সেই ঠিকানার জন্য একটি নির্দেশিত 90-দিনের রান আনলক করুন: পরিবর্তন-ইমেল পৃষ্ঠাগুলি খুলুন, ফলাফলগুলি ট্র্যাক করুন এবং কিছু পাঠানোর আগে আপনি অনুমোদন করেন এমন খসড়া বিজ্ঞপ্তি৷ মেল এবং পাসওয়ার্ড আপনার কম্পিউটারে থাকে। এটি একটি নির্দেশিত মাইগ্রেশন ইউটিলিটি - একটি অনুপস্থিত লগইন চেঞ্জার নয় এবং একটি ব্যাঙ্ক অটোফিল টুল নয়৷",
+      "keywords": [
+        "ইমেইল",
+        "মাইগ্রেশন",
+        "ফরওয়ার্ডিং",
+        "দৃষ্টিভঙ্গি",
+        "জিমেইল"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "bn"
+    },
+    "fil": {
+      "title": "I've Moved",
+      "shortDescription": "May gabay na paglipat sa isang lumang email: mga pag-login sa imbentaryo, buksan ang mga pahina ng pagbabago, mga draft na abiso na iyong inaprubahan.",
+      "description": "Inilipat ko ang pagtuturo sa iyo sa pamamagitan ng pag-iwan ng lumang email address. Ikonekta ang isang mailbox o i-paste ang isang CSV na tagapamahala ng password upang makita ang sukat, pagkatapos ay i-unlock ang isang may gabay na 90-araw na pagtakbo para sa address na iyon: buksan ang mga page ng pagbabago-email, subaybayan ang mga kinalabasan, at mga draft na notice na inaprubahan mo bago ipadala ang anumang bagay. Ang mail at mga password ay mananatili sa iyong computer. Ito ay isang guided migration utility — hindi isang unattended login changer at hindi isang bank autofill tool.",
+      "keywords": [
+        "email",
+        "migrasyon",
+        "pagpapasa",
+        "pananaw",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "fil"
+    },
+    "af": {
+      "title": "I've Moved",
+      "shortDescription": "Begeleide migrasie vanaf 'n ou e-pos: voorraadaanmeldings, oop veranderingsbladsye, konsepkennisgewings wat jy goedkeur.",
+      "description": "I've Moved lei jou af deur 'n ou e-posadres te los. Koppel 'n posbus of plak 'n wagwoordbestuurder-CSV om die skaal te sien, ontsluit dan 'n geleide 90-dae-lopie vir daardie adres: maak verandering-e-posbladsye oop, spoor uitkomste na en stel kennisgewings op wat jy goedkeur voordat enigiets gestuur word. Pos en wagwoorde bly op jou rekenaar. Dit is 'n geleide migrasie-hulpmiddel - nie 'n onbewaakte aanmeldwisselaar nie en nie 'n bankoutovul-instrument nie.",
+      "keywords": [
+        "e-pos",
+        "migrasie",
+        "aanstuur",
+        "vooruitsigte",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "af"
+    },
+    "sq": {
+      "title": "I've Moved",
+      "shortDescription": "Migrimi i drejtuar nga një email i vjetër: hyrjet e inventarit, hapja e faqeve të ndryshimeve, draft njoftimet që miratoni.",
+      "description": "Unë ju stërvit duke lënë një adresë të vjetër emaili. Lidhni një kuti postare ose ngjitni një CSV të menaxherit të fjalëkalimit për të parë shkallën, më pas zhbllokoni një ekzekutim të udhëzuar 90-ditor për atë adresë: hapni faqet e ndryshimit të emailit, gjurmoni rezultatet dhe draft njoftimet që miratoni përpara se të dërgohet ndonjë gjë. Posta dhe fjalëkalimet qëndrojnë në kompjuterin tuaj. Ky është një mjet i udhëzuar migrimi - jo një ndërrues i pambikëqyrur identifikimi dhe jo një mjet automatik i bankës.",
+      "keywords": [
+        "email",
+        "migrimi",
+        "përcjellja",
+        "opinion",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "sq"
+    },
+    "sw": {
+      "title": "I've Moved",
+      "shortDescription": "Uhamishaji unaoongozwa kutoka kwa barua pepe ya zamani: kuingia kwa hesabu, kurasa za mabadiliko wazi, arifa za rasimu unazoidhinisha.",
+      "description": "Nimekusogeza kwa kukuacha kupitia barua pepe ya zamani. Unganisha kisanduku cha barua au ubandike CSV ya kidhibiti- nenosiri ili kuona kipimo, kisha ufungue kipindi cha siku 90 kwa anwani hiyo: fungua kurasa za barua pepe za mabadiliko, fuatilia matokeo, na arifa za rasimu unazoidhinisha kabla ya kitu chochote kutumwa. Barua na nenosiri hukaa kwenye kompyuta yako. Hili ni shirika la uhamiaji linaloongozwa - si kibadilishaji cha kuingia bila kushughulikiwa na si zana ya benki ya kujaza kiotomatiki.",
+      "keywords": [
+        "barua pepe",
+        "uhamiaji",
+        "usambazaji",
+        "mtazamo",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "sw"
+    },
+    "gl": {
+      "title": "I've Moved",
+      "shortDescription": "Migración guiada desde un correo electrónico antigo: inicios de sesión de inventario, páxinas de cambios abertas, borradores de avisos que aprobas.",
+      "description": "I've Moved adestrate para deixar un enderezo de correo electrónico antigo. Conecta unha caixa de correo ou pega un CSV de xestor de contrasinais para ver a escala e, a continuación, desbloquea unha execución guiada de 90 días para ese enderezo: abre páxinas de cambios de correo electrónico, fai un seguimento dos resultados e borra os avisos que aprobes antes de enviar calquera cousa. O correo e os contrasinais permanecen no teu ordenador. Esta é unha utilidade de migración guiada, non un cambiador de inicio de sesión desatendido nin unha ferramenta de enchido automático bancario.",
+      "keywords": [
+        "correo electrónico",
+        "migración",
+        "reenvío",
+        "perspectiva",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "gl"
+    },
+    "eu": {
+      "title": "I've Moved",
+      "shortDescription": "Migrazio gidatua mezu elektroniko zahar batetik: saio-hasierak, aldaketa-orriak ireki, onartzen dituzun oharren zirriborroak.",
+      "description": "I've Moved helbide elektroniko zahar bat utziz trebatzen zaitu. Konektatu postontzi bat edo itsatsi pasahitz-kudeatzailearen CSV bat eskala ikusteko, eta, ondoren, desblokeatu helbide horretarako 90 eguneko exekuzio gidatu bat: ireki aldaketen posta elektronikoko orriak, jarraipena egin emaitzen jarraipena eta ezer bidali aurretik onartzen dituzun zirriborroak. Posta eta pasahitzak zure ordenagailuan geratzen dira. Gidatutako migrazio-erabilgarritasun bat da hau, ez arretarik gabeko saio-hasiera-aldatzaile bat eta ez bankuko betetze automatikoko tresna bat.",
+      "keywords": [
+        "posta elektronikoa",
+        "migrazioa",
+        "birbidaltzea",
+        "ikuspegia",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "eu"
+    },
+    "is": {
+      "title": "I've Moved",
+      "shortDescription": "Leiðsögn um flutning frá gömlum tölvupósti: birgðaskráningar, opnar breytingarsíður, drög að tilkynningum sem þú samþykkir.",
+      "description": "I've Moved þjálfar þig með því að skilja eftir gamalt netfang. Tengdu pósthólf eða límdu CSV lykilorðastjóra til að sjá mælikvarða, opnaðu síðan 90 daga hlaup með leiðsögn fyrir það netfang: opnaðu breytingapóstsíður, fylgdu niðurstöðum og drögum að tilkynningum sem þú samþykkir áður en eitthvað er sent. Póstur og lykilorð verða áfram á tölvunni þinni. Þetta er flutningsforrit með leiðsögn - ekki eftirlitslaus innskráningarbreytir og ekki sjálfvirkt útfyllingartæki banka.",
+      "keywords": [
+        "tölvupósti",
+        "fólksflutninga",
+        "áframsending",
+        "horfur",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "is"
+    },
+    "cy": {
+      "title": "I've Moved",
+      "shortDescription": "Mudo tywysedig oddi ar hen e-bost: mewngofnodi rhestr eiddo, tudalennau newid agored, hysbysiadau drafft rydych chi'n eu cymeradwyo.",
+      "description": "Mae I've Moved yn eich hyfforddi trwy adael hen gyfeiriad e-bost. Cysylltwch flwch post neu gludwch CSV rheolwr cyfrinair i weld y raddfa, yna datgloi rhediad 90 diwrnod dan arweiniad ar gyfer y cyfeiriad hwnnw: agor tudalennau e-bost newid, olrhain canlyniadau, a hysbysiadau drafft rydych chi'n eu cymeradwyo cyn anfon unrhyw beth. Mae post a chyfrineiriau yn aros ar eich cyfrifiadur. Cyfleustodau mudo dan arweiniad yw hwn - nid newidiwr mewngofnodi heb oruchwyliaeth ac nid offeryn awtolenwi banc.",
+      "keywords": [
+        "ebost",
+        "mudo",
+        "anfon ymlaen",
+        "rhagolygon",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "cy"
+    },
+    "ne": {
+      "title": "I've Moved",
+      "shortDescription": "पुरानो इमेलबाट निर्देशित माइग्रेसन: सूची लगइनहरू, परिवर्तन पृष्ठहरू खोल्नुहोस्, तपाईंले अनुमोदन गर्नुभएको मस्यौदा सूचनाहरू।",
+      "description": "मैले पुरानो इमेल ठेगाना छोडेर तपाईंलाई कोचहरू सारियो। एउटा मेलबक्स जडान गर्नुहोस् वा स्केल हेर्नको लागि पासवर्ड-प्रबन्धक CSV टाँस्नुहोस्, त्यसपछि त्यो ठेगानाको लागि निर्देशित 90-दिनको दौड अनलक गर्नुहोस्: परिवर्तन-इमेल पृष्ठहरू खोल्नुहोस्, परिणामहरू ट्र्याक गर्नुहोस्, र तपाईंले केहि पठाउनु अघि अनुमोदन गर्नुभएको मस्यौदा सूचनाहरू। मेल र पासवर्डहरू तपाईंको कम्प्युटरमा रहन्छन्। यो एक निर्देशित माइग्रेसन उपयोगिता हो - एक अपरिचित लगइन परिवर्तक होइन र बैंक स्वत: भरण उपकरण होइन।",
+      "keywords": [
+        "इमेल",
+        "माइग्रेसन",
+        "फर्वार्डिङ",
+        "दृष्टिकोण",
+        "gmail"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ne"
+    },
+    "ta": {
+      "title": "I've Moved",
+      "shortDescription": "பழைய மின்னஞ்சலில் இருந்து வழிகாட்டப்பட்ட இடம்பெயர்வு: சரக்கு உள்நுழைவுகள், திறந்த மாற்றப் பக்கங்கள், நீங்கள் அங்கீகரிக்கும் வரைவு அறிவிப்புகள்.",
+      "description": "பழைய மின்னஞ்சல் முகவரியை அனுப்புவதன் மூலம் நான் உங்களுக்கு பயிற்சியளித்துவிட்டேன். அளவைக் காண அஞ்சல் பெட்டியை இணைக்கவும் அல்லது கடவுச்சொல்-நிர்வாகி CSV ஐ ஒட்டவும், பின்னர் அந்த முகவரிக்கு வழிகாட்டப்பட்ட 90 நாள் ஓட்டத்தைத் திறக்கவும்: மாற்றம்-மின்னஞ்சல் பக்கங்களைத் திறக்கவும், விளைவுகளைக் கண்காணிக்கவும் மற்றும் எதையும் அனுப்புவதற்கு முன் நீங்கள் அங்கீகரிக்கும் வரைவு அறிவிப்புகள். அஞ்சல் மற்றும் கடவுச்சொற்கள் உங்கள் கணினியில் இருக்கும். இது ஒரு வழிகாட்டப்பட்ட இடம்பெயர்வுப் பயன்பாடாகும் — கவனிக்கப்படாத உள்நுழைவு மாற்றி அல்ல, வங்கியின் தானாக நிரப்பும் கருவி அல்ல.",
+      "keywords": [
+        "மின்னஞ்சல்",
+        "இடம்பெயர்தல்",
+        "அனுப்புதல்",
+        "கண்ணோட்டம்",
+        "ஜிமெயில்"
+      ],
+      "privacyPolicyUrl": "https://ive-moved-playbook.sgf36.workers.dev/privacy",
+      "supportContact": "Apps@spencerfields.com",
+      "packKey": "ta"
+    }
+  }
+}

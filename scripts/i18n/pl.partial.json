@@ -1,0 +1,20 @@
+{
+  "tagline": "Przenieś każde konto\nna nowy e-mail.",
+  "yourMoves": "Twoje przeprowadzki",
+  "newMove": "Nowa przeprowadzka",
+  "whereShouldMailGo": "Dokąd ma trafiać poczta?",
+  "whereShouldMailGoBody": "Podaj adres, który opuszczasz, i ten, który ma go zastąpić.",
+  "oldAddress": "Stary adres",
+  "newAddress": "Nowy adres",
+  "startThisMove": "Rozpocznij tę przeprowadzkę",
+  "settings": "Ustawienia",
+  "allAccounts": "Wszystkie konta",
+  "guidedChanges": "Prowadzone zmiany",
+  "mailbox": "Skrzynka",
+  "connectMailbox": "Połącz skrzynkę",
+  "outcomeChanged": "Zmieniono",
+  "draftNoticeSubject": "Przeprowadziłem się — użyj mojego nowego e-maila",
+  "draftNoticeTemplate": "Cześć,\n\nPrzechodzę z {old} na {new}.\nOd teraz używaj nowego adresu.\n\nDziękuję,",
+  "backToApp": "Wstecz",
+  "bandEssential": "Niezbędne"
+}

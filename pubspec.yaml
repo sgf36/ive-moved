@@ -1,0 +1,45 @@
+name: ive_moved
+description: "Move every account to a new email."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.6
+  csv: ^8.1.0
+  intl: any
+  desktop_drop: ^0.8.4
+  file_selector: ^1.1.0
+  in_app_purchase: ^3.3.2
+  in_app_purchase_msstore: ^0.1.0
+  enough_mail: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  msix: ^3.18.0
+
+flutter:
+  uses-material-design: true
+
+msix_config:
+  display_name: I've Moved
+  publisher_display_name: SFields
+  publisher: CN=A7D4B6C0-27D4-4F66-82EB-82F5DD466788
+  identity_name: SFields.IveMoved
+  msix_version: 1.0.0.0
+  logo_path: windows\runner\resources\app_icon.png
+  capabilities: internetClient
+  languages: en-us
+  store: true
+  output_path: packaging\store_app
+  output_name: IveMoved
+  msstore_appId: 9MW1D42X75SR

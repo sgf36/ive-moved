@@ -1,0 +1,310 @@
+tagline	Move every account\nto a new email.	Mueve cada cuenta\na un correo nuevo.
+yourMoves	Your moves	Tus mudanzas
+newMove	New move	Nueva mudanza
+whereShouldMailGo	Where should mail go?	¿Adónde debe ir el correo?
+whereShouldMailGoBody	Enter the address you are leaving, and the one that should replace it.	Introduce la dirección que dejas y la que debe reemplazarla.
+howAMoveWorks	How an email move works	Cómo funciona una mudanza de correo
+howThisLoginWorks	How to finish this login	Cómo terminar este inicio de sesión
+guideStep1Title	Name the move	Nombra la mudanza
+guideStep1Body	Tell I’ve Moved which address you are leaving and which address should replace it. That pair is this move.	Dile a I've Moved qué dirección dejas y cuál debe reemplazarla. Ese par es esta mudanza.
+guideStep2Title	Bring in your saved logins	Trae tus inicios de sesión guardados
+guideStep2Body	Export a CSV from your password manager or browser (1Password, Chrome, Dashlane, and similar). Paste or drop it here. Passwords are discarded; only sites and usernames are kept.	Exporta un CSV desde tu gestor de contraseñas o navegador. Pégalo aquí. Las contraseñas se descartan; solo se guardan sitios y usuarios.
+guideStep3Title	Optionally rank by recent mail	Opcional: ordenar por correo reciente
+guideStep3Body	Connect the old mailbox (or import from Outlook Desktop on Windows) so tabs can put logins you still hear from near the top. You can skip this and work the list as-is.	Conecta el buzón antiguo (o importa desde Outlook de escritorio en Windows) para subir los inicios de sesión con los que aún te escriben. Puedes omitirlo.
+guideStep4Title	Change each important login	Cambia cada inicio de sesión importante
+guideStep4Body	Start with Essential. Open a row, change the email on that website to your new address, then come back and record what happened. Repeat until the list feels done.	Empieza por Esencial. Abre una fila, cambia el correo en ese sitio a tu nueva dirección y vuelve a registrar qué pasó.
+guideStep5Title	Update your password manager	Actualiza tu gestor de contraseñas
+guideStep5Body	Pick your password manager. When its CLI is installed and unlocked (1Password, Bitwarden, LastPass, KeePassXC, NordPass, Proton Pass, or Keeper), update matching logins in place. Otherwise create an import-ready CSV from a full vault export (usernames rewritten, passwords kept — not stored in the app). The no-password checklist is a fallback only and must never be imported.	Elige tu gestor. Si su CLI está instalada y desbloqueada, actualiza en el sitio. Si no, crea un CSV listo para importar desde una exportación completa.
+guideLoginStep1Title	Open the site	Abre el sitio
+guideLoginStep1Body	Use “Open change-email page” if shown, or sign in on the website yourself.	Usa «Abrir página de cambio de correo» si aparece, o inicia sesión tú mismo en el sitio web.
+guideLoginStep2Title	Switch to your new address	Cambia a tu nueva dirección
+guideLoginStep2Body	In that site’s account or email settings, replace the old address with your new one. Confirm any messages they send.	En la cuenta o ajustes de correo de ese sitio, sustituye la dirección antigua por la nueva. Confirma los mensajes que envíen.
+guideLoginStep3Title	Record the result here	Registra el resultado aquí
+guideLoginStep3Body	Pick what happened below (changed, both inboxes, needs support, or cannot change). That keeps your progress on this computer.	Elige qué ocurrió (cambiado, ambas bandejas, necesita soporte o no se puede cambiar). Así se guarda el progreso en este equipo.
+guideLoginStep4Title	Update the vault entry	Actualiza la entrada del gestor
+guideLoginStep4Body	Update in place via your password manager’s CLI when available, or create an import-ready CSV from a full export. Or copy the new email and edit the login yourself. Never import the no-password checklist.	Actualiza en el sitio con la CLI del gestor cuando esté disponible, o crea un CSV listo para importar desde una exportación completa. O copia el correo nuevo y edita el inicio de sesión tú mismo. Nunca importes la lista sin contraseñas.
+youAreHere	You are here	Estás aquí
+vaultUpdateTitle	Update your password manager	Actualiza tu gestor de contraseñas
+vaultUpdateBody	Choose your password manager. Prefer updating in place when a CLI is available (1Password, Bitwarden, LastPass, KeePassXC, NordPass, Proton Pass, Keeper). Dashlane and browser vaults use the import-ready CSV path. Do not empty your vault first. Passwords are never stored in I’ve Moved.	Elige tu gestor de contraseñas. Prefiere actualizar en el sitio cuando haya CLI (1Password, Bitwarden, LastPass, KeePassXC, NordPass, Proton Pass, Keeper). Dashlane y los gestores del navegador usan el CSV listo para importar. No vacíes el gestor primero. Las contraseñas nunca se guardan en I've Moved.
+vaultConnectTitle	Connect your password manager	Conecta tu gestor de contraseñas
+vaultConnectBody	Do this before or while you change logins. Pick your keeper, install its CLI if needed, unlock / sign in, then Recheck. When you mark logins Changed, you can update matching vault entries in one click. Passwords are never stored in I’ve Moved.	Hazlo antes o mientras cambias inicios de sesión. Elige el gestor, instala su CLI si hace falta, desbloquea e inicia sesión, luego vuelve a comprobar. Cuando marques inicios de sesión como Cambiado, podrás actualizar las entradas coincidentes del gestor de un clic. Las contraseñas nunca se guardan en I've Moved.
+vaultKeeperLabel	Password manager	Gestor de contraseñas
+vaultKeeperGenericCsv	Other (CSV export)	Otro (exportación CSV)
+vaultUpdateDirect	Update matching logins in {keeper}	Actualizar inicios de sesión coincidentes en {keeper}
+vaultUpdateDirectBusy	Updating {keeper}…	Actualizando {keeper}…
+vaultUpdateDirectDone	Updated {updated} {keeper} login(s). Skipped {skipped}.	Se actualizaron {updated} inicio(s) de sesión de {keeper}. Se omitieron {skipped}.
+vaultUpdateIn1Password	Update matching logins in 1Password	Actualizar inicios de sesión coincidentes en 1Password
+vaultUpdateIn1PasswordBusy	Updating 1Password…	Actualizando 1Password…
+vaultUpdateIn1PasswordDone	Updated {updated} 1Password login(s). Skipped {skipped}.	Se actualizaron {updated} inicio(s) de sesión de 1Password. Se omitieron {skipped}.
+vaultOpCliMissing	That password manager’s CLI is not installed (or not ready). Install and unlock it, then try again — or use the import-ready CSV path.	La CLI de ese gestor no está instalada (o no está lista). Instálala y desbloquéala, luego inténtalo de nuevo — o usa el CSV listo para importar.
+vaultOpNotSignedIn	The CLI is installed but not signed in / unlocked. Unlock the password manager (1Password desktop CLI, bw unlock / BW_SESSION, lpass login, np unlock, pass-cli auth, or keeper login). For KeePassXC set IM_KEEPASSXC_DB (and IM_KEEPASSXC_PASSWORD).	La CLI está instalada pero no has iniciado sesión / no está desbloqueada. Desbloquea el gestor (CLI de escritorio de 1Password, bw unlock / BW_SESSION, lpass login, np unlock, pass-cli auth o keeper login). Para KeePassXC define IM_KEEPASSXC_DB (e IM_KEEPASSXC_PASSWORD).
+vaultOpFailed	Could not update the password manager. Check that the CLI is unlocked and try again.	No se pudo actualizar el gestor. Comprueba que la CLI esté desbloqueada e inténtalo de nuevo.
+vaultNeedDatabase	KeePassXC needs IM_KEEPASSXC_DB set to your .kdbx path (and IM_KEEPASSXC_PASSWORD, or use the import-ready CSV path).	KeePassXC necesita IM_KEEPASSXC_DB con la ruta de tu .kdbx (e IM_KEEPASSXC_PASSWORD, o usa el CSV listo para importar).
+vaultImportReady	Create import-ready vault CSV…	Crear CSV de gestor listo para importar…
+vaultImportReadyTitle	Create import-ready vault CSV	Crear CSV de gestor listo para importar
+vaultImportReadyBody	Next you’ll pick your password manager’s full CSV export (the one that includes passwords). I’ve Moved will rewrite only matching usernames to your new email, leave passwords alone, and ask where to save the result. Passwords are not kept in I’ve Moved. When you import, use merge/update. Do not delete your vault and replace it unless you have verified the new file still has your passwords.	A continuación elegirás la exportación CSV completa de tu gestor (la que incluye contraseñas). I've Moved solo reescribirá los nombres de usuario coincidentes a tu nuevo correo, dejará las contraseñas y te pedirá dónde guardar el resultado. Las contraseñas no se quedan en I've Moved. Al importar, usa fusionar/actualizar. No borres el gestor y lo sustituyas hasta comprobar que el archivo nuevo sigue teniendo tus contraseñas.
+vaultImportReadyConfirm	Choose vault export…	Elegir exportación del gestor…
+vaultImportReadyCancel	Cancel	Cancelar
+vaultChecklistFallback	Export no-password checklist (not for import)	Exportar lista sin contraseñas (no para importar)
+vaultExportWarningTitle	Checklist only — do not import	Solo lista — no importar
+vaultExportWarningBody	This checklist has no passwords. Importing it, or deleting your vault to replace it with this file, would destroy saved passwords. Prefer “Create import-ready vault CSV” with your full export instead.	Esta lista no tiene contraseñas. Importarla, o borrar el gestor para sustituirlo por este archivo, destruiría las contraseñas guardadas. Prefiere «Crear CSV de gestor listo para importar» con tu exportación completa.
+vaultExportConfirm	I understand — export checklist only	Entiendo — exportar solo la lista
+vaultExportCancel	Cancel	Cancelar
+copyNewEmail	Copy new email	Copiar correo nuevo
+copyOldToNew	Copy old → new	Copiar antiguo → nuevo
+newEmailCopied	New email copied	Correo nuevo copiado
+oldToNewCopied	Old → new copied	Antiguo → nuevo copiado
+exportVaultUpdates	Export checklist (do not import)	Exportar lista (no importar)
+vaultExportSaved	Saved checklist. Do not import it into your password manager.	Lista guardada. No la importes en tu gestor de contraseñas.
+vaultImportSaved	Saved import-ready CSV ({updated} usernames updated). Import with merge/update — do not empty your vault first.	CSV listo para importar guardado ({updated} usuarios actualizados). Importa con fusionar/actualizar — no vacíes el gestor primero.
+vaultExportEmpty	Record a Changed (or Both inboxes) login first.	Registra primero un inicio de sesión Cambiado (o Ambas bandejas).
+vaultExportFailed	Could not save the file.	No se pudo guardar el archivo.
+vaultRewriteNoPasswordColumn	That CSV has no password column. Export a full login export from your password manager (not the I’ve Moved checklist).	Ese CSV no tiene columna de contraseña. Exporta una exportación completa de inicios de sesión desde tu gestor (no la lista de I've Moved).
+vaultRewriteNoneMatched	No rows matched your changed logins. Use the same vault export you imported earlier, with the old email still in the username column.	Ninguna fila coincidió con tus inicios de sesión cambiados. Usa la misma exportación que importaste antes, con el correo antiguo aún en la columna de usuario.
+vaultRewriteUnreadable	That file could not be read as a vault CSV.	Ese archivo no se pudo leer como CSV de gestor.
+vaultUsernameUpdated	This list now shows the new email. Create an import-ready vault CSV (or edit this login in your password manager).	Esta lista ya muestra el correo nuevo. Crea un CSV listo para importar (o edita este inicio de sesión en tu gestor).
+vaultCredentials	Login credentials…	Credenciales de acceso…
+vaultCredentialsTitle	Login credentials	Credenciales de acceso
+vaultCredentialsBody	I’ve Moved stores only a vault item id / reference — never the password. Open the login in your password manager, or briefly reveal it via CLI (shown here only; nothing is saved).	I've Moved solo guarda un id / referencia del elemento del gestor — nunca la contraseña. Abre el inicio de sesión en tu gestor, o revélalo brevemente con la CLI (solo se muestra aquí; no se guarda).
+vaultCredentialsOpen	Open in password manager	Abrir en el gestor de contraseñas
+vaultCredentialsReveal	Reveal via CLI (not saved)	Revelar con la CLI (no se guarda)
+vaultCredentialsRevealBusy	Fetching from CLI…	Obteniendo de la CLI…
+vaultCredentialsUsername	Username	Usuario
+vaultCredentialsPassword	Password	Contraseña
+vaultCredentialsCopyUser	Copy username	Copiar usuario
+vaultCredentialsCopyPass	Copy password	Copiar contraseña
+vaultCredentialsClose	Close	Cerrar
+vaultCredentialsOpenFailed	Could not open the password manager. Unlock it and try again, or search for this site there yourself.	No se pudo abrir el gestor. Desbloquéalo e inténtalo de nuevo, o busca este sitio allí tú mismo.
+vaultCredentialsRevealFailed	Could not reveal this login. Unlock the CLI, or use “Open in password manager”.	No se pudo revelar este inicio de sesión. Desbloquea la CLI o usa «Abrir en el gestor de contraseñas».
+vaultCredentialsRevealMissing	No matching login found in the vault CLI.	No se encontró un inicio de sesión coincidente en la CLI del gestor.
+vaultCredentialsRef	Ref: {ref}	Ref: {ref}
+vaultLinkInstallCli	Install CLI…	Instalar CLI…
+vaultLinkUnlock	Open unlock / sign-in…	Abrir desbloqueo / inicio de sesión…
+vaultLinkRecheck	Recheck connection	Volver a comprobar la conexión
+vaultLinkRecheckBusy	Checking…	Comprobando…
+vaultLinkReadyShort	ready	listo
+vaultLinkMissingShort	install CLI	instalar CLI
+vaultLinkUnlockShort	unlock	desbloquear
+vaultLinkCsvShort	CSV	CSV
+vaultLinkStatusReady	{keeper} is connected{detail}.	{keeper} está conectado{detail}.
+vaultLinkStatusMissing	{keeper} CLI is not installed. Install it here, then Recheck.	La CLI de {keeper} no está instalada. Instálala aquí y luego vuelve a comprobar.
+vaultLinkStatusUnlock	{keeper} CLI is installed but not unlocked / signed in. Open unlock, finish sign-in, then Recheck.{detail}	La CLI de {keeper} está instalada pero no desbloqueada / sin sesión. Abre el desbloqueo, termina el inicio de sesión y vuelve a comprobar.{detail}
+vaultLinkStatusCsv	{keeper} has no write CLI — use the import-ready CSV path.	{keeper} no tiene CLI de escritura — usa el CSV listo para importar.
+vaultLinkInstallDone	CLI installed. Click Recheck connection.	CLI instalada. Pulsa Volver a comprobar la conexión.
+vaultLinkInstallOpenedHelp	Opened install instructions. When the CLI is installed, click Recheck.	Se abrieron las instrucciones de instalación. Cuando la CLI esté instalada, pulsa Volver a comprobar.
+vaultLinkInstallFailed	Could not install the CLI automatically.	No se pudo instalar la CLI automáticamente.
+vaultLinkUnlockOpened	Opened unlock / sign-in. When finished, click Recheck connection.	Se abrió el desbloqueo / inicio de sesión. Cuando termines, pulsa Volver a comprobar la conexión.
+vaultLinkDetailBwSession	 Run: bw unlock --raw, then set BW_SESSION.	 Ejecuta: bw unlock --raw y luego define BW_SESSION.
+vaultLinkDetailNeedDatabase	 Set IM_KEEPASSXC_DB to your .kdbx path (and IM_KEEPASSXC_PASSWORD).	 Define IM_KEEPASSXC_DB con la ruta de tu .kdbx (e IM_KEEPASSXC_PASSWORD).
+vaultLinkDetailAccount	 ({detail})	 ({detail})
+oldAddress	Old address	Dirección anterior
+newAddress	New address	Dirección nueva
+startThisMove	Start this move	Empezar esta mudanza
+bothNeedAt	Both addresses need an @ and a domain.	Ambas direcciones necesitan una @ y un dominio.
+newMustDiffer	The new address needs to be a different one.	La dirección nueva debe ser distinta.
+priceSentence	Seeing the list is free. Guided changes for this address are {price}, open for 90 days.	Ver la lista es gratis. Los cambios guiados para esta dirección cuestan {price} y quedan abiertos 90 días.
+developmentNote	Development build. Guided steps are open without a store purchase.	Compilación de desarrollo. Los pasos guiados están abiertos sin compra en la tienda.
+loadError	Saved moves could not be read. A copy was kept beside the file.	No se pudieron leer las mudanzas guardadas. Se conservó una copia junto al archivo.
+startFresh	Start fresh	Empezar de nuevo
+removeMoveTitle	Remove this move?	¿Quitar esta mudanza?
+removeMoveBody	The account list on this computer is deleted. Nothing has been shared.	Se elimina la lista de cuentas de este equipo. No se ha compartido nada.
+keepIt	Keep it	Conservarla
+remove	Remove	Quitar
+removeThisMove	Remove this move	Quitar esta mudanza
+leavingDomain	Leaving {domain}	Dejando {domain}
+openThrough	Open through {date}.	Abierto hasta el {date}.
+runEndedOn	This run ended on {date}.	Esta ejecución terminó el {date}.
+recordedOf	{recorded} of {total} recorded.	{recorded} de {total} registrados.
+progressNone	{total} logins imported · none recorded yet	{total} inicios de sesión importados · ninguno registrado aún
+progressPartial	{recorded} of {total} done	{recorded} de {total} hechos
+progressComplete	All {total} recorded	Los {total} registrados
+runEndedNote	Recorded outcomes stay in the list. Guiding another address is a new move.	Los resultados registrados permanecen en la lista. Guiar otra dirección es una mudanza nueva.
+bringInLogins	Bring in your saved logins	Trae tus inicios de sesión guardados
+bringInLoginsBody	This is step 2. Export a CSV from your password manager or browser, then paste or drop it below. The site and username are kept; the password is discarded before anything is saved. Supported exports include 1Password, Apple Passwords, Chrome, Edge, Bitwarden, Dashlane, LastPass, KeePassXC, NordPass, Proton Pass, Keeper, Firefox, and similar.	Este es el paso 2. Exporta un CSV desde tu gestor o navegador y pégalo o suéltalo abajo. Se guardan el sitio y el usuario; la contraseña se descarta antes de guardar. Exportaciones admitidas: 1Password, Apple Passwords, Chrome, Edge, Bitwarden, Dashlane, LastPass, KeePassXC, NordPass, Proton Pass, Keeper, Firefox y similares.
+addAnotherExport	Add another export	Añadir otra exportación
+importTheseLogins	Import these logins	Importar estos inicios de sesión
+reading	Reading	Leyendo
+csvHint	title,url,username,password	title,url,username,password
+signedInWithAddress	Signed in with this address	Con sesión con esta dirección
+otherSavedLogins	Other saved logins	Otros inicios de sesión guardados
+whatNextTitle	What to do next	Qué hacer ahora
+whatNextBody	Step 4: open a login, change the email on that website to your new address, then come back and record what happened. Work Essential first when you can.	Paso 4: abre un inicio de sesión, cambia el correo en ese sitio a tu nueva dirección y vuelve a registrar qué pasó. Trabaja primero Esencial cuando puedas.
+continueWithAccount	Continue with {name}	Continuar con {name}
+tapRowToOpen	Each row opens that login’s walkthrough and outcome choices.	Cada fila abre la guía de ese inicio de sesión y las opciones de resultado.
+allCaughtUp	Every login in this list has an outcome recorded.	Todos los inicios de sesión de esta lista tienen un resultado registrado.
+priorityExplainer	Most saved logins do not need a move. Optional step 3: rank by recent mail (Mailbox or Outlook Desktop). Tabs then put likely keepers first.	La mayoría de los inicios de sesión guardados no necesitan mudanza. Paso 3 opcional: ordenar por correo reciente (Buzón u Outlook de escritorio). Las pestañas ponen primero los más probables.
+rankWithMailbox	Rank by recent mail	Ordenar por correo reciente
+rankingFromMailbox	Reading recent mail…	Leyendo correo reciente…
+connectMailboxToRank	Connect a mailbox to rank by recent mail	Conecta un buzón para ordenar por correo reciente
+rankedBoosted	{boosted} of {total} logins matched recent mail. Tabs update from that sample.	{boosted} de {total} inicios de sesión coincidieron con correo reciente. Las pestañas se actualizan con esa muestra.
+rankFailed	Could not read recent mail for ranking. Try Mailbox again.	No se pudo leer el correo reciente para ordenar. Prueba Buzón otra vez.
+bandEssential	Essential	Esencial
+bandImportant	Important	Importante
+bandJudgment	Judgment	Criterio
+bandOptional	Optional	Opcional
+bandDisregard	Disregard	Omitir
+bandEssentialBody	Strong recent mail, or very recent vault use on the old address. Do these first.	Correo reciente fuerte, o uso muy reciente del gestor con la dirección antigua. Haz estos primero.
+bandImportantBody	Some recent mail or recent vault use. Worth migrating soon.	Algo de correo reciente o uso reciente del gestor. Conviene migrarlos pronto.
+bandJudgmentBody	Signed in with the old address, but no clear recent signal yet. Decide case by case.	Sesión con la dirección antigua, pero sin señal reciente clara. Decide caso por caso.
+bandOptionalBody	Stale on the old address, or only weakly related. Fine to defer.	Antiguos en la dirección vieja, o solo débilmente relacionados. Se pueden aplazar.
+bandDisregardBody	Other vault logins, or long-abandoned on the old address. Safe to skip for this move.	Otros inicios del gestor, o abandonados hace tiempo en la dirección antigua. Se pueden omitir en esta mudanza.
+bandEmpty	Nothing in this tab yet.	Nada en esta pestaña aún.
+mailHitLabel	In recent mail	En correo reciente
+lastUsedLabel	Last used {date}	Último uso {date}
+noneMatchOld	None of the usernames are the old address. The other logins are listed below.	Ningún usuario es la dirección antigua. Los demás inicios de sesión están abajo.
+ended	Ended	Terminada
+noLoginsYet	No logins yet	Aún no hay inicios de sesión
+recordedProgress	{recorded} of {total} recorded	{recorded} de {total} registrados
+railProgressNone	{total} ready	{total} listos
+railProgressPartial	{recorded}/{total} done	{recorded}/{total} hechos
+railProgressComplete	All done	Todo hecho
+allAccounts	All accounts	Todas las cuentas
+whatHappened	What happened?	¿Qué ocurrió?
+theWayThrough	The way through	El camino
+theWayThroughBody	Optional. These are the labels the next person will be shown, in order.	Opcional. Estas son las etiquetas que verá la siguiente persona, en orden.
+addAStep	Add a step	Añadir un paso
+addStepHint	A button or heading on the page	Un botón o encabezado de la página
+addStep	Add step	Añadir paso
+pagePath	Page path	Ruta de la página
+pathNeedsSlash	The path needs to start with /.	La ruta debe empezar por /.
+pathNoQuery	Use only the path, with no query or address.	Usa solo la ruta, sin consulta ni dirección.
+playbookIntro	When you record what happened, you can save the steps for everyone else. The note will not include your name or address.	Cuando registres qué ocurrió, puedes guardar los pasos para los demás. La nota no incluirá tu nombre ni tu dirección.
+sharedPlaybook	Shared playbook	Guía compartida
+wholeNote	This is the whole note. Nothing else is included.	Esta es toda la nota. No se incluye nada más.
+host	Host	Host
+path	Path	Ruta
+steps	Steps	Pasos
+result	Result	Resultado
+none	None	Ninguno
+noteHasAddress	This note contains an email address. Remove it before saving.	Esta nota contiene una dirección de correo. Quítala antes de guardar.
+fixPathBeforeSave	Fix the path before saving. It can only be the page on this site.	Corrige la ruta antes de guardar. Solo puede ser la página de este sitio.
+runClosedPlaybook	This run can no longer add to the playbook.	Esta ejecución ya no puede añadir a la guía.
+savedOnComputer	Saved on this computer.	Guardado en este equipo.
+saveForPlaybook	Save for the shared playbook	Guardar para la guía compartida
+updateSavedNote	Update the saved note	Actualizar la nota guardada
+sharingNotConnected	Sharing with other copies of I've Moved is not connected yet, so this stays on this computer.	Compartir con otras copias de I've Moved aún no está conectado, así que esto se queda en este equipo.
+guidedChanges	Guided changes	Cambios guiados
+guidedChangesBody	Working through the accounts on {domain} is one purchase for this address.	Trabajar las cuentas de {domain} es una compra para esta dirección.
+guidedOpenThrough	The list stays available. Guided steps stay open through {date}.	La lista sigue disponible. Los pasos guiados quedan abiertos hasta el {date}.
+storePurchaseLater	The store purchase will be added before release.	La compra en la tienda se conectará antes del lanzamiento.
+outcomeUnset	Not started	Sin empezar
+outcomeChanged	Changed	Cambiado
+outcomeBothInboxes	Both inboxes	Ambas bandejas
+outcomeSupport	Needs support	Necesita soporte
+outcomeImpossible	Cannot change	No se puede cambiar
+outcomeChangedTitle	Changed	Cambiado
+outcomeBothInboxesTitle	Both inboxes must confirm	Ambas bandejas deben confirmar
+outcomeSupportTitle	Needs support	Necesita soporte
+outcomeImpossibleTitle	Cannot change	No se puede cambiar
+outcomeChangedDetail	The new address is the login now.	La nueva dirección es el inicio de sesión ahora.
+outcomeBothInboxesDetail	The provider writes to the old address and the new one.	El proveedor escribe a la dirección antigua y a la nueva.
+outcomeSupportDetail	Only the provider can make this change.	Solo el proveedor puede hacer este cambio.
+outcomeImpossibleDetail	This provider does not allow a new address.	Este proveedor no permite una dirección nueva.
+csvEmpty	That file had no website logins.	Ese archivo no tenía inicios de sesión web.
+csvUnreadable	That file could not be read as a CSV of saved logins.	Ese archivo no se pudo leer como un CSV de inicios de sesión.
+csvNoWebsiteColumn	That CSV has no website column. Export logins as CSV from your password manager or browser (for Dashlane, use credentials.csv from the ZIP).	Ese CSV no tiene columna de sitio web. Exporta los inicios de sesión en CSV desde tu gestor o navegador.
+loginsAdded	{added} logins added.	{added} inicios de sesión añadidos.
+loginsAddedWithSkipped	{added} logins added. {skipped} rows had no website and were left out.	{added} inicios de sesión añadidos. Se omitieron {skipped} filas sin sitio web.
+settings	Settings	Ajustes
+aiSettings	AI assistant	Asistente de IA
+aiProvider	Provider	Proveedor
+apiKey	API key	Clave API
+forgetKey	Forget key	Olvidar clave
+baseUrlOptional	Base URL (optional)	URL base (opcional)
+modelOptional	Model (optional)	Modelo (opcional)
+saveAiSettings	Save	Guardar
+aiKeyKeptNote	Your key stays on this computer. Ordinary API keys are often kept by the provider for abuse monitoring, commonly about 30 days, unless that customer has zero-retention.	Tu clave se queda en este equipo. Las claves API ordinarias suelen ser retenidas por el proveedor para supervisión de abusos, a menudo unos 30 días, salvo retención cero.
+suggestWithAi	Suggest steps	Sugerir pasos
+approveSuggestion	Use this suggestion	Usar esta sugerencia
+discardSuggestion	Discard	Descartar
+suggestionPending	Suggestion ready. Nothing is saved until you approve.	Sugerencia lista. No se guarda nada hasta que la apruebes.
+aiNotConfigured	Add an API key in Settings to get suggestions.	Añade una clave API en Ajustes para obtener sugerencias.
+backToApp	Back	Volver
+connectMailbox	Connect a mailbox	Conectar un buzón
+connectMailboxBody	This is optional step 3. Connect the address you are leaving so I’ve Moved can inventory recent senders and, with your consent, set an auto-reply. Prefer Outlook Desktop import when work/school Microsoft blocks OAuth. Mail stays on this computer.	Paso 3 opcional. Conecta la dirección que dejas para que I've Moved inventarie remitentes recientes y, con tu consentimiento, configure una respuesta automática. Prefiere importar desde Outlook de escritorio cuando Microsoft de trabajo/escuela bloquea OAuth. El correo se queda en este equipo.
+multipleMailboxesNote	You can link more than one inbox — including several on the same provider or domain.	Puedes vincular más de una bandeja — incluso varias del mismo proveedor o dominio.
+addAnotherMailbox	Add another	Añadir otra
+microsoftMailbox	Microsoft (Outlook / Microsoft 365)	Microsoft (Outlook / Microsoft 365)
+googleMailbox	Google (Gmail)	Google (Gmail)
+oauthNotConfigured	OAuth app registration is not connected yet. Paste CSV still works.	El registro de la app OAuth aún no está conectado. Pegar CSV sigue funcionando.
+connect	Connect	Conectar
+disconnect	Disconnect	Desconectar
+icloudYahooNote	When a provider has no OAuth mail API, I've Moved uses IMAP with an app-specific password. The password stays on this computer.	Cuando un proveedor no tiene API OAuth de correo, I've Moved usa IMAP con una contraseña de aplicación. La contraseña se queda en este equipo.
+icloudMailbox	iCloud Mail	iCloud Mail
+yahooMailbox	Yahoo Mail	Yahoo Mail
+aolMailbox	AOL Mail	AOL Mail
+zohoMailbox	Zoho Mail	Zoho Mail
+fastmailMailbox	Fastmail	Fastmail
+gmxMailbox	GMX / Mail.com	GMX / Mail.com
+otherMailbox	Other IMAP	Otro IMAP
+appPassword	App-specific password	Contraseña de aplicación
+imapHost	IMAP server	Servidor IMAP
+imapAppPasswordHelp	Create an app-specific password in the account settings, then connect here. Inventory only — sending and auto-reply stay on the provider’s own site.	Crea una contraseña de aplicación en los ajustes de la cuenta y conéctate aquí. Solo inventario — el envío y la respuesta automática siguen en el sitio del proveedor.
+oauthPreferredNote	Sign in with Microsoft or Google when you can. That uses OAuth and never asks for a mailbox password.	Inicia sesión con Microsoft o Google cuando puedas. Eso usa OAuth y nunca pide la contraseña del buzón.
+enterpriseOauthNote	Work and school accounts (including many .edu addresses) often need IT approval before Microsoft will let a desktop app read mail. If you see “Approval required,” request it — or skip mailbox sign-in and paste a CSV of senders instead. IMAP usually will not work on those tenants once two-step login is on.	Las cuentas de trabajo y escuela (incluidas muchas .edu) suelen necesitar aprobación de TI antes de que Microsoft deje a una app de escritorio leer el correo. Si ves «Approval required», solicítala — o omite el inicio de sesión del buzón y pega un CSV de remitentes. IMAP suele fallar en esos tenants con verificación en dos pasos.
+adminConsentTitle	Work/school mailbox blocked	Buzón de trabajo/escuela bloqueado
+adminConsentBody	Many employers and universities block unverified apps from reading mail until IT approves them. On the Microsoft “Approval required” page, paste the justification below and request approval, then Connect again after IT says yes. On Windows, Import from Outlook Desktop can inventory senders if classic Outlook already has that mailbox. IMAP usually fails on those accounts once two-step login is on. Or go back and paste a CSV.	Muchas empresas y universidades bloquean apps no verificadas hasta que TI las aprueba. En la página de Microsoft «Approval required», pega la justificación de abajo y solicita aprobación; luego Conecta de nuevo cuando TI diga que sí. En Windows, Importar desde Outlook de escritorio puede inventariar remitentes si Outlook clásico ya tiene ese buzón. IMAP suele fallar con verificación en dos pasos. O vuelve y pega un CSV.
+adminConsentJustification	I’ve Moved Desktop inventories recent senders on my old mailbox so I can update account emails after I leave. It runs locally on my computer. Scopes: read basic mail, optional auto-reply / send. Please approve for my account.	I've Moved Desktop inventaria remitentes recientes de mi buzón antiguo para que pueda actualizar correos de cuentas al marcharme. Se ejecuta en local en mi equipo. Ámbitos: leer correo básico, respuesta automática / envío opcional. Apruébalo para mi cuenta.
+copyJustification	Copy justification for IT	Copiar justificación para TI
+justificationCopied	Copied — paste it into the Microsoft approval form.	Copiado — pégalo en el formulario de aprobación de Microsoft.
+useCsvInstead	Back — I’ll use CSV instead	Volver — usaré CSV
+importFromOutlookDesktop	Import from Outlook Desktop	Importar desde Outlook de escritorio
+outlookDesktopHelp	Reads recent Inbox senders from classic Outlook already signed in on this PC. Works when work/school OAuth needs IT approval. Requires classic Outlook (not the Store-only new Outlook). Mail stays on this computer.	Lee remitentes recientes de la bandeja de entrada de Outlook clásico ya con sesión en este PC. Sirve cuando el OAuth de trabajo/escuela necesita TI. Requiere Outlook clásico (no el nuevo Outlook solo de la Tienda). El correo se queda en este equipo.
+outlookDesktopNotWindows	Outlook Desktop import is available on Windows only.	La importación de Outlook de escritorio solo está en Windows.
+outlookDesktopMissing	Classic Outlook Desktop was not found. Install Microsoft 365 Outlook (classic) or use CSV.	No se encontró Outlook de escritorio clásico. Instala Microsoft 365 Outlook (clásico) o usa CSV.
+outlookDesktopNoInbox	Outlook is open but no Inbox was found for this address.	Outlook está abierto pero no se encontró bandeja de entrada para esta dirección.
+outlookDesktopFailed	Could not read Outlook Desktop. Close any Outlook dialogs and try again.	No se pudo leer Outlook de escritorio. Cierra los diálogos de Outlook e inténtalo de nuevo.
+rankWithOutlookDesktop	Rank from Outlook Desktop	Ordenar desde Outlook de escritorio
+signInWithOauth	Sign in with OAuth	Iniciar sesión con OAuth
+imapProvidersTitle	Other providers (IMAP)	Otros proveedores (IMAP)
+openAppPasswordHelp	How to create an app password	Cómo crear una contraseña de aplicación
+suggestedProvider	Suggested for this address: {provider}.	Sugerido para esta dirección: {provider}.
+mailbox	Mailbox	Buzón
+mailboxErrorImapAuth	IMAP sign-in failed. Check the address and app-specific password.	Falló el inicio de sesión IMAP. Comprueba la dirección y la contraseña de aplicación.
+mailboxErrorImapCredentials	Enter the email address and app-specific password.	Introduce la dirección de correo y la contraseña de aplicación.
+mailboxErrorImapFailed	Could not reach the mail server.	No se pudo alcanzar el servidor de correo.
+mailboxErrorImapHost	Enter the IMAP server hostname.	Introduce el nombre del servidor IMAP.
+mailboxErrorAdminConsent	Your school or work IT must approve I’ve Moved before Microsoft will connect this mailbox.	La TI de tu escuela o trabajo debe aprobar I've Moved antes de que Microsoft conecte este buzón.
+chooseCsvFile	Choose a CSV file	Elegir un archivo CSV
+dropCsvHint	Or drop a CSV file here.	O suelta un archivo CSV aquí.
+buyGuided	Buy guided changes	Comprar cambios guiados
+purchaseNotConnected	The store purchase is not connected yet. Development builds can open guided steps without a charge.	La compra en la tienda aún no está conectada. En desarrollo los pasos guiados pueden abrirse sin cobro.
+purchaseViaStore	Payment goes through the store account on this computer.	El pago se hace con la cuenta de la tienda de este equipo.
+purchaseFailed	Purchase did not complete.	La compra no se completó.
+openChangePage	Open change-email page	Abrir página de cambio de correo
+draftNotice	Draft a notice	Redactar un aviso
+draftNoticeTitle	Change-of-address notice	Aviso de cambio de dirección
+draftNoticeBody	A draft for one recipient. Copy it into your mail app, or send only after you approve. I’ve Moved never sends without that yes.	Un borrador para un destinatario. Cópialo a tu correo o envíalo solo tras aprobar. I've Moved no envía nada sin ese sí.
+draftNoticeTo	To	Para
+draftNoticeSubject	I've moved — please use my new email	Me he mudado — usa mi nuevo correo
+draftNoticeTemplate	Hello,\n\nI am moving from {old} to {new}.\nPlease use the new address from now on.\n\nThank you,	Hola,\n\nPaso de {old} a {new}.\nUsa la nueva dirección a partir de ahora.\n\nGracias,
+draftNoticeCopy	Copy draft	Copiar borrador
+draftNoticeCopied	Draft copied	Borrador copiado
+draftNoticeSend	Send this notice	Enviar este aviso
+draftNoticeSendConfirmTitle	Send this notice?	¿Enviar este aviso?
+draftNoticeSendConfirmBody	This sends one email from your connected mailbox to this recipient. Nothing else is mailed.	Se envía un solo correo desde tu buzón conectado a este destinatario.
+draftNoticeSendConfirm	Send	Enviar
+draftNoticeCancel	Cancel	Cancelar
+draftNoticeNeedMailbox	Connect the old mailbox first if you want I’ve Moved to send this for you. You can still copy the draft.	Conecta primero el buzón antiguo si quieres que I've Moved lo envíe. Aún puedes copiar el borrador.
+draftNoticeSent	Notice sent.	Aviso enviado.
+draftNoticeSendFailed	Could not send the notice.	No se pudo enviar el aviso.
+setAutoReply	Set auto-reply (needs consent)	Configurar respuesta automática (requiere consentimiento)
+autoReplyTitle	Mailbox auto-reply	Respuesta automática del buzón
+autoReplyBody	With your consent, I’ve Moved can ask the connected mailbox to set an auto-reply that points people at your new address. Microsoft Graph can do this when IT allows it. Gmail consumer accounts cannot create auto-forward via OAuth — that stays in Gmail settings. Nothing is changed until you approve.	Con tu consentimiento, I've Moved puede pedir al buzón conectado una respuesta automática que indique tu nueva dirección. Microsoft Graph puede hacerlo si TI lo permite. Las cuentas de consumidor de Gmail no pueden crear reenvío automático vía OAuth — eso queda en los ajustes de Gmail. Nada cambia hasta que apruebes.
+autoReplyEnable	Enable auto-reply	Activar respuesta automática
+autoReplyDisable	Turn off auto-reply	Desactivar respuesta automática
+autoReplyConfirmTitle	Change auto-reply?	¿Cambiar la respuesta automática?
+autoReplyConfirmEnable	Enable an auto-reply on {email} that mentions {new}?	¿Activar una respuesta automática en {email} que mencione {new}?
+autoReplyConfirmDisable	Turn off the auto-reply on {email}?	¿Desactivar la respuesta automática en {email}?
+autoReplyConfirm	Approve	Aprobar
+autoReplyCancel	Cancel	Cancelar
+autoReplyDone	Auto-reply updated.	Respuesta automática actualizada.
+autoReplyFailed	Could not change auto-reply. Your provider or IT may block it.	No se pudo cambiar la respuesta automática. El proveedor o TI pueden bloquearlo.
+autoReplyNeedMailbox	Connect a mailbox that supports auto-reply first.	Conecta primero un buzón que admita respuesta automática.
+mailboxActionsTitle	After you connect	Después de conectar
+playbookSyncOk	Shared with other copies of I've Moved.	Compartido con otras copias de I've Moved.
+playbookSyncLocal	Sharing with other copies of I've Moved is not connected yet, so this stays on this computer.	Compartir con otras copias de I've Moved aún no está conectado, así que esto se queda en este equipo.
+mailboxErrorNotConfigured	Mailbox OAuth is not configured yet.	El OAuth del buzón aún no está configurado.
+mailboxErrorTimeout	Sign-in timed out. Keep I've Moved open, then try Connect again.	Se agotó el tiempo de inicio de sesión. Mantén I've Moved abierto y vuelve a Conectar.
+mailboxErrorDenied	Sign-in was cancelled.	Se canceló el inicio de sesión.
+mailboxErrorGeneric	Mailbox connection failed.	Falló la conexión del buzón.

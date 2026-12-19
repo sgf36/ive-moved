@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Mac App Store entitlements. Used only by packaging/mas/build_mas.sh when
+  resigning the Flutter .app on the GitHub macos-latest runner.
+
+  Team id 7WA4F8P743 must match the Mac App Store provisioning profile or
+  altool warning 90886 (TestFlight-ineligible).
+
+  network.server is required for the OAuth loopback listener
+  (http://127.0.0.1:47831/callback). network.client covers Graph, Gmail,
+  IMAP, and the playbook Worker. files.user-selected.read-write is the
+  CSV / save panel. No JIT: Flutter release is AOT, unlike EasyPost's Python.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.application-identifier</key>
+	<string>7WA4F8P743.com.ivemoved.app</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>7WA4F8P743</string>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+</dict>
+</plist>

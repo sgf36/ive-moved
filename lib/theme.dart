@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+
+abstract final class Imoved {
+  static const paper = Color(0xFF09090B);
+  static const elevated = Color(0xFF161618);
+  static const ink = Color(0xFFF3F0EA);
+  static const muted = Color(0xFF9A948C);
+  static const line = Color(0xFF2C2C31);
+  static const warn = Color(0xFFE7A394);
+  static const recorded = Color(0xFFC6A36A);
+  static const hover = Color(0xFF1E1E22);
+  static const white = elevated;
+
+  static const displayFamily = 'Georgia';
+  static const displayFallback = <String>[
+    'Iowan Old Style',
+    'Palatino Linotype',
+    'Times New Roman',
+  ];
+
+  /// Logo-only Georgia face. Headings use [title] (sans).
+  static TextStyle display({
+    double size = 40,
+    FontStyle style = FontStyle.normal,
+    Color color = ink,
+    double height = 1,
+  }) {
+    return TextStyle(
+      fontFamily: displayFamily,
+      fontFamilyFallback: displayFallback,
+      fontSize: size,
+      height: height,
+      fontStyle: style,
+      fontWeight: FontWeight.w400,
+      letterSpacing: -0.6,
+      color: color,
+    );
+  }
+
+  static const uiFamily = 'Segoe UI';
+  static const uiFallback = <String>[
+    'SF Pro Text',
+    'Helvetica Neue',
+    'Arial',
+  ];
+
+  static const title = TextStyle(
+    fontFamily: uiFamily,
+    fontFamilyFallback: uiFallback,
+    fontSize: 32,
+    height: 1.18,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.5,
+    color: ink,
+  );
+
+  static const body = TextStyle(
+    fontFamily: uiFamily,
+    fontFamilyFallback: uiFallback,
+    fontSize: 15,
+    height: 1.5,
+    color: ink,
+  );
+  static const quiet = TextStyle(
+    fontFamily: uiFamily,
+    fontFamilyFallback: uiFallback,
+    fontSize: 14,
+    height: 1.5,
+    color: muted,
+  );
+  static const label = TextStyle(
+    fontFamily: uiFamily,
+    fontFamilyFallback: uiFallback,
+    fontSize: 12,
+    height: 1.35,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.2,
+    color: muted,
+  );
+
+  static ThemeData theme() {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: line),
+    );
+    final focused = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: ink, width: 1.4),
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      fontFamily: uiFamily,
+      scaffoldBackgroundColor: paper,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      colorScheme: const ColorScheme.dark(
+        primary: ink,
+        onPrimary: paper,
+        surface: paper,
+        onSurface: ink,
+        error: warn,
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: ink,
+        selectionColor: Color(0x33F3F0EA),
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: elevated,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: elevated,
+        contentPadding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        hintStyle: const TextStyle(color: Color(0xFF6E6A64), fontSize: 16),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: focused,
+        errorBorder: border.copyWith(
+          borderSide: const BorderSide(color: warn),
+        ),
+        focusedErrorBorder: focused.copyWith(
+          borderSide: const BorderSide(color: warn, width: 1.4),
+        ),
+        errorStyle: const TextStyle(color: warn, fontSize: 13),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          elevation: 0,
+          backgroundColor: ink,
+          foregroundColor: paper,
+          disabledBackgroundColor: line,
+          disabledForegroundColor: muted,
+          minimumSize: const Size(double.infinity, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: uiFamily,
+            fontFamilyFallback: uiFallback,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: muted),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: ink,
+          minimumSize: const Size(double.infinity, 44),
+          side: const BorderSide(color: line),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: uiFamily,
+            fontFamilyFallback: uiFallback,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: elevated,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: line),
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        backgroundColor: hover,
+        disabledColor: line,
+        selectedColor: recorded,
+        secondarySelectedColor: recorded,
+        padding: EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 6),
+        labelStyle: TextStyle(
+          fontFamily: uiFamily,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: ink,
+        ),
+        secondaryLabelStyle: TextStyle(
+          fontFamily: uiFamily,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: paper,
+        ),
+        side: BorderSide(color: line),
+        shape: StadiumBorder(),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: line,
+        thickness: 1,
+        space: 1,
+      ),
+      listTileTheme: const ListTileThemeData(
+        iconColor: muted,
+        textColor: ink,
+        tileColor: Colors.transparent,
+        selectedTileColor: hover,
+        contentPadding: EdgeInsetsDirectional.symmetric(horizontal: 16),
+        minVerticalPadding: 10,
+      ),
+      tooltipTheme: TooltipThemeData(
+        waitDuration: const Duration(milliseconds: 400),
+        decoration: BoxDecoration(
+          color: elevated,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: line),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: uiFamily,
+          fontSize: 12,
+          color: ink,
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: WidgetStateProperty.all(6),
+        radius: const Radius.circular(8),
+        thumbColor: WidgetStateProperty.all(muted.withValues(alpha: 0.45)),
+      ),
+    );
+  }
+}
+
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.size = 40});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Imoved.display(size: size, height: 0.98);
+    return Text.rich(
+      TextSpan(
+        children: [
+          const TextSpan(text: "I've\n"),
+          TextSpan(
+            text: 'Moved',
+            style: style.copyWith(fontStyle: FontStyle.italic),
+          ),
+        ],
+      ),
+      style: style,
+      textAlign: TextAlign.start,
+    );
+  }
+}

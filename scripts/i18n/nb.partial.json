@@ -1,0 +1,17 @@
+{
+  "tagline": "Flytt hver konto\ntil en ny e-post.",
+  "yourMoves": "Dine flyttinger",
+  "newMove": "Ny flytting",
+  "whereShouldMailGo": "Hvor skal posten gå?",
+  "whereShouldMailGoBody": "Skriv inn adressen du forlater, og den som skal erstatte den.",
+  "oldAddress": "Gammel adresse",
+  "newAddress": "Ny adresse",
+  "startThisMove": "Start denne flyttingen",
+  "settings": "Innstillinger",
+  "allAccounts": "Alle kontoer",
+  "guidedChanges": "Veiledede endringer",
+  "draftNoticeSubject": "Jeg har flyttet — bruk min nye e-post",
+  "draftNoticeTemplate": "Hei,\n\nJeg går fra {old} til {new}.\nBruk den nye adressen fra nå av.\n\nTakk,",
+  "backToApp": "Tilbake",
+  "bandEssential": "Viktig"
+}

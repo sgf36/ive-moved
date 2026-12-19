@@ -1,0 +1,294 @@
+{
+  "addonId": "9NFVH2355XNM",
+  "productId": "IveMovedInAppPurchase",
+  "submissionId": "1152921505702762710",
+  "priceIdUsed": "Tier1202",
+  "status": "PendingCommit",
+  "contentType": "Asp",
+  "lifetime": "Forever",
+  "visibility": "Public",
+  "pricing": {
+    "marketSpecificPricings": {},
+    "sales": [],
+    "priceId": "Tier1202",
+    "isAdvancedPricingModel": false
+  },
+  "listings": {
+    "en": {
+      "description": "90-day guided migration for one old email: inventory senders, open change-email pages, track progress, draft notices. Viewing the list is free.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 guided run"
+    },
+    "es": {
+      "description": "Desbloquea una migraci\u00f3n guiada de 90 d\u00edas para una direcci\u00f3n de correo electr\u00f3nico antigua: inventariar remitentes, abrir p\u00e1ginas de correo electr\u00f3nico de cambios, realizar un seguimiento del\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 carrera guiada"
+    },
+    "fr": {
+      "description": "D\u00e9bloque une migration guid\u00e9e de 90 jours pour une ancienne adresse e-mail\u00a0: inventoriez les exp\u00e9diteurs, ouvrez les pages d'e-mails de modification, suivez les progr\u00e8s et r\u00e9digez des avis. La\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 course guid\u00e9e"
+    },
+    "de": {
+      "description": "Schaltet eine 90-t\u00e4gige gef\u00fchrte Migration f\u00fcr eine alte E-Mail-Adresse frei: Absender inventarisieren, E-Mail-\u00c4nderungsseiten \u00f6ffnen, Fortschritt verfolgen und Benachrichtigungen entwerfen. Die\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 gef\u00fchrter Lauf"
+    },
+    "it": {
+      "description": "Sblocca una migrazione guidata di 90 giorni per un vecchio indirizzo e-mail: mittenti dell'inventario, pagine di modifica e-mail aperte, monitoraggio dell'avanzamento e bozze di avvisi. La\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 corsa guidata"
+    },
+    "pt": {
+      "description": "Desbloqueia uma migra\u00e7\u00e3o guiada de 90 dias para um endere\u00e7o de e-mail antigo: invent\u00e1rio de remetentes, abertura de p\u00e1ginas de altera\u00e7\u00e3o de e-mail, acompanhamento do progresso e rascunhos de avisos\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 corrida guiada"
+    },
+    "nl": {
+      "description": "Ontgrendelt een begeleide migratie van 90 dagen voor \u00e9\u00e9n oud e-mailadres: inventarisafzenders, open pagina's voor e-mailwijzigingen, volg de voortgang en stel mededelingen op. Het bekijken van de\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 begeleide run"
+    },
+    "ja": {
+      "description": "1 \u3064\u306e\u53e4\u3044\u96fb\u5b50\u30e1\u30fc\u30eb \u30a2\u30c9\u30ec\u30b9\u306b\u5bfe\u3057\u3066\u300190 \u65e5\u9593\u306e\u30ac\u30a4\u30c9\u4ed8\u304d\u79fb\u884c\u306e\u30ed\u30c3\u30af\u3092\u89e3\u9664\u3057\u307e\u3059\u3002\u30a4\u30f3\u30d9\u30f3\u30c8\u30ea\u9001\u4fe1\u8005\u3001\u96fb\u5b50\u30e1\u30fc\u30eb\u5909\u66f4\u30da\u30fc\u30b8\u3092\u958b\u304d\u3001\u9032\u6357\u72b6\u6cc1\u3092\u8ffd\u8de1\u3057\u3001\u901a\u77e5\u306e\u4e0b\u66f8\u304d\u3092\u884c\u3044\u307e\u3059\u3002\u30ea\u30b9\u30c8\u306e\u95b2\u89a7\u306f\u5f15\u304d\u7d9a\u304d\u7121\u6599\u3067\u3059\u3002",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u30ac\u30a4\u30c9\u4ed8\u304d\u30e9\u30f3\u30cb\u30f3\u30b0"
+    },
+    "zh-hans": {
+      "description": "\u4e3a\u4e00\u4e2a\u65e7\u7535\u5b50\u90ae\u4ef6\u5730\u5740\u89e3\u9501 90 \u5929\u7684\u6307\u5bfc\u8fc1\u79fb\uff1a\u6e05\u70b9\u53d1\u4ef6\u4eba\u3001\u6253\u5f00\u66f4\u6539\u7535\u5b50\u90ae\u4ef6\u9875\u9762\u3001\u8ddf\u8e2a\u8fdb\u5ea6\u548c\u8349\u7a3f\u901a\u77e5\u3002\u67e5\u770b\u5217\u8868\u662f\u514d\u8d39\u7684\u3002",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u5f15\u5bfc\u8fd0\u884c"
+    },
+    "ar": {
+      "description": "\u064a\u0641\u062a\u062d \u062a\u0631\u062d\u064a\u0644\u064b\u0627 \u0645\u0648\u062c\u0647\u064b\u0627 \u0644\u0645\u062f\u0629 90 \u064a\u0648\u0645\u064b\u0627 \u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0642\u062f\u064a\u0645 \u0648\u0627\u062d\u062f: \u0645\u0631\u0633\u0644\u0648 \u0627\u0644\u0645\u062e\u0632\u0648\u0646\u060c \u0648\u0641\u062a\u062d \u0635\u0641\u062d\u0627\u062a \u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0644\u0644\u062a\u063a\u064a\u064a\u0631\u060c \u0648\u062a\u062a\u0628\u0639 \u0627\u0644\u062a\u0642\u062f\u0645\u060c \u0648\u0645\u0633\u0648\u062f\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a. \u0631\u0624\u064a\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u062a\u0628\u0642\u0649 \u0645\u062c\u0627\u0646\u064a\u0629.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u062a\u0634\u063a\u064a\u0644 \u0645\u0648\u062c\u0647"
+    },
+    "ko": {
+      "description": "\ud558\ub098\uc758 \uc774\uc804 \uc774\uba54\uc77c \uc8fc\uc18c\uc5d0 \ub300\ud55c 90\uc77c \uc548\ub0b4 \ub9c8\uc774\uadf8\ub808\uc774\uc158\uc744 \uc7a0\uae08 \ud574\uc81c\ud569\ub2c8\ub2e4(\uc778\ubca4\ud1a0\ub9ac \ubc1c\uc2e0\uc790, \uc774\uba54\uc77c \ubcc0\uacbd \ud398\uc774\uc9c0 \uc5f4\uae30, \uc9c4\ud589 \uc0c1\ud669 \ucd94\uc801 \ubc0f \ucd08\uc548 \uc54c\ub9bc). \ubaa9\ub85d \ubcf4\uae30\ub294 \ubb34\ub8cc\uc785\ub2c8\ub2e4.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \uc548\ub0b4 \uc2e4\ud589"
+    },
+    "pl": {
+      "description": "Odblokowuje 90-dniow\u0105 migracj\u0119 z przewodnikiem dla jednego starego adresu e-mail: nadawcy zapas\u00f3w, otwieranie stron e-mail ze zmianami, \u015bledzenie post\u0119pu i powiadomienia o wersjach roboczych\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 bieg z przewodnikiem"
+    },
+    "ru": {
+      "description": "\u0420\u0430\u0437\u0431\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u0442 90-\u0434\u043d\u0435\u0432\u043d\u0443\u044e \u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u043c\u0443\u044e \u043c\u0438\u0433\u0440\u0430\u0446\u0438\u044e \u0434\u043b\u044f \u043e\u0434\u043d\u043e\u0433\u043e \u0441\u0442\u0430\u0440\u043e\u0433\u043e \u0430\u0434\u0440\u0435\u0441\u0430 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0439 \u043f\u043e\u0447\u0442\u044b: \u0441\u043f\u0438\u0441\u043e\u043a \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u0435\u043b\u0435\u0439, \u043e\u0442\u043a\u0440\u044b\u0442\u0438\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0439 \u043f\u043e\u0447\u0442\u044b, \u043e\u0442\u0441\u043b\u0435\u0436\u0438\u0432\u0430\u043d\u0438\u0435 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441\u0430 \u0438 \u0441\u043e\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u0438\u0435\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u043c\u044b\u0439 \u0431\u0435\u0433"
+    },
+    "sv": {
+      "description": "L\u00e5ser upp en 90-dagars guidad migrering f\u00f6r en gammal e-postadress: lageravs\u00e4ndare, \u00f6ppna e-postsidor f\u00f6r \u00e4ndringar, sp\u00e5ra framsteg och utkast till meddelanden. Att se listan f\u00f6rblir gratis.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 guidad l\u00f6pning"
+    },
+    "he": {
+      "description": "\u05e4\u05d5\u05ea\u05d7\u05ea \u05d4\u05e2\u05d1\u05e8\u05d4 \u05de\u05d5\u05d3\u05e8\u05db\u05ea \u05e9\u05dc 90 \u05d9\u05d5\u05dd \u05e2\u05d1\u05d5\u05e8 \u05db\u05ea\u05d5\u05d1\u05ea \u05d3\u05d5\u05d0\"\u05dc \u05d9\u05e9\u05e0\u05d4 \u05d0\u05d7\u05ea: \u05e9\u05d5\u05dc\u05d7\u05d9 \u05de\u05dc\u05d0\u05d9, \u05e4\u05ea\u05d9\u05d7\u05ea \u05d3\u05e4\u05d9 \u05d0\u05d9\u05de\u05d9\u05d9\u05dc \u05dc\u05e9\u05d9\u05e0\u05d5\u05d9, \u05de\u05e2\u05e7\u05d1 \u05d0\u05d7\u05e8 \u05d4\u05ea\u05e7\u05d3\u05de\u05d5\u05ea \u05d5\u05d4\u05d5\u05d3\u05e2\u05d5\u05ea \u05d8\u05d9\u05d5\u05d8\u05d5\u05ea. \u05dc\u05e8\u05d0\u05d5\u05ea \u05d0\u05ea \u05d4\u05e8\u05e9\u05d9\u05de\u05d4 \u05e0\u05e9\u05d0\u05e8 \u05d1\u05d7\u05d9\u05e0\u05dd.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u05e8\u05d9\u05e6\u05d4 \u05de\u05d5\u05d3\u05e8\u05db\u05ea"
+    },
+    "cs": {
+      "description": "Odemkne 90denn\u00ed \u0159\u00edzenou migraci pro jednu starou e-mailovou adresu: odes\u00edlatel\u00e9 invent\u00e1\u0159e, otev\u0159en\u00e9 str\u00e1nky e-mail\u016f se zm\u011bnami, sledov\u00e1n\u00ed pr\u016fb\u011bhu a koncepty ozn\u00e1men\u00ed. Zobrazen\u00ed seznamu z\u016fst\u00e1v\u00e1 zdarma.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u0159\u00edzen\u00fd b\u011bh"
+    },
+    "hu": {
+      "description": "Feloldja a 90 napos ir\u00e1ny\u00edtott migr\u00e1ci\u00f3t egyetlen r\u00e9gi e-mail c\u00edmhez: lelt\u00e1rfelad\u00f3k, v\u00e1ltoz\u00e1si e-mail-oldalak megnyit\u00e1sa, el\u0151rehalad\u00e1s nyomon k\u00f6vet\u00e9se \u00e9s k\u00f6zlem\u00e9nytervezetek. A lista megtekint\u00e9se\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 vezetett fut\u00e1s"
+    },
+    "ro": {
+      "description": "Deblocheaz\u0103 o migrare ghidat\u0103 de 90 de zile pentru o singur\u0103 adres\u0103 de e-mail veche: expeditori de inventar, pagini deschise de e-mailuri de modificare, urm\u0103ri\u021bi progresul \u0219i notific\u0103ri\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 alergare dirijat\u0103"
+    },
+    "el": {
+      "description": "\u039e\u03b5\u03ba\u03bb\u03b5\u03b9\u03b4\u03ce\u03bd\u03b5\u03b9 \u03bc\u03b9\u03b1 \u03ba\u03b1\u03b8\u03bf\u03b4\u03b7\u03b3\u03bf\u03cd\u03bc\u03b5\u03bd\u03b7 \u03bc\u03b5\u03c4\u03b5\u03b3\u03ba\u03b1\u03c4\u03ac\u03c3\u03c4\u03b1\u03c3\u03b7 90 \u03b7\u03bc\u03b5\u03c1\u03ce\u03bd \u03b3\u03b9\u03b1 \u03bc\u03b9\u03b1 \u03c0\u03b1\u03bb\u03b9\u03ac \u03b4\u03b9\u03b5\u03cd\u03b8\u03c5\u03bd\u03c3\u03b7 email: \u03b1\u03c0\u03bf\u03c3\u03c4\u03bf\u03bb\u03b5\u03af\u03c2 \u03b1\u03c0\u03bf\u03b8\u03ad\u03bc\u03b1\u03c4\u03bf\u03c2, \u03ac\u03bd\u03bf\u03b9\u03b3\u03bc\u03b1 \u03c3\u03b5\u03bb\u03af\u03b4\u03c9\u03bd \u03b7\u03bb\u03b5\u03ba\u03c4\u03c1\u03bf\u03bd\u03b9\u03ba\u03bf\u03cd \u03c4\u03b1\u03c7\u03c5\u03b4\u03c1\u03bf\u03bc\u03b5\u03af\u03bf\u03c5 \u03b1\u03bb\u03bb\u03b1\u03b3\u03ae\u03c2, \u03c0\u03b1\u03c1\u03b1\u03ba\u03bf\u03bb\u03bf\u03cd\u03b8\u03b7\u03c3\u03b7 \u03c0\u03c1\u03bf\u03cc\u03b4\u03bf\u03c5 \u03ba\u03b1\u03b9 \u03c0\u03c1\u03cc\u03c7\u03b5\u03b9\u03c1\u03b5\u03c2\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u03ba\u03b1\u03b8\u03bf\u03b4\u03b7\u03b3\u03bf\u03cd\u03bc\u03b5\u03bd\u03bf \u03c4\u03c1\u03ad\u03be\u03b9\u03bc\u03bf"
+    },
+    "tr": {
+      "description": "Eski bir e-posta adresi i\u00e7in 90 g\u00fcnl\u00fck rehberli ge\u00e7i\u015fin kilidini a\u00e7ar: envanter g\u00f6nderenleri, de\u011fi\u015fiklik e-posta sayfalar\u0131n\u0131 a\u00e7\u0131n, ilerlemeyi izleyin ve taslak bildirimleri. Listeyi g\u00f6rmek \u00fccretsiz\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 rehberli ko\u015fu"
+    },
+    "uk": {
+      "description": "\u0420\u043e\u0437\u0431\u043b\u043e\u043a\u043e\u0432\u0443\u0454 90-\u0434\u0435\u043d\u043d\u0443 \u043a\u0435\u0440\u043e\u0432\u0430\u043d\u0443 \u043c\u0456\u0433\u0440\u0430\u0446\u0456\u044e \u0434\u043b\u044f \u043e\u0434\u043d\u0456\u0454\u0457 \u0441\u0442\u0430\u0440\u043e\u0457 \u0430\u0434\u0440\u0435\u0441\u0438 \u0435\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0457 \u043f\u043e\u0448\u0442\u0438: \u0456\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u0438\u0437\u0430\u0446\u0456\u044f \u0432\u0456\u0434\u043f\u0440\u0430\u0432\u043d\u0438\u043a\u0456\u0432, \u0432\u0456\u0434\u043a\u0440\u0438\u0442\u0456 \u0441\u0442\u043e\u0440\u0456\u043d\u043a\u0438 \u0435\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u0438\u0445 \u043b\u0438\u0441\u0442\u0456\u0432 \u0437\u0456 \u0437\u043c\u0456\u043d\u0430\u043c\u0438, \u0432\u0456\u0434\u0441\u0442\u0435\u0436\u0435\u043d\u043d\u044f \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0443 \u0442\u0430 \u0447\u0435\u0440\u043d\u0435\u0442\u043a\u0438\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u043a\u0435\u0440\u043e\u0432\u0430\u043d\u0438\u0439 \u0431\u0456\u0433"
+    },
+    "th": {
+      "description": "\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01\u0e01\u0e32\u0e23\u0e22\u0e49\u0e32\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e04\u0e33\u0e41\u0e19\u0e30\u0e19\u0e33 90 \u0e27\u0e31\u0e19\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e17\u0e35\u0e48\u0e2d\u0e22\u0e39\u0e48\u0e2d\u0e35\u0e40\u0e21\u0e25\u0e40\u0e01\u0e48\u0e32\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23: \u0e1c\u0e39\u0e49\u0e2a\u0e48\u0e07\u0e2a\u0e34\u0e19\u0e04\u0e49\u0e32\u0e04\u0e07\u0e04\u0e25\u0e31\u0e07 \u0e40\u0e1b\u0e34\u0e14\u0e2b\u0e19\u0e49\u0e32\u0e2d\u0e35\u0e40\u0e21\u0e25\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e41\u0e1b\u0e25\u0e07 \u0e15\u0e34\u0e14\u0e15\u0e32\u0e21\u0e04\u0e27\u0e32\u0e21\u0e04\u0e37\u0e1a\u0e2b\u0e19\u0e49\u0e32 \u0e41\u0e25\u0e30\u0e1b\u0e23\u0e30\u0e01\u0e32\u0e28\u0e09\u0e1a\u0e31\u0e1a\u0e23\u0e48\u0e32\u0e07 \u0e01\u0e32\u0e23\u0e14\u0e39\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e22\u0e31\u0e07\u0e04\u0e07\u0e1f\u0e23\u0e35",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u0e27\u0e34\u0e48\u0e07\u0e19\u0e33\u0e17\u0e32\u0e07"
+    },
+    "vi": {
+      "description": "M\u1edf kh\u00f3a qu\u00e1 tr\u00ecnh di chuy\u1ec3n c\u00f3 h\u01b0\u1edbng d\u1eabn trong 90 ng\u00e0y cho m\u1ed9t \u0111\u1ecba ch\u1ec9 email c\u0169: ng\u01b0\u1eddi g\u1eedi h\u00e0ng t\u1ed3n kho, m\u1edf c\u00e1c trang email thay \u0111\u1ed5i, theo d\u00f5i ti\u1ebfn tr\u00ecnh v\u00e0 th\u00f4ng b\u00e1o d\u1ef1 th\u1ea3o. Xem danh s\u00e1ch v\u1eabn mi\u1ec5n\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 ch\u1ea1y c\u00f3 h\u01b0\u1edbng d\u1eabn"
+    },
+    "id": {
+      "description": "Membuka migrasi terpandu selama 90 hari untuk satu alamat email lama: pengirim inventaris, membuka halaman email perubahan, melacak kemajuan, dan membuat draf pemberitahuan. Melihat daftarnya tetap\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 lari yang dipandu"
+    },
+    "hi": {
+      "description": "\u090f\u0915 \u092a\u0941\u0930\u093e\u0928\u0947 \u0908\u092e\u0947\u0932 \u092a\u0924\u0947 \u0915\u0947 \u0932\u093f\u090f 90-\u0926\u093f\u0935\u0938\u0940\u092f \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u092e\u093e\u0907\u0917\u094d\u0930\u0947\u0936\u0928 \u0915\u094b \u0905\u0928\u0932\u0949\u0915 \u0915\u0930\u0924\u093e \u0939\u0948: \u0907\u0928\u094d\u0935\u0947\u0902\u091f\u094d\u0930\u0940 \u092a\u094d\u0930\u0947\u0937\u0915, \u092a\u0930\u093f\u0935\u0930\u094d\u0924\u0928-\u0908\u092e\u0947\u0932 \u092a\u0943\u0937\u094d\u0920 \u0916\u094b\u0932\u0947\u0902, \u092a\u094d\u0930\u0917\u0924\u093f \u0915\u094b \u091f\u094d\u0930\u0948\u0915 \u0915\u0930\u0947\u0902, \u0914\u0930 \u0921\u094d\u0930\u093e\u092b\u094d\u091f \u0928\u094b\u091f\u093f\u0938\u0964 \u0938\u0942\u091a\u0940 \u0926\u0947\u0916\u0928\u093e \u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915 \u0930\u0939\u0924\u093e \u0939\u0948\u0964",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u0930\u0928"
+    },
+    "hr": {
+      "description": "Otklju\u010dava 90-dnevnu vo\u0111enu migraciju za jednu staru adresu e-po\u0161te: po\u0161iljatelji inventara, otvorene stranice za promjenu e-po\u0161te, pra\u0107enje napretka i skice obavijesti. Pregled popisa ostaje\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 vo\u0111eno tr\u010danje"
+    },
+    "ms": {
+      "description": "Membuka kunci penghijrahan berpandu 90 hari untuk satu alamat e-mel lama: penghantar inventori, membuka halaman e-mel perubahan, menjejak kemajuan dan draf notis. Melihat senarai tetap percuma.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 larian berpandu"
+    },
+    "fa": {
+      "description": "\u06cc\u06a9 \u0627\u0646\u062a\u0642\u0627\u0644 \u0647\u062f\u0627\u06cc\u062a\u200c\u0634\u062f\u0647 90 \u0631\u0648\u0632\u0647 \u0631\u0627 \u0628\u0631\u0627\u06cc \u06cc\u06a9 \u0622\u062f\u0631\u0633 \u0627\u06cc\u0645\u06cc\u0644 \u0642\u062f\u06cc\u0645\u06cc \u0628\u0627\u0632 \u0645\u06cc\u200c\u06a9\u0646\u062f: \u0641\u0631\u0633\u062a\u0646\u062f\u0647\u200c\u0647\u0627\u06cc \u0645\u0648\u062c\u0648\u062f\u06cc\u060c \u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u0635\u0641\u062d\u0627\u062a \u0627\u06cc\u0645\u06cc\u0644 \u062a\u063a\u06cc\u06cc\u0631\u060c \u067e\u06cc\u06af\u06cc\u0631\u06cc \u067e\u06cc\u0634\u0631\u0641\u062a\u060c \u0648 \u067e\u06cc\u0634\u200c\u0646\u0648\u06cc\u0633 \u0627\u0639\u0644\u0627\u0645\u06cc\u0647\u200c\u0647\u0627. \u062f\u06cc\u062f\u0646 \u0644\u06cc\u0633\u062a \u0631\u0627\u06cc\u06af\u0627\u0646 \u0645\u06cc \u0645\u0627\u0646\u062f.",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u062f\u0648\u06cc\u062f\u0646 \u0647\u062f\u0627\u06cc\u062a \u0634\u062f\u0647"
+    },
+    "ur": {
+      "description": "\u0627\u06cc\u06a9 \u067e\u0631\u0627\u0646\u06d2 \u0627\u06cc \u0645\u06cc\u0644 \u0627\u06cc\u0688\u0631\u06cc\u0633 \u06a9\u06d2 \u0644\u06cc\u06d2 90 \u062f\u0646 \u06a9\u06cc \u0631\u06c1\u0646\u0645\u0627\u0626\u06cc \u0634\u062f\u06c1 \u0645\u0646\u062a\u0642\u0644\u06cc \u06a9\u0648 \u063a\u06cc\u0631 \u0645\u0642\u0641\u0644 \u06a9\u0631\u062a\u0627 \u06c1\u06d2: \u0627\u0646\u0648\u06cc\u0646\u0679\u0631\u06cc \u0628\u06be\u06cc\u062c\u0646\u06d2 \u0648\u0627\u0644\u06d2\u060c \u062a\u0628\u062f\u06cc\u0644\u06cc \u06a9\u06d2 \u0627\u06cc \u0645\u06cc\u0644 \u06a9\u06d2 \u0635\u0641\u062d\u0627\u062a \u06a9\u06be\u0648\u0644\u06cc\u06ba\u060c \u067e\u06cc\u0634\u0631\u0641\u062a \u06a9\u0648 \u0679\u0631\u06cc\u06a9 \u06a9\u0631\u06cc\u06ba\u060c \u0627\u0648\u0631 \u0688\u0631\u0627\u0641\u0679 \u0646\u0648\u0679\u0633\u06d4 \u0641\u06c1\u0631\u0633\u062a \u062f\u06cc\u06a9\u06be \u06a9\u0631 \u0622\u0632\u0627\u062f \u0631\u06c1\u062a\u0627 \u06c1\u06d2\u06d4",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u06c1\u062f\u0627\u06cc\u062a \u06cc\u0627\u0641\u062a\u06c1 \u0631\u0646"
+    },
+    "bn": {
+      "description": "\u098f\u0995\u099f\u09bf \u09aa\u09c1\u09b0\u09be\u09a8\u09cb \u0987\u09ae\u09c7\u09b2 \u09a0\u09bf\u0995\u09be\u09a8\u09be\u09b0 \u099c\u09a8\u09cd\u09af \u098f\u0995\u099f\u09bf 90-\u09a6\u09bf\u09a8\u09c7\u09b0 \u09a8\u09bf\u09b0\u09cd\u09a6\u09c7\u09b6\u09bf\u09a4 \u09b8\u09cd\u09a5\u09be\u09a8\u09be\u09a8\u09cd\u09a4\u09b0 \u0986\u09a8\u09b2\u0995 \u0995\u09b0\u09c7: \u0987\u09a8\u09ad\u09c7\u09a8\u09cd\u099f\u09b0\u09bf \u09aa\u09cd\u09b0\u09c7\u09b0\u0995, \u09aa\u09b0\u09bf\u09ac\u09b0\u09cd\u09a4\u09a8-\u0987\u09ae\u09c7\u09b2 \u09aa\u09c3\u09b7\u09cd\u09a0\u09be\u0997\u09c1\u09b2\u09bf \u0996\u09c1\u09b2\u09c1\u09a8, \u0985\u0997\u09cd\u09b0\u0997\u09a4\u09bf \u099f\u09cd\u09b0\u09cd\u09af\u09be\u0995 \u0995\u09b0\u09c1\u09a8 \u098f\u09ac\u0982 \u0996\u09b8\u09a1\u09bc\u09be \u09ac\u09bf\u099c\u09cd\u099e\u09aa\u09cd\u09a4\u09bf\u0997\u09c1\u09b2\u09bf\u09f7 \u09b2\u09bf\u09b8\u09cd\u099f \u09a6\u09c7\u0996\u09c7 \u09ab\u09cd\u09b0\u09bf \u09a5\u09be\u0995\u09c7\u0964",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u09a8\u09bf\u09b0\u09cd\u09a6\u09c7\u09b6\u09bf\u09a4 \u09b0\u09be\u09a8"
+    },
+    "sw": {
+      "description": "Hufungua uhamishaji unaoongozwa wa siku 90 kwa anwani moja ya zamani ya barua pepe: watumaji wa orodha, kurasa za barua pepe za mabadiliko wazi, kufuatilia maendeleo na arifa za rasimu. Kuona orodha\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 kuongozwa kukimbia"
+    },
+    "ne": {
+      "description": "\u090f\u0909\u091f\u093e \u092a\u0941\u0930\u093e\u0928\u094b \u0907\u092e\u0947\u0932 \u0920\u0947\u0917\u093e\u0928\u093e\u0915\u094b \u0932\u093e\u0917\u093f 90-\u0926\u093f\u0928 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u092e\u093e\u0907\u0917\u094d\u0930\u0947\u0938\u0928 \u0905\u0928\u0932\u0915 \u0917\u0930\u094d\u0926\u091b: \u0938\u0942\u091a\u0940 \u092a\u094d\u0930\u0947\u0937\u0915\u0939\u0930\u0942, \u092a\u0930\u093f\u0935\u0930\u094d\u0924\u0928-\u0907\u092e\u0947\u0932 \u092a\u0943\u0937\u094d\u0920\u0939\u0930\u0942 \u0916\u094b\u0932\u094d\u0928\u0941\u0939\u094b\u0938\u094d, \u092a\u094d\u0930\u0917\u0924\u093f \u091f\u094d\u0930\u094d\u092f\u093e\u0915 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d, \u0930 \u092e\u0938\u094d\u092f\u094c\u0926\u093e \u0938\u0942\u091a\u0928\u093e\u0939\u0930\u0942\u0964 \u0938\u0942\u091a\u0940 \u0939\u0947\u0930\u094d\u0926\u093e \u0928\u093f: \u0936\u0941\u0932\u094d\u0915 \u0930\u0939\u0928\u094d\u091b\u0964",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u0930\u0928"
+    },
+    "ta": {
+      "description": "\u0b92\u0bb0\u0bc1 \u0baa\u0bb4\u0bc8\u0baf \u0bae\u0bbf\u0ba9\u0bcd\u0ba9\u0b9e\u0bcd\u0b9a\u0bb2\u0bcd \u0bae\u0bc1\u0b95\u0bb5\u0bb0\u0bbf\u0b95\u0bcd\u0b95\u0bbe\u0ba9 90-\u0ba8\u0bbe\u0bb3\u0bcd \u0bb5\u0bb4\u0bbf\u0b95\u0bbe\u0b9f\u0bcd\u0b9f\u0bc1\u0ba4\u0bb2\u0bcd \u0b87\u0b9f\u0bae\u0bcd\u0baa\u0bc6\u0baf\u0bb0\u0bcd\u0bb5\u0bc8\u0ba4\u0bcd \u0ba4\u0bbf\u0bb1\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd: \u0b9a\u0bb0\u0b95\u0bcd\u0b95\u0bc1 \u0b85\u0ba9\u0bc1\u0baa\u0bcd\u0baa\u0bc1\u0ba8\u0bb0\u0bcd\u0b95\u0bb3\u0bcd, \u0ba4\u0bbf\u0bb1\u0ba8\u0bcd\u0ba4 \u0bae\u0bbe\u0bb1\u0bcd\u0bb1\u0bc1-\u0bae\u0bbf\u0ba9\u0bcd\u0ba9\u0b9e\u0bcd\u0b9a\u0bb2\u0bcd \u0baa\u0b95\u0bcd\u0b95\u0b99\u0bcd\u0b95\u0bb3\u0bcd, \u0b9f\u0bbf\u0bb0\u0bbe\u0b95\u0bcd \u0bae\u0bc1\u0ba9\u0bcd\u0ba9\u0bc7\u0bb1\u0bcd\u0bb1\u0bae\u0bcd \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd \u0bb5\u0bb0\u0bc8\u0bb5\u0bc1 \u0b85\u0bb1\u0bbf\u0bb5\u0bbf\u0baa\u0bcd\u0baa\u0bc1\u0b95\u0bb3\u0bcd. \u0baa\u0b9f\u0bcd\u0b9f\u0bbf\u0baf\u0bb2\u0bc8\u0baa\u0bcd\u2026",
+      "icon": {
+        "fileName": "addon-icon-300.png",
+        "fileStatus": "PendingUpload"
+      },
+      "title": "I've Moved \u2014 \u0bb5\u0bb4\u0bbf\u0ba8\u0b9f\u0ba4\u0bcd\u0ba4\u0baa\u0bcd\u0baa\u0b9f\u0bcd\u0b9f \u0b93\u0b9f\u0bcd\u0b9f\u0bae\u0bcd"
+    }
+  },
+  "statusDetails": {
+    "errors": [],
+    "warnings": [
+      {
+        "code": "SalesUnsupportedWarning",
+        "details": "The sales resource is no longer supported. To view or edit the sales data for this submission, use the Dev Center dashboard."
+      }
+    ],
+    "certificationReports": []
+  },
+  "friendlyName": "Submission 1",
+  "committed": false
+}

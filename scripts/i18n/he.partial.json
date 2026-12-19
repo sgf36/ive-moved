@@ -1,0 +1,17 @@
+{
+  "tagline": "העבירו כל חשבון\nלדוא״ל חדש.",
+  "yourMoves": "המעברים שלך",
+  "newMove": "מעבר חדש",
+  "whereShouldMailGo": "לאן צריך להגיע הדואר?",
+  "whereShouldMailGoBody": "הזינו את הכתובת שאתם עוזבים ואת זו שאמורה להחליף אותה.",
+  "oldAddress": "כתובת ישנה",
+  "newAddress": "כתובת חדשה",
+  "startThisMove": "התחלת המעבר",
+  "settings": "הגדרות",
+  "allAccounts": "כל החשבונות",
+  "guidedChanges": "שינויים מודרכים",
+  "draftNoticeSubject": "עברתי — השתמשו בכתובת החדשה שלי",
+  "draftNoticeTemplate": "שלום,\n\nאני עובר מ־{old} ל־{new}.\nאנא השתמשו בכתובת החדשה מעתה.\n\nתודה,",
+  "backToApp": "חזרה",
+  "bandEssential": "חיוני"
+}

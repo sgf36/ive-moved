@@ -1,0 +1,20 @@
+{
+  "tagline": "Перенесите каждый аккаунт\nна новую почту.",
+  "yourMoves": "Ваши переезды",
+  "newMove": "Новый переезд",
+  "whereShouldMailGo": "Куда должна идти почта?",
+  "whereShouldMailGoBody": "Укажите адрес, который вы оставляете, и адрес, который должен его заменить.",
+  "oldAddress": "Старый адрес",
+  "newAddress": "Новый адрес",
+  "startThisMove": "Начать этот переезд",
+  "settings": "Настройки",
+  "allAccounts": "Все аккаунты",
+  "guidedChanges": "Пошаговые изменения",
+  "mailbox": "Почта",
+  "connectMailbox": "Подключить почтовый ящик",
+  "outcomeChanged": "Изменено",
+  "draftNoticeSubject": "Я переехал — используйте мой новый адрес",
+  "draftNoticeTemplate": "Здравствуйте,\n\nЯ перехожу с {old} на {new}.\nПожалуйста, используйте новый адрес.\n\nСпасибо,",
+  "backToApp": "Назад",
+  "bandEssential": "Важное"
+}

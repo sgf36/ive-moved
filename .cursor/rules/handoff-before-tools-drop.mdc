@@ -1,0 +1,22 @@
+---
+description: Hand off to a new chat before tools/hooks drop in long sessions
+alwaysApply: true
+---
+
+# Hand off before tools and hooks drop
+
+**Cause (I've Moved, 17–19 Dec 2026):** chat `7ce377ca` and subagent `9c484be7` ran for two days, compacted **eight** times (~6 MB of history), and loaded every MCP server twice (`user-*` and `project-2-SpencerFields-*`). Cursor then dropped tools and hooks from the prompt. Logs showed `postToolUse hook error … surface hook hop failed: aborted` and `Tool "AskQuestion" not found in namespace "cursor"`.
+
+This is context-window pressure, not a broken hook file. Compaction at ~90% of the window is the warning; a second compact is the stop.
+
+## Do
+
+- After **two auto-compacts** in this chat (or when the compact-handoff hook warns), **stop**. Write or update `HANDOFF.md` in the project, list what is done / blocked / next, and ask Spencer to continue in a **new chat**. Do not keep the same agent looping overnight.
+- Prefer this new-chat handoff over launching another background subagent that inherits the same bloated parent.
+- Use the `user-<server>` MCP copy, never the `project-*-SpencerFields-<server>` duplicate.
+- Keep standing facts in `HANDOFF.md` / rules, not in chat prose the summary will drop.
+
+## Do not
+
+- Do not keep one agent past a second compact “to finish one more thing.”
+- Do not treat missing tools or hooks as a reason to retry the same call in the same chat. Hand off.

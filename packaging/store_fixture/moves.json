@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "moves": [
+    {
+      "id": "fixture-demo-move",
+      "oldEmail": "alex@oldmail.example",
+      "newEmail": "alex@newmail.example",
+      "startedOn": "2026-12-01T00:00:00.000",
+      "accounts": [
+        {
+          "id": "acc-github",
+          "name": "GitHub",
+          "host": "github.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/settings/emails",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-11-28T12:00:00.000Z",
+          "mailHits": 42
+        },
+        {
+          "id": "acc-netflix",
+          "name": "Netflix",
+          "host": "netflix.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/YourAccount",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-11-20T12:00:00.000Z",
+          "mailHits": 18
+        },
+        {
+          "id": "acc-spotify",
+          "name": "Spotify",
+          "host": "spotify.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/account/profile",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-11-15T12:00:00.000Z",
+          "mailHits": 12
+        },
+        {
+          "id": "acc-amazon",
+          "name": "Amazon",
+          "host": "amazon.com",
+          "username": "alex@oldmail.example",
+          "outcome": "changed",
+          "path": "/ap/cnep",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-10-01T12:00:00.000Z",
+          "mailHits": 9
+        },
+        {
+          "id": "acc-dropbox",
+          "name": "Dropbox",
+          "host": "dropbox.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/account",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-09-12T12:00:00.000Z",
+          "mailHits": 7
+        },
+        {
+          "id": "acc-slack",
+          "name": "Slack",
+          "host": "slack.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/account/settings",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-11-01T12:00:00.000Z",
+          "mailHits": 25
+        },
+        {
+          "id": "acc-notion",
+          "name": "Notion",
+          "host": "notion.so",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-08-01T12:00:00.000Z",
+          "mailHits": 4
+        },
+        {
+          "id": "acc-adobe",
+          "name": "Adobe",
+          "host": "adobe.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/account",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-07-01T12:00:00.000Z",
+          "mailHits": 6
+        },
+        {
+          "id": "acc-linkedin",
+          "name": "LinkedIn",
+          "host": "linkedin.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/mypreferences/d/manage-email-addresses",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-11-10T12:00:00.000Z",
+          "mailHits": 15
+        },
+        {
+          "id": "acc-zoom",
+          "name": "Zoom",
+          "host": "zoom.us",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/profile",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": "2026-06-01T12:00:00.000Z",
+          "mailHits": 3
+        },
+        {
+          "id": "acc-ebay",
+          "name": "eBay",
+          "host": "ebay.com",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/account/email",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": null,
+          "mailHits": 1
+        },
+        {
+          "id": "acc-forum",
+          "name": "Example Forum",
+          "host": "forum.example",
+          "username": "alex@oldmail.example",
+          "outcome": "unset",
+          "path": "/settings/email",
+          "steps": [],
+          "savedFingerprint": null,
+          "lastUsed": null,
+          "mailHits": 0
+        }
+      ]
+    }
+  ]
+}

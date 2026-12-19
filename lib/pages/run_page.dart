@@ -1,0 +1,979 @@
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/material.dart';
+import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/models.dart';
+import 'package:ive_moved/priority.dart';
+import 'package:ive_moved/theme.dart';
+import 'package:ive_moved/vault/connector.dart';
+import 'package:ive_moved/vault/setup.dart';
+import 'package:ive_moved/vault_update.dart';
+import 'package:ive_moved/walkthrough.dart';
+import 'package:ive_moved/widgets.dart';
+
+class VaultKeeperChoice {
+  const VaultKeeperChoice({
+    required this.id,
+    required this.titleKey,
+    required this.writeKind,
+    required this.directAvailable,
+    this.linkState = VaultLinkState.csvOnly,
+    this.linkDetail = '',
+  });
+
+  final VaultConnectorId id;
+  final String titleKey;
+  final VaultWriteKind writeKind;
+  final bool directAvailable;
+  final VaultLinkState linkState;
+  final String linkDetail;
+}
+
+class RunPage extends StatefulWidget {
+  const RunPage({
+    super.key,
+    required this.run,
+    required this.today,
+    required this.note,
+    required this.error,
+    required this.onImport,
+    required this.onOpen,
+    required this.onRemove,
+    this.onPickFile,
+    this.mailboxConnected = false,
+    this.rankingBusy = false,
+    this.rankingNote,
+    this.onRankFromMailbox,
+    this.onRankFromOutlookDesktop,
+    this.onOpenMailbox,
+    this.vaultKeepers = const [],
+    this.selectedVaultKeeper,
+    this.onSelectVaultKeeper,
+    this.onUpdateInVault,
+    this.vaultUpdateBusy = false,
+    this.vaultSetupBusy = false,
+    this.onRecheckVaultLink,
+    this.onInstallVaultCli,
+    this.onUnlockVaultHelp,
+    @Deprecated('Use onUpdateInVault') this.onUpdateIn1Password,
+    @Deprecated('Use vaultUpdateBusy') this.onePasswordBusy = false,
+    this.onCreateVaultImport,
+    this.onExportVaultUpdates,
+    this.vaultExportNote,
+  });
+
+  final MigrationRun run;
+  final DateTime today;
+  final String? note;
+  final String? error;
+  final Future<void> Function(String csv) onImport;
+  final ValueChanged<AccountItem> onOpen;
+  final VoidCallback onRemove;
+  final Future<void> Function()? onPickFile;
+  final bool mailboxConnected;
+  final bool rankingBusy;
+  final String? rankingNote;
+  final Future<void> Function()? onRankFromMailbox;
+  final Future<void> Function()? onRankFromOutlookDesktop;
+  final VoidCallback? onOpenMailbox;
+  final List<VaultKeeperChoice> vaultKeepers;
+  final VaultConnectorId? selectedVaultKeeper;
+  final ValueChanged<VaultConnectorId>? onSelectVaultKeeper;
+  final Future<void> Function()? onUpdateInVault;
+  final bool vaultUpdateBusy;
+  final bool vaultSetupBusy;
+  final Future<void> Function()? onRecheckVaultLink;
+  final Future<void> Function()? onInstallVaultCli;
+  final Future<void> Function()? onUnlockVaultHelp;
+  final Future<void> Function()? onUpdateIn1Password;
+  final bool onePasswordBusy;
+  final Future<void> Function()? onCreateVaultImport;
+  final Future<void> Function()? onExportVaultUpdates;
+  final String? vaultExportNote;
+
+  Future<void> Function()? get _updateVault =>
+      onUpdateInVault ?? onUpdateIn1Password;
+  bool get _vaultBusy => vaultUpdateBusy || onePasswordBusy || vaultSetupBusy;
+
+  @override
+  State<RunPage> createState() => _RunPageState();
+}
+
+class _RunPageState extends State<RunPage>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: priorityBandsInOrder.length, vsync: this);
+    _tabs.addListener(() {
+      if (!_tabs.indexIsChanging) setState(() {});
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _selectBestTab());
+  }
+
+  @override
+  void didUpdateWidget(RunPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.run.id != widget.run.id ||
+        oldWidget.run.accounts.length != widget.run.accounts.length ||
+        oldWidget.rankingNote != widget.rankingNote) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _selectBestTab());
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _selectBestTab() {
+    if (!mounted) return;
+    final groups = groupByPriority(widget.run.accounts, widget.run.oldEmail);
+    for (var i = 0; i < priorityBandsInOrder.length; i++) {
+      final list = groups[priorityBandsInOrder[i]]!;
+      if (list.any((account) => account.outcome == Outcome.unset)) {
+        if (_tabs.index != i) _tabs.animateTo(i);
+        return;
+      }
+    }
+    for (var i = 0; i < priorityBandsInOrder.length; i++) {
+      if (groups[priorityBandsInOrder[i]]!.isNotEmpty) {
+        if (_tabs.index != i) _tabs.animateTo(i);
+        return;
+      }
+    }
+  }
+
+  AccountItem? get _nextAccount {
+    final run = widget.run;
+    final groups = groupByPriority(run.accounts, run.oldEmail);
+    for (final band in [
+      PriorityBand.essential,
+      PriorityBand.important,
+      PriorityBand.judgment,
+      PriorityBand.optional,
+    ]) {
+      for (final account in groups[band]!) {
+        if (account.outcome == Outcome.unset) return account;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final run = widget.run;
+    final open = run.isOpenOn(widget.today);
+    final next = _nextAccount;
+    final groups = groupByPriority(run.accounts, run.oldEmail);
+    final activeBand = priorityBandsInOrder[_tabs.index];
+    final activeAccounts = groups[activeBand]!;
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 640),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.leavingDomain(domainOf(run.oldEmail)),
+            style: Imoved.title,
+          ),
+          const SizedBox(height: 12),
+          Text.rich(
+            TextSpan(
+              style: Imoved.body,
+              children: [
+                TextSpan(text: run.oldEmail),
+                TextSpan(text: '  →  ', style: Imoved.quiet),
+                TextSpan(text: run.newEmail),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            open
+                ? l10n.openThrough(formatDay(run.lastDay, locale))
+                : l10n.runEndedOn(formatDay(run.lastDay, locale)),
+            style: Imoved.quiet,
+          ),
+          if (run.accounts.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.progressSummary(run.recordedCount, run.accounts.length),
+              style: Imoved.quiet,
+            ),
+          ],
+          const SizedBox(height: 24),
+          if (!open)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 24),
+              child: Text(l10n.runEndedNote, style: Imoved.quiet),
+            ),
+          if (run.accounts.isEmpty) ...[
+            WalkthroughPanel(
+              title: l10n.howAMoveWorks,
+              steps: buildMoveWalkthrough(
+                l10n: l10n,
+                phase: GuidePhase.importLogins,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ImportPanel(
+              onImport: widget.onImport,
+              error: widget.error,
+              note: widget.note,
+              onPickFile: widget.onPickFile,
+            ),
+          ] else ...[
+            if (open) ...[
+              WalkthroughPanel(
+                title: l10n.howAMoveWorks,
+                compact: true,
+                steps: buildMoveWalkthrough(
+                  l10n: l10n,
+                  phase: accountsNeedingVaultUpdate(run.accounts).isNotEmpty
+                      ? GuidePhase.updateVault
+                      : accountsHaveMailSignals(run.accounts)
+                          ? GuidePhase.workList
+                          : GuidePhase.optionalRank,
+                  hasAccounts: true,
+                  hasMailSignals: accountsHaveMailSignals(run.accounts),
+                  hasVaultUpdates:
+                      accountsNeedingVaultUpdate(run.accounts).isNotEmpty,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _NextStepPanel(
+                next: next,
+                onContinue: next == null ? null : () => widget.onOpen(next),
+              ),
+              const SizedBox(height: 16),
+              _PriorityCoach(
+                mailboxConnected: widget.mailboxConnected,
+                rankingBusy: widget.rankingBusy,
+                rankingNote: widget.rankingNote,
+                onRank: widget.onRankFromMailbox,
+                onRankFromOutlook: widget.onRankFromOutlookDesktop,
+                onOpenMailbox: widget.onOpenMailbox,
+              ),
+              // Show connect/setup as soon as logins exist — don't wait for
+              // a Changed outcome before the person can link their vault.
+              if (widget.vaultKeepers.isNotEmpty &&
+                  (widget.onRecheckVaultLink != null ||
+                      widget.onInstallVaultCli != null ||
+                      widget._updateVault != null ||
+                      widget.onCreateVaultImport != null)) ...[
+                const SizedBox(height: 12),
+                _VaultExportCoach(
+                  count: accountsNeedingVaultUpdate(run.accounts).length,
+                  note: widget.vaultExportNote,
+                  busy: widget._vaultBusy,
+                  keepers: widget.vaultKeepers,
+                  selectedKeeper: widget.selectedVaultKeeper,
+                  onSelectKeeper: widget.onSelectVaultKeeper,
+                  onUpdateInVault: widget._updateVault,
+                  onRecheckVaultLink: widget.onRecheckVaultLink,
+                  onInstallVaultCli: widget.onInstallVaultCli,
+                  onUnlockVaultHelp: widget.onUnlockVaultHelp,
+                  onCreateImport: widget.onCreateVaultImport,
+                  onExportChecklist: widget.onExportVaultUpdates,
+                ),
+              ],
+              const SizedBox(height: 20),
+            ],
+            if (widget.note != null) ...[
+              Text(widget.note!, style: Imoved.label),
+              const SizedBox(height: 16),
+            ],
+            if (widget.error != null) ...[
+              Text(
+                widget.error!,
+                style: Imoved.quiet.copyWith(color: Imoved.warn),
+              ),
+              const SizedBox(height: 16),
+            ],
+            _PriorityTabs(
+              controller: _tabs,
+              groups: groups,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.bandBody(activeBand),
+              style: Imoved.quiet.copyWith(fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            if (activeAccounts.isEmpty)
+              Text(l10n.bandEmpty, style: Imoved.label)
+            else
+              for (final account in activeAccounts)
+                _AccountRow(
+                  account: account,
+                  showUsername: activeBand == PriorityBand.disregard ||
+                      activeBand == PriorityBand.optional,
+                  onTap: () => widget.onOpen(account),
+                ),
+            const SizedBox(height: 28),
+            _CollapsedImport(
+              onImport: widget.onImport,
+              onPickFile: widget.onPickFile,
+            ),
+          ],
+          const SizedBox(height: 36),
+          QuietButton(label: l10n.removeThisMove, onPressed: widget.onRemove),
+        ],
+      ),
+    );
+  }
+}
+
+class _PriorityTabs extends StatelessWidget {
+  const _PriorityTabs({
+    required this.controller,
+    required this.groups,
+  });
+
+  final TabController controller;
+  final Map<PriorityBand, List<AccountItem>> groups;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Imoved.line)),
+      ),
+      child: TabBar(
+        controller: controller,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        labelColor: Imoved.ink,
+        unselectedLabelColor: Imoved.muted,
+        indicatorColor: Imoved.recorded,
+        indicatorWeight: 2.5,
+        labelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        labelPadding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+        tabs: [
+          for (final band in priorityBandsInOrder)
+            Tab(
+              text: '${l10n.bandTitle(band)}  ${groups[band]!.length}',
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PriorityCoach extends StatelessWidget {
+  const _PriorityCoach({
+    required this.mailboxConnected,
+    required this.rankingBusy,
+    required this.rankingNote,
+    required this.onRank,
+    required this.onOpenMailbox,
+    this.onRankFromOutlook,
+  });
+
+  final bool mailboxConnected;
+  final bool rankingBusy;
+  final String? rankingNote;
+  final Future<void> Function()? onRank;
+  final Future<void> Function()? onRankFromOutlook;
+  final VoidCallback? onOpenMailbox;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SurfacePanel(
+      padding: const EdgeInsetsDirectional.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.priorityExplainer, style: Imoved.quiet.copyWith(fontSize: 14)),
+          const SizedBox(height: 14),
+          if (rankingBusy)
+            Text(l10n.rankingFromMailbox, style: Imoved.label)
+          else ...[
+            if (mailboxConnected && onRank != null)
+              OutlinedButton(
+                onPressed: () => onRank!(),
+                child: Text(l10n.rankWithMailbox),
+              )
+            else if (onOpenMailbox != null)
+              OutlinedButton(
+                onPressed: onOpenMailbox,
+                child: Text(l10n.connectMailboxToRank),
+              ),
+            if (onRankFromOutlook != null) ...[
+              if (mailboxConnected || onOpenMailbox != null)
+                const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => onRankFromOutlook!(),
+                child: Text(l10n.rankWithOutlookDesktop),
+              ),
+            ],
+          ],
+          if (rankingNote != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              rankingNote!,
+              style: Imoved.label.copyWith(
+                color: rankingNote == l10n.rankFailed
+                    ? Imoved.warn
+                    : Imoved.muted,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _VaultExportCoach extends StatelessWidget {
+  const _VaultExportCoach({
+    required this.count,
+    this.busy = false,
+    this.keepers = const [],
+    this.selectedKeeper,
+    this.onSelectKeeper,
+    this.onUpdateInVault,
+    this.onRecheckVaultLink,
+    this.onInstallVaultCli,
+    this.onUnlockVaultHelp,
+    this.onCreateImport,
+    this.onExportChecklist,
+    this.note,
+  });
+
+  final int count;
+  final bool busy;
+  final List<VaultKeeperChoice> keepers;
+  final VaultConnectorId? selectedKeeper;
+  final ValueChanged<VaultConnectorId>? onSelectKeeper;
+  final Future<void> Function()? onUpdateInVault;
+  final Future<void> Function()? onRecheckVaultLink;
+  final Future<void> Function()? onInstallVaultCli;
+  final Future<void> Function()? onUnlockVaultHelp;
+  final Future<void> Function()? onCreateImport;
+  final Future<void> Function()? onExportChecklist;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    VaultKeeperChoice? selected;
+    for (final keeper in keepers) {
+      if (keeper.id == selectedKeeper) {
+        selected = keeper;
+        break;
+      }
+    }
+    selected ??= keepers.isEmpty ? null : keepers.first;
+    final keeperTitle = selected == null
+        ? l10n.vaultKeeperTitle('vaultKeeperOnePassword')
+        : l10n.vaultKeeperTitle(selected.titleKey);
+    final linkState = selected?.linkState ?? VaultLinkState.csvOnly;
+    final pendingUpdates = count > 0;
+    final canDirect = selected != null &&
+        selected.writeKind == VaultWriteKind.direct &&
+        linkState == VaultLinkState.ready &&
+        onUpdateInVault != null &&
+        pendingUpdates;
+
+    return SurfacePanel(
+      accent: Imoved.recorded.withValues(alpha: 0.45),
+      padding: const EdgeInsetsDirectional.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            pendingUpdates ? l10n.vaultUpdateTitle : l10n.vaultConnectTitle,
+            style: Imoved.label,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            pendingUpdates ? l10n.vaultUpdateBody : l10n.vaultConnectBody,
+            style: Imoved.quiet.copyWith(fontSize: 14),
+          ),
+          if (keepers.isNotEmpty && onSelectKeeper != null) ...[
+            const SizedBox(height: 12),
+            Text(l10n.vaultKeeperLabel, style: Imoved.label),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<VaultConnectorId>(
+              key: Key('vault-keeper-${selected?.id.name ?? 'none'}'),
+              initialValue: selected?.id,
+              decoration: const InputDecoration(isDense: true),
+              items: [
+                for (final keeper in keepers)
+                  DropdownMenuItem(
+                    value: keeper.id,
+                    child: Text(
+                      '${l10n.vaultKeeperTitle(keeper.titleKey)}'
+                      '${_keeperStatusSuffix(l10n, keeper)}',
+                    ),
+                  ),
+              ],
+              onChanged: busy
+                  ? null
+                  : (value) {
+                      if (value != null) onSelectKeeper!(value);
+                    },
+            ),
+          ],
+          if (selected != null &&
+              selected.writeKind == VaultWriteKind.direct) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.vaultLinkStatus(linkState, selected.linkDetail, keeperTitle),
+              style: Imoved.label,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (linkState == VaultLinkState.missingCli &&
+                    onInstallVaultCli != null)
+                  FilledButton(
+                    onPressed: busy ? null : () => onInstallVaultCli!(),
+                    child: Text(l10n.vaultLinkInstallCli),
+                  ),
+                if (linkState == VaultLinkState.needsUnlock &&
+                    onUnlockVaultHelp != null)
+                  FilledButton(
+                    onPressed: busy ? null : () => onUnlockVaultHelp!(),
+                    child: Text(l10n.vaultLinkUnlock),
+                  ),
+                if (onRecheckVaultLink != null)
+                  OutlinedButton(
+                    onPressed: busy ? null : () => onRecheckVaultLink!(),
+                    child: Text(
+                      busy
+                          ? l10n.vaultLinkRecheckBusy
+                          : l10n.vaultLinkRecheck,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (canDirect)
+            FilledButton(
+              onPressed: busy ? null : () => onUpdateInVault!(),
+              child: Text(
+                busy
+                    ? l10n.vaultUpdateDirectBusy(keeperTitle)
+                    : '${l10n.vaultUpdateDirect(keeperTitle)} ($count)',
+              ),
+            ),
+          if (pendingUpdates && onCreateImport != null) ...[
+            if (canDirect) const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: busy ? null : () => onCreateImport!(),
+              child: Text(l10n.vaultImportReady),
+            ),
+          ],
+          if (pendingUpdates && onExportChecklist != null) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => onExportChecklist!(),
+              child: Text(l10n.vaultChecklistFallback),
+            ),
+          ],
+          if (note != null) ...[
+            const SizedBox(height: 10),
+            Text(note!, style: Imoved.label),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _keeperStatusSuffix(AppLocalizations l10n, VaultKeeperChoice keeper) {
+  return switch (keeper.linkState) {
+    VaultLinkState.ready => ' — ${l10n.vaultLinkReadyShort}',
+    VaultLinkState.missingCli => ' — ${l10n.vaultLinkMissingShort}',
+    VaultLinkState.needsUnlock => ' — ${l10n.vaultLinkUnlockShort}',
+    VaultLinkState.csvOnly => ' — ${l10n.vaultLinkCsvShort}',
+  };
+}
+
+class _NextStepPanel extends StatelessWidget {
+  const _NextStepPanel({
+    required this.next,
+    required this.onContinue,
+  });
+
+  final AccountItem? next;
+  final VoidCallback? onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SurfacePanel(
+      accent: const Color(0xFF3A3226),
+      padding: const EdgeInsetsDirectional.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Imoved.recorded,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                l10n.whatNextTitle,
+                style: Imoved.title.copyWith(fontSize: 20),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            next == null ? l10n.allCaughtUp : l10n.whatNextBody,
+            style: Imoved.quiet.copyWith(fontSize: 14),
+          ),
+          if (next != null && onContinue != null) ...[
+            const SizedBox(height: 18),
+            FilledButton(
+              key: const Key('continue-next-account'),
+              onPressed: onContinue,
+              child: Text(l10n.continueWithAccount(next!.name)),
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.tapRowToOpen, style: Imoved.label),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CollapsedImport extends StatefulWidget {
+  const _CollapsedImport({
+    required this.onImport,
+    this.onPickFile,
+  });
+
+  final Future<void> Function(String csv) onImport;
+  final Future<void> Function()? onPickFile;
+
+  @override
+  State<_CollapsedImport> createState() => _CollapsedImportState();
+}
+
+class _CollapsedImportState extends State<_CollapsedImport> {
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_open) {
+      return ImportPanel(
+        onImport: widget.onImport,
+        error: null,
+        note: null,
+        compact: true,
+        onPickFile: widget.onPickFile,
+      );
+    }
+    return QuietButton(
+      label: l10n.addAnotherExport,
+      onPressed: () => setState(() => _open = true),
+    );
+  }
+}
+
+class _AccountRow extends StatefulWidget {
+  const _AccountRow({
+    required this.account,
+    required this.showUsername,
+    required this.onTap,
+  });
+
+  final AccountItem account;
+  final bool showUsername;
+  final VoidCallback onTap;
+
+  @override
+  State<_AccountRow> createState() => _AccountRowState();
+}
+
+class _AccountRowState extends State<_AccountRow> {
+  var _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final recorded = widget.account.outcome != Outcome.unset;
+    final second = widget.showUsername && widget.account.username.isNotEmpty
+        ? '${widget.account.host}  ·  ${widget.account.username}'
+        : widget.account.host;
+    final hints = <String>[];
+    if (widget.account.mailHits > 0) hints.add(l10n.mailHitLabel);
+    if (widget.account.lastUsed != null) {
+      hints.add(l10n.lastUsedLabel(formatDay(widget.account.lastUsed!, locale)));
+    }
+    final chevron = Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      cursor: SystemMouseCursors.click,
+      child: Material(
+        color: _hover ? Imoved.hover : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          key: Key('account-${widget.account.id}'),
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(10),
+          hoverColor: Colors.transparent,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 8,
+              vertical: 12,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.account.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Imoved.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        second,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Imoved.label,
+                      ),
+                      if (hints.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          hints.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Imoved.label.copyWith(color: Imoved.recorded),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  widget.account.outcome.listLabel(l10n),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: recorded ? Imoved.recorded : Imoved.muted,
+                    fontWeight:
+                        recorded ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  chevron,
+                  size: 20,
+                  color: _hover ? Imoved.ink : Imoved.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ImportPanel extends StatefulWidget {
+  const ImportPanel({
+    super.key,
+    required this.onImport,
+    required this.error,
+    required this.note,
+    this.compact = false,
+    this.onPickFile,
+  });
+
+  final Future<void> Function(String csv) onImport;
+  final String? error;
+  final String? note;
+  final bool compact;
+  final Future<void> Function()? onPickFile;
+
+  @override
+  State<ImportPanel> createState() => _ImportPanelState();
+}
+
+class _ImportPanelState extends State<ImportPanel> {
+  final _csv = TextEditingController();
+  var _busy = false;
+  var _dragging = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _csv.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _csv.dispose();
+    super.dispose();
+  }
+
+  Future<void> _import() async {
+    setState(() => _busy = true);
+    try {
+      await widget.onImport(_csv.text);
+      _csv.clear();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _onDrop(DropDoneDetails detail) async {
+    if (_busy || detail.files.isEmpty) return;
+    DropItem? match;
+    for (final file in detail.files) {
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        match = file;
+        break;
+      }
+    }
+    match ??= detail.files.first;
+    setState(() => _busy = true);
+    try {
+      final contents = await match.readAsString();
+      await widget.onImport(contents);
+    } catch (_) {
+      // Parent maps parse failures; unreadable drops surface as CSV errors.
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DropTarget(
+      onDragEntered: (_) => setState(() => _dragging = true),
+      onDragExited: (_) => setState(() => _dragging = false),
+      onDragDone: (detail) async {
+        setState(() => _dragging = false);
+        await _onDrop(detail);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        width: double.infinity,
+        padding: EdgeInsetsDirectional.all(widget.compact ? 16 : 22),
+        decoration: BoxDecoration(
+          color: _dragging ? Imoved.hover : Imoved.elevated,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: _dragging ? Imoved.ink : Imoved.line,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x44000000),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.compact ? l10n.addAnotherExport : l10n.bringInLogins,
+              style: widget.compact
+                  ? const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Imoved.ink,
+                    )
+                  : Imoved.title.copyWith(fontSize: 22),
+            ),
+            if (!widget.compact) ...[
+              const SizedBox(height: 10),
+              Text(l10n.bringInLoginsBody, style: Imoved.quiet),
+            ],
+            const SizedBox(height: 8),
+            Text(l10n.dropCsvHint, style: Imoved.label),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('csv-paste'),
+              controller: _csv,
+              minLines: 4,
+              maxLines: 8,
+              style:
+                  const TextStyle(fontSize: 13, height: 1.4, color: Imoved.ink),
+              decoration: InputDecoration(hintText: l10n.csvHint),
+            ),
+            const SizedBox(height: 14),
+            FilledButton(
+              key: const Key('choose-csv'),
+              onPressed: _busy || _csv.text.trim().isEmpty ? null : _import,
+              child: Text(_busy ? l10n.reading : l10n.importTheseLogins),
+            ),
+            if (widget.onPickFile != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('pick-csv-file'),
+                onPressed: _busy
+                    ? null
+                    : () async {
+                        setState(() => _busy = true);
+                        try {
+                          await widget.onPickFile!();
+                        } finally {
+                          if (mounted) setState(() => _busy = false);
+                        }
+                      },
+                child: Text(l10n.chooseCsvFile),
+              ),
+            ],
+            if (widget.note != null) ...[
+              const SizedBox(height: 12),
+              Text(widget.note!, style: Imoved.quiet),
+            ],
+            if (widget.error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                widget.error!,
+                style: Imoved.quiet.copyWith(color: Imoved.warn),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

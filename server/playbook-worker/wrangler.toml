@@ -1,0 +1,11 @@
+name = "ive-moved-playbook"
+main = "src/worker.js"
+compatibility_date = "2025-12-01"
+
+[[kv_namespaces]]
+binding = "PLAYBOOK"
+id = "29c92005e9de4ea9bfae8e3130fb36eb"
+preview_id = "1ab0846c348240eb86aab6c22484ee24"
+
+[vars]
+ACCEPT_WRITES = "true"
