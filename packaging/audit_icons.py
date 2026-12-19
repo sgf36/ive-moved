@@ -62,6 +62,10 @@ def looks_like_flutter(img: Image.Image) -> str | None:
     avg = tuple(sum(c[i] for c in pixels) / n for i in range(3))
     bright = sum(1 for r, g, b in pixels if (r + g + b) / 3 >= BRIGHT) / n
     cyan = sum(1 for r, g, b in pixels if b >= CYAN_B and g >= CYAN_G and b > r + 20) / n
+    # Flutter's default tile is a *light* rounded square. Dark navy / paper
+    # marks with a cyan envelope are the I've Moved graphic, not Flutter.
+    if (avg[0] + avg[1] + avg[2]) / 3 < 90:
+        return None
     # Dark paper mark: average near PAPER, not bright.
     paperish = abs(avg[0] - PAPER[0]) < 40 and abs(avg[1] - PAPER[1]) < 40
     if cyan >= 0.08 and bright >= 0.25:
@@ -147,8 +151,8 @@ def main() -> int:
         "store logos": [
             ROOT / "packaging" / "store_app" / "store_logo_300.png",
             ROOT / "packaging" / "store_addon" / "addon-icon-300.png",
+            ROOT / "packaging" / "store_app" / "app_icon_master.png",
         ],
-        "chosen mark": [ROOT / "packaging" / "logo_options" / "01_im_ligature.png"],
     }
     all_hits: list[str] = []
     for label, files in trees.items():
@@ -158,8 +162,10 @@ def main() -> int:
     all_hits.extend(scan_zip(msix, "MSIX IveMoved.msix"))
 
     mas = ROOT / "packaging" / "mas" / "_pkg_check" / "IveMoved.pkg"
-    if mas.is_file():
+    if mas.is_file() and zipfile.is_zipfile(mas):
         all_hits.extend(scan_zip(mas, "MAS IveMoved.pkg"))
+    elif mas.is_file():
+        print("== MAS pkg  present but not a zip (xar); unpack separately ==")
     else:
         print("== MAS pkg  not on disk yet (download CI artifact or rebuild) ==")
 

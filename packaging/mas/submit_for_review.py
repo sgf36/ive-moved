@@ -79,17 +79,31 @@ def errs(d) -> str:
     return "; ".join(out) or json.dumps(d)[:400]
 
 
+# Builds 5 (Flutter F) and 7 (I/M ligature) must not go to App Review.
+# Graphic-only uploads start after GitHub run_number 7.
+MIN_BUILD = 8
+
+
 def latest_valid_build() -> dict:
     st, d = call("GET", f"builds?filter[app]={APP}&limit=20&sort=-uploadedDate")
     if st != 200:
         raise SystemExit(f"builds {st}: {errs(d)}")
-    valid = [
-        b
-        for b in d.get("data") or []
-        if (b.get("attributes") or {}).get("processingState") == "VALID"
-    ]
+    valid = []
+    for b in d.get("data") or []:
+        a = b.get("attributes") or {}
+        if a.get("processingState") != "VALID":
+            continue
+        try:
+            n = int(str(a.get("version") or "0"))
+        except ValueError:
+            continue
+        if n >= MIN_BUILD:
+            valid.append(b)
     if not valid:
-        raise SystemExit("no VALID macOS build yet — wait for App Store Connect processing")
+        raise SystemExit(
+            f"no VALID macOS build >= {MIN_BUILD} yet — "
+            "wait for the graphic-only GitHub upload (do not attach 5 or 7)"
+        )
     return valid[0]
 
 

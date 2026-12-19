@@ -1,67 +1,26 @@
-"""Render a unique I've Moved app icon and fan it to every store size.
+"""Fan the laptop+envelope+quill mark to every store size.
 
-Dark paper ground, cream envelope, gold arrow leaving it. No Flutter mark.
-No pre-rounded corners — Windows, iOS and macOS apply their own mask.
+Graphic only — no wordmark, no 'SINCE 2026'. Source is
+packaging/store_app/app_icon_master.png (already cropped).
+No pre-rounded corners; Windows, iOS and macOS apply their own mask.
 
   py packaging/make_app_icon.py
 """
-
 from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER = (9, 9, 11)
-INK = (243, 240, 234)
-GOLD = (198, 163, 106)
+MASTER = ROOT / "packaging" / "store_app" / "app_icon_master.png"
 S = 1024
-SS = 4
-GRID = 100
-
-
-def _p(v: float, scale: float) -> float:
-    return v * scale
-
-
-def thick_line(d: ImageDraw.ImageDraw, a, b, width: float, fill) -> None:
-    ax, ay = a
-    bx, by = b
-    dx, dy = bx - ax, by - ay
-    length = (dx * dx + dy * dy) ** 0.5 or 1
-    nx, ny = -dy / length * width / 2, dx / length * width / 2
-    d.polygon(
-        [
-            (ax + nx, ay + ny),
-            (bx + nx, by + ny),
-            (bx - nx, by - ny),
-            (ax - nx, ay - ny),
-        ],
-        fill=fill,
-    )
-    r = width / 2
-    d.ellipse((ax - r, ay - r, ax + r, ay + r), fill=fill)
-    d.ellipse((bx - r, by - r, bx + r, by + r), fill=fill)
-
-
-def draw_mark(d: ImageDraw.ImageDraw, scale: float) -> None:
-    """I/M ligature. Gold I-serifs span the M legs so the silhouette is also an envelope."""
-    p = lambda v: _p(v, scale)
-    w = p(7.2)
-    thick_line(d, (p(50), p(18)), (p(50), p(82)), w, INK)
-    thick_line(d, (p(20), p(18)), (p(20), p(82)), w, INK)
-    thick_line(d, (p(80), p(18)), (p(80), p(82)), w, INK)
-    thick_line(d, (p(20), p(18)), (p(50), p(50)), w, INK)
-    thick_line(d, (p(80), p(18)), (p(50), p(50)), w, INK)
-    thick_line(d, (p(20), p(18)), (p(80), p(18)), w, GOLD)
-    thick_line(d, (p(20), p(82)), (p(80), p(82)), w, GOLD)
 
 
 def master_icon() -> Image.Image:
-    img = Image.new("RGB", (S * SS, S * SS), PAPER)
-    draw_mark(ImageDraw.Draw(img), S * SS / GRID)
-    return img.resize((S, S), Image.LANCZOS)
+    if not MASTER.is_file():
+        raise SystemExit(f"Missing graphic master: {MASTER}")
+    return Image.open(MASTER).convert("RGB")
 
 
 def save_png(img: Image.Image, path: Path, size: int) -> None:
@@ -120,8 +79,7 @@ def main() -> int:
     ):
         save_png(img, android / folder / "ic_launcher.png", size)
 
-    preview = ROOT / "packaging" / "store_app" / "icon_preview_44.png"
-    save_png(img, preview, 44)
+    save_png(img, ROOT / "packaging" / "store_app" / "icon_preview_44.png", 44)
     return 0
 
 
