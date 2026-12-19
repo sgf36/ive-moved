@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -153,6 +155,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
   var _vaultPullBusy = false;
   VaultConnectorId? _selectedVaultKeeper;
   List<VaultKeeperChoice> _vaultKeeperChoices = const [];
+  Timer? _playbookSaveDebounce;
 
   DateTime get _today => widget.clock?.call() ?? DateTime.now();
   bool get _guided =>
@@ -174,6 +177,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
 
   @override
   void dispose() {
+    _playbookSaveDebounce?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -737,6 +741,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
       Clipboard.setData(ClipboardData(text: run.newEmail.trim()));
       _writebackAccount(migrated);
     }
+    _schedulePlaybookSave(migrated);
   }
 
   Future<void> _writebackAccount(AccountItem account) async {
@@ -1020,6 +1025,18 @@ class _IveMovedAppState extends State<IveMovedApp> {
     if (!mounted) return;
     setState(() => _playbookShared = sync.ok);
     await _persist();
+  }
+
+  void _schedulePlaybookSave(AccountItem account) {
+    if (account.outcome == Outcome.unset) return;
+    if (account.noteContainsAddress || pathProblemCode(account.path) != null) {
+      return;
+    }
+    if (account.playbookCurrent) return;
+    _playbookSaveDebounce?.cancel();
+    _playbookSaveDebounce = Timer(const Duration(milliseconds: 700), () {
+      _savePlaybook();
+    });
   }
 
   /// Retries local outbox cards against the shared playbook when configured.
@@ -1523,7 +1540,6 @@ class _IveMovedAppState extends State<IveMovedApp> {
             oldEmail: run.oldEmail,
             newEmail: run.newEmail,
             onChanged: _changeAccount,
-            onSave: _savePlaybook,
             pendingSuggestion:
                 _suggestionAccountId == account.id ? _pendingSuggestion : null,
             onSuggest: _aiSettings.hasKey ? _suggest : null,
@@ -1565,7 +1581,6 @@ class _IveMovedAppState extends State<IveMovedApp> {
             newEmail: run.newEmail,
             onBack: () => setState(() => _accountId = null),
             onChanged: (_) {},
-            onSave: () {},
             playbookShared: _playbookShared,
             vaultKeepers: _vaultKeeperChoices,
             selectedVaultKeeper: _selectedVaultKeeper,

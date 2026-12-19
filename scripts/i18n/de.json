@@ -181,7 +181,7 @@
   "pagePath": "Seitenpfad",
   "pathNeedsSlash": "Der Pfad muss mit / beginnen.",
   "pathNoQuery": "Nur den Pfad verwenden, ohne Abfrage oder Adresse.",
-  "playbookIntro": "Wenn Sie erfassen, was passiert ist, können Sie die Schritte für alle anderen speichern. Die Notiz enthält weder Ihren Namen noch Ihre Adresse.",
+  "playbookIntro": "Wenn Sie erfassen, was passiert ist, gehen diese Schritte in den geteilten Leitfaden. Die Notiz enthält weder Ihren Namen noch Ihre Adresse.",
   "sharedPlaybook": "Geteilter Leitfaden",
   "wholeNote": "Das ist die gesamte Notiz. Nichts anderes ist enthalten.",
   "host": "Hostadresse",

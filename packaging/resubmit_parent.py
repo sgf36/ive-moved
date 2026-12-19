@@ -89,7 +89,10 @@ def main() -> int:
     state = str(sub.get("status") or "")
     log(f"  status={state} packages={len(sub.get('applicationPackages') or [])} listings={len(sub.get('listings') or {})}")
 
-    if "Failed" in state and state != "CertificationFailed":
+    locked = state == "CommitFailed" or (
+        "Failed" in state and state != "CertificationFailed"
+    )
+    if locked:
         log("Deleting locked submission...")
         client.delete(f"/applications/{APP_ID}/submissions/{pend}")
         created = client.post(f"/applications/{APP_ID}/submissions")
@@ -102,7 +105,22 @@ def main() -> int:
     body = strip_readonly(sub)
     path = f"/applications/{APP_ID}/submissions/{pend}"
     log("PUT package + English listing + properties...")
-    updated = client.put(path, body)
+    try:
+        updated = client.put(path, body)
+    except RuntimeError as e:
+        if "CommitFailed" not in str(e) and "InvalidState" not in str(e):
+            raise
+        log("PUT rejected (locked state); deleting and recreating...")
+        client.delete(path)
+        created = client.post(f"/applications/{APP_ID}/submissions")
+        pend = created["id"]
+        sub = client.get(f"/applications/{APP_ID}/submissions/{pend}")
+        log(f"  new {pend} status={sub.get('status')}")
+        attach_msix(sub, MSIX)
+        prepare_submission(sub, listing_payload, privacy)
+        body = strip_readonly(sub)
+        path = f"/applications/{APP_ID}/submissions/{pend}"
+        updated = client.put(path, body)
     upload_url = updated.get("fileUploadUrl")
     if not upload_url:
         upload_url = client.get(path).get("fileUploadUrl")

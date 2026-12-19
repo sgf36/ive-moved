@@ -20,7 +20,6 @@ class AccountPage extends StatefulWidget {
     required this.editable,
     required this.onBack,
     required this.onChanged,
-    required this.onSave,
     required this.newEmail,
     required this.oldEmail,
     this.pendingSuggestion,
@@ -53,7 +52,6 @@ class AccountPage extends StatefulWidget {
   final bool editable;
   final VoidCallback onBack;
   final ValueChanged<AccountItem> onChanged;
-  final VoidCallback onSave;
   final String newEmail;
   final String oldEmail;
   final AiSuggestion? pendingSuggestion;
@@ -379,7 +377,6 @@ class _AccountPageState extends State<AccountPage> {
               account: account,
               editable: widget.editable,
               pathOk: problem == null,
-              onSave: widget.onSave,
               playbookShared: widget.playbookShared,
             ),
           ],
@@ -647,14 +644,12 @@ class _PlaybookCard extends StatelessWidget {
     required this.account,
     required this.editable,
     required this.pathOk,
-    required this.onSave,
     this.playbookShared = false,
   });
 
   final AccountItem account;
   final bool editable;
   final bool pathOk;
-  final VoidCallback onSave;
   final bool playbookShared;
 
   @override
@@ -663,7 +658,6 @@ class _PlaybookCard extends StatelessWidget {
     if (account.outcome == Outcome.unset) {
       return Text(l10n.playbookIntro, style: Imoved.quiet);
     }
-    final blocked = account.noteContainsAddress || !pathOk;
     return SurfacePanel(
       padding: const EdgeInsetsDirectional.all(20),
       child: Column(
@@ -709,18 +703,8 @@ class _PlaybookCard extends StatelessWidget {
             )
           else if (!editable)
             Text(l10n.runClosedPlaybook, style: Imoved.quiet)
-          else if (account.playbookCurrent)
-            Text(l10n.savedOnComputer, style: Imoved.quiet)
-          else
-            FilledButton(
-              onPressed: blocked ? null : onSave,
-              child: Text(
-                account.savedFingerprint == null
-                    ? l10n.saveForPlaybook
-                    : l10n.updateSavedNote,
-              ),
-            ),
-          if (editable && !account.playbookCurrent && !blocked) ...[
+          else if (account.playbookCurrent) ...[
+            Text(l10n.savedOnComputer, style: Imoved.quiet),
             const SizedBox(height: 10),
             Text(
               playbookShared ? l10n.playbookSyncOk : l10n.playbookSyncLocal,

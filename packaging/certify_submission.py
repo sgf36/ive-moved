@@ -191,7 +191,8 @@ def desktop_only_listings(listing_payload: dict) -> dict:
             if kind in ("XboxScreenshot", "HoloLensScreenshot", "MobileScreenshot", "SurfaceHubScreenshot"):
                 continue
             item = dict(im)
-            item["imageType"] = "Screenshot"
+            if kind not in ("Icon", "StoreLogo"):
+                item["imageType"] = "Screenshot"
             images.append(item)
         base["images"] = images
         cleaned[lang] = {"baseListing": base, "platformOverrides": {}}

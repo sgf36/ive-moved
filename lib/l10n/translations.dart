@@ -240,7 +240,7 @@ const englishStrings = <String, String>{
   'pathNeedsSlash': 'The path needs to start with /.',
   'pathNoQuery': 'Use only the path, with no query or address.',
   'playbookIntro':
-      'When you record what happened, you can save the steps for everyone else. The note will not include your name or address.',
+      'When you record what happened, those steps go into the shared playbook. The note will not include your name or address.',
   'sharedPlaybook': 'Shared playbook',
   'wholeNote': 'This is the whole note. Nothing else is included.',
   'host': 'Host',

@@ -181,7 +181,7 @@
   "pagePath": "Chemin de la page",
   "pathNeedsSlash": "Le chemin doit commencer par /.",
   "pathNoQuery": "Utilisez uniquement le chemin, sans requête ni adresse.",
-  "playbookIntro": "Quand vous enregistrez ce qui s’est passé, vous pouvez sauvegarder les étapes pour les autres. La note n’inclura ni votre nom ni votre adresse.",
+  "playbookIntro": "Quand vous enregistrez ce qui s’est passé, ces étapes vont dans le guide partagé. La note n’inclura ni votre nom ni votre adresse.",
   "sharedPlaybook": "Guide partagé",
   "wholeNote": "Ceci est toute la note. Rien d’autre n’est inclus.",
   "host": "Hôte",

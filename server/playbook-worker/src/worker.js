@@ -141,10 +141,11 @@ function privacyHtml() {
 <p>I've Moved helps you inventory accounts tied to an email address you are leaving, open known change-email pages in your browser, track progress, and draft notices. It does not silently change passwords or log into banks for you.</p>
 <h2>Data that stays on your computer</h2>
 <p>Mailbox contents you connect, password-manager CSV imports (passwords, TOTP, and notes are discarded immediately), migration progress, and drafts stay on your device. They are not uploaded to Spencer Fields' servers for storage.</p>
+<h2>Shared playbook</h2>
+<p>When you record what happened for a provider, I've Moved sends a playbook note so other copies of the app can use the same guidance. That is part of using the app; there is no opt-out. The note is only a host, path, step labels, result, and time — never your name, email address, account numbers, typed form values, or query strings.</p>
 <h2>Optional cloud features</h2>
 <ul>
 <li><strong>Mailbox sign-in.</strong> Microsoft or Google OAuth (or IMAP with an app password you enter) runs between your computer and that provider. Spencer Fields does not receive your mailbox password.</li>
-<li><strong>Shared playbook.</strong> If you choose to share guidance, the app may send only a host, path, step labels, result, and time — never your name, email address, account numbers, typed form values, or query strings.</li>
 <li><strong>Bring-your-own AI key.</strong> If you enable suggestions, prompts go to the provider you configure. Keys stay on your device and are never sent to Spencer Fields. Do not include email addresses in prompts; the app is designed not to.</li>
 <li><strong>Optional CometAPI signup.</strong> Settings can open CometAPI through a Spencer Fields Software referral link. You pay CometAPI, not I've Moved. If you create or top up a CometAPI account after following that link, CometAPI's affiliate dashboard can show Spencer Fields Software the email address on that CometAPI account, amounts paid to CometAPI, commission on those payments, and whether the referral is active. Attribution uses a cookie on CometAPI's site after you leave the app (typically 120 days). I've Moved never receives your API key, prompts, or mailbox through that programme, and the app does not upload that affiliate data.</li>
 <li><strong>Store purchases.</strong> Microsoft Store / Apple handle payment; Spencer Fields receives entitlement signals from the store, not your card details.</li>

@@ -181,7 +181,7 @@
   "pagePath": "Ruta de la página",
   "pathNeedsSlash": "La ruta debe empezar por /.",
   "pathNoQuery": "Usa solo la ruta, sin consulta ni dirección.",
-  "playbookIntro": "Cuando registres qué ocurrió, puedes guardar los pasos para los demás. La nota no incluirá tu nombre ni tu dirección.",
+  "playbookIntro": "Cuando registres qué ocurrió, esos pasos van a la guía compartida. La nota no incluirá tu nombre ni tu dirección.",
   "sharedPlaybook": "Guía compartida",
   "wholeNote": "Esta es toda la nota. No se incluye nada más.",
   "host": "Servidor",
