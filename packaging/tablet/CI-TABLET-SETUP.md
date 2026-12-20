@@ -152,8 +152,12 @@ gh secret set ANDROID_KEY_ALIAS -R sgf36/ive-moved --body "upload"
 gh secret set ANDROID_KEY_PASSWORD -R sgf36/ive-moved
 ```
 
-Play upload is **not** wired. Download the AAB artifact and use Play Console
-(internal). `upload_android` only prints that reminder.
+Play upload uses the Easy-Post / Wren lane: `py packaging/play/play_upload.py`
+(`--check`, then `--draft` on internal). Production is refused. The upload
+keystore lives in `C:\Users\SpencerFields\signing\IveMoved-Android-upload-keystore.jks`
+(password in Credential Manager, never git). GitHub `ANDROID_KEYSTORE_*` secrets
+are set so a later `build_android` job can sign. App content declarations stay
+Console-only.
 
 ## OAuth consoles (mailbox sign-in on tablets)
 

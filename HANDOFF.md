@@ -14,9 +14,9 @@ The same path would break Mac **IN_REVIEW** build 32 and any Android build of th
 
 **Verify 20 Dec evening:** `flutter analyze --fatal-infos` clean; `flutter test` **167** passed. Tests: `test/data_dir_test.dart`, FileRunStore launch/Start fresh in `test/widget_test.dart`. Tablet 800px run page no longer overflows the next-step title.
 
-**Packaging (20 Dec evening, Spencer asked):** Ship the storage fix. Developer-reject Mac IN_REVIEW and resubmit Mac with the new build. Upload a new **iOS** build to ASC **and TestFlight** (`fieldsspencer@icloud.com`, `sgf36@cornell.edu`). **Do not submit iOS for App Review** until Spencer finishes the iPad screen recording. Do not reply in Resolution Center until then. Microsoft parent stays In certification — Windows was never on the broken path. Play listing fill stays paused; Android AAB can still be packaged.
+**Packaging (20 Dec night):** GitHub run **34** (`50666979091`, commit `c4bcac8`). Mac 1.0 **DEVELOPER_REJECTED** then resubmitted with **build 34** — submission `486379b1-…` **WAITING_FOR_REVIEW** (IAP `com.ivemoved.app.run` on that submission). iOS **build 34** is VALID on TestFlight Internal (`fieldsspencer@icloud.com`, `sgf36@cornell.edu`). **Do not submit iOS for App Review** until Spencer finishes the iPad screen recording. Do not reply in Resolution Center until then. Microsoft parent stays In certification — Windows was never on the broken path.
 
-**Play:** Console app `com.ivemoved.app` exists (en-GB, title only). Listing fill/submit is paused.
+**Play (same lane as Easy-Post + Wren):** Upload keystore `C:\Users\SpencerFields\signing\IveMoved-Android-upload-keystore.jks` (password in Credential Manager `ivemoved-android-upload-keystore` / `upload`; README beside the jks). GitHub secrets `ANDROID_KEYSTORE_*` set. Signed AAB versionCode **34** is on the **internal** track as a **draft** (`py packaging/play/play_upload.py --draft`). Service account `play-ci@claude-automation-apps` via `%LOCALAPPDATA%\easypost\play-ci.json`. Listing fill and App content stay Console-side; a first publication cannot reach a phone until those are done. Production is not offered.
 
 ## What it is
 
