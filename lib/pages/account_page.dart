@@ -21,15 +21,12 @@ class AccountPage extends StatefulWidget {
     required this.onBack,
     required this.onChanged,
     required this.newEmail,
-    required this.oldEmail,
     this.pendingSuggestion,
     this.onSuggest,
     this.onApproveSuggestion,
     this.onDiscardSuggestion,
     this.aiConfigured = false,
     this.onOpenChangePage,
-    this.onSendNotice,
-    this.canSendNotice = false,
     this.playbookShared = false,
     this.vaultKeepers = const [],
     this.selectedVaultKeeper,
@@ -46,6 +43,7 @@ class AccountPage extends StatefulWidget {
     @Deprecated('Use vaultUpdateBusy') this.onePasswordBusy = false,
     this.onCreateVaultImport,
     this.onExportVaultUpdates,
+    this.vaultNote,
   });
 
   final AccountItem account;
@@ -53,16 +51,12 @@ class AccountPage extends StatefulWidget {
   final VoidCallback onBack;
   final ValueChanged<AccountItem> onChanged;
   final String newEmail;
-  final String oldEmail;
   final AiSuggestion? pendingSuggestion;
   final VoidCallback? onSuggest;
   final VoidCallback? onApproveSuggestion;
   final VoidCallback? onDiscardSuggestion;
   final bool aiConfigured;
   final VoidCallback? onOpenChangePage;
-  final Future<void> Function(String to, String subject, String body)?
-      onSendNotice;
-  final bool canSendNotice;
   final bool playbookShared;
   final List<VaultKeeperChoice> vaultKeepers;
   final VaultConnectorId? selectedVaultKeeper;
@@ -79,6 +73,7 @@ class AccountPage extends StatefulWidget {
   final bool onePasswordBusy;
   final Future<void> Function()? onCreateVaultImport;
   final Future<void> Function()? onExportVaultUpdates;
+  final String? vaultNote;
 
   Future<void> Function()? get _updateVault =>
       onUpdateInVault ?? onUpdateIn1Password;
@@ -218,7 +213,7 @@ class _AccountPageState extends State<AccountPage> {
               ),
               const SizedBox(height: 28),
             ],
-            if (account.steps.isNotEmpty) ...[
+            if (widget.editable || account.steps.isNotEmpty) ...[
               _AccountSectionTitle(l10n.guideLoginStep2Title),
               const SizedBox(height: 8),
               Text(l10n.guideLoginStep2Body, style: Imoved.quiet),
@@ -235,6 +230,53 @@ class _AccountPageState extends State<AccountPage> {
                     );
                   },
                 ),
+              if (widget.editable && account.steps.length < 12) ...[
+                LabeledField(
+                  label: l10n.addAStep,
+                  hint: l10n.addStepHint,
+                  controller: _step,
+                  action: TextInputAction.done,
+                  onSubmitted: (_) => _addStep(),
+                ),
+                QuietButton(label: l10n.addStep, onPressed: _addStep),
+              ],
+              if (widget.editable) ...[
+                const SizedBox(height: 8),
+                if (widget.pendingSuggestion != null) ...[
+                  Text(l10n.suggestionPending, style: Imoved.quiet),
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.pendingSuggestion!.path.isEmpty
+                        ? l10n.none
+                        : widget.pendingSuggestion!.path,
+                    style: Imoved.body,
+                  ),
+                  for (final step in widget.pendingSuggestion!.steps)
+                    Text('· $step', style: Imoved.quiet),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: widget.onApproveSuggestion,
+                          child: Text(l10n.approveSuggestion),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      QuietButton(
+                        label: l10n.discardSuggestion,
+                        onPressed: widget.onDiscardSuggestion ?? () {},
+                      ),
+                    ],
+                  ),
+                ] else if (widget.aiConfigured)
+                  QuietButton(
+                    label: l10n.suggestWithAi,
+                    onPressed: widget.onSuggest ?? () {},
+                  )
+                else
+                  Text(l10n.aiNotConfigured, style: Imoved.label),
+              ],
               const SizedBox(height: 28),
             ],
             _AccountSectionTitle(l10n.whatHappened),
@@ -280,94 +322,37 @@ class _AccountPageState extends State<AccountPage> {
                 onSelectKeeper: widget.onSelectVaultKeeper,
                 onUpdateInVault: widget._updateVault,
                 vaultBusy: widget._vaultBusy,
+                writing: widget.vaultUpdateBusy || widget.onePasswordBusy,
                 onRecheckVaultLink: widget.onRecheckVaultLink,
                 onInstallVaultCli: widget.onInstallVaultCli,
                 onUnlockVaultHelp: widget.onUnlockVaultHelp,
                 onCreateImport: widget.onCreateVaultImport,
                 onExportChecklist: widget.onExportVaultUpdates,
+                note: widget.vaultNote,
               ),
             ],
-            if (widget.editable &&
-                outcomeNeedsVaultUpdate(account.outcome)) ...[
-              const SizedBox(height: 20),
-              _DraftNoticeCard(
-                oldEmail: widget.oldEmail,
-                newEmail: widget.newEmail,
-                defaultTo: account.username.contains('@')
-                    ? account.username
-                    : widget.oldEmail,
-                canSend: widget.canSendNotice,
-                onSend: widget.onSendNotice,
-              ),
-            ],
-            const SizedBox(height: 28),
-            _AccountSectionTitle(l10n.theWayThrough),
-            const SizedBox(height: 8),
-            Text(l10n.theWayThroughBody, style: Imoved.quiet),
-            if (widget.editable && account.steps.length < 12) ...[
+            if (account.outcome != Outcome.unset) ...[
+              const SizedBox(height: 28),
+              _AccountSectionTitle(l10n.theWayThrough),
+              const SizedBox(height: 8),
+              Text(l10n.theWayThroughBody, style: Imoved.quiet),
               const SizedBox(height: 12),
               LabeledField(
-                label: l10n.addAStep,
-                hint: l10n.addStepHint,
-                controller: _step,
+                label: l10n.pagePath,
+                hint: '/settings/email',
+                controller: _path,
+                error: problem,
+                readOnly: !widget.editable,
                 action: TextInputAction.done,
-                onSubmitted: (_) => _addStep(),
               ),
-              QuietButton(label: l10n.addStep, onPressed: _addStep),
+              const SizedBox(height: 8),
+              _PlaybookStatus(
+                account: account,
+                editable: widget.editable,
+                pathOk: problem == null,
+                playbookShared: widget.playbookShared,
+              ),
             ],
-            if (widget.editable) ...[
-              const SizedBox(height: 16),
-              if (widget.pendingSuggestion != null) ...[
-                Text(l10n.suggestionPending, style: Imoved.quiet),
-                const SizedBox(height: 8),
-                Text(
-                  widget.pendingSuggestion!.path.isEmpty
-                      ? l10n.none
-                      : widget.pendingSuggestion!.path,
-                  style: Imoved.body,
-                ),
-                for (final step in widget.pendingSuggestion!.steps)
-                  Text('· $step', style: Imoved.quiet),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: widget.onApproveSuggestion,
-                        child: Text(l10n.approveSuggestion),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    QuietButton(
-                      label: l10n.discardSuggestion,
-                      onPressed: widget.onDiscardSuggestion ?? () {},
-                    ),
-                  ],
-                ),
-              ] else if (widget.aiConfigured)
-                QuietButton(
-                  label: l10n.suggestWithAi,
-                  onPressed: widget.onSuggest ?? () {},
-                )
-              else
-                Text(l10n.aiNotConfigured, style: Imoved.label),
-            ],
-            const SizedBox(height: 22),
-            LabeledField(
-              label: l10n.pagePath,
-              hint: '/settings/email',
-              controller: _path,
-              error: problem,
-              readOnly: !widget.editable,
-              action: TextInputAction.done,
-            ),
-            const SizedBox(height: 8),
-            _PlaybookCard(
-              account: account,
-              editable: widget.editable,
-              pathOk: problem == null,
-              playbookShared: widget.playbookShared,
-            ),
           ],
         ),
       ),
@@ -458,6 +443,8 @@ class _VaultUpdateCard extends StatelessWidget {
     this.onUnlockVaultHelp,
     this.onCreateImport,
     this.onExportChecklist,
+    this.writing = false,
+    this.note,
   });
 
   final AccountItem account;
@@ -475,6 +462,8 @@ class _VaultUpdateCard extends StatelessWidget {
   final Future<void> Function()? onUnlockVaultHelp;
   final Future<void> Function()? onCreateImport;
   final Future<void> Function()? onExportChecklist;
+  final bool writing;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -511,7 +500,8 @@ class _VaultUpdateCard extends StatelessWidget {
             '$find  →  $target',
             style: Imoved.body.copyWith(fontWeight: FontWeight.w600),
           ),
-          if (account.previousUsername != null) ...[
+          if (account.previousUsername != null &&
+              selected?.writeKind != VaultWriteKind.direct) ...[
             const SizedBox(height: 8),
             Text(l10n.vaultUsernameUpdated, style: Imoved.label),
           ],
@@ -527,10 +517,7 @@ class _VaultUpdateCard extends StatelessWidget {
                 for (final keeper in keepers)
                   DropdownMenuItem(
                     value: keeper.id,
-                    child: Text(
-                      '${l10n.vaultKeeperTitle(keeper.titleKey)}'
-                      '${_accountKeeperStatusSuffix(l10n, keeper)}',
-                    ),
+                    child: Text(l10n.vaultKeeperTitle(keeper.titleKey)),
                   ),
               ],
               onChanged: vaultBusy
@@ -547,73 +534,124 @@ class _VaultUpdateCard extends StatelessWidget {
               l10n.vaultLinkStatus(linkState, selected.linkDetail, keeperTitle),
               style: Imoved.label,
             ),
+            if (linkState != VaultLinkState.ready) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (linkState == VaultLinkState.missingCli &&
+                      onInstallVaultCli != null)
+                    FilledButton(
+                      onPressed: vaultBusy ? null : () => onInstallVaultCli!(),
+                      child: Text(l10n.vaultLinkInstallCli),
+                    ),
+                  if (linkState == VaultLinkState.needsUnlock &&
+                      onUnlockVaultHelp != null)
+                    FilledButton(
+                      onPressed: vaultBusy ? null : () => onUnlockVaultHelp!(),
+                      child: Text(l10n.vaultLinkUnlock),
+                    ),
+                  if (onRecheckVaultLink != null)
+                    OutlinedButton(
+                      onPressed:
+                          vaultBusy ? null : () => onRecheckVaultLink!(),
+                      child: Text(
+                        vaultBusy
+                            ? l10n.vaultLinkRecheckBusy
+                            : l10n.vaultLinkRecheck,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+          if (canDirect) ...[
+            const SizedBox(height: 16),
+            Text(l10n.vaultUpdateRecommended, style: Imoved.label),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (linkState == VaultLinkState.missingCli &&
-                    onInstallVaultCli != null)
-                  FilledButton(
-                    onPressed: vaultBusy ? null : () => onInstallVaultCli!(),
-                    child: Text(l10n.vaultLinkInstallCli),
-                  ),
-                if (linkState == VaultLinkState.needsUnlock &&
-                    onUnlockVaultHelp != null)
-                  FilledButton(
-                    onPressed: vaultBusy ? null : () => onUnlockVaultHelp!(),
-                    child: Text(l10n.vaultLinkUnlock),
-                  ),
-                if (onRecheckVaultLink != null)
-                  OutlinedButton(
-                    onPressed: vaultBusy ? null : () => onRecheckVaultLink!(),
-                    child: Text(
-                      vaultBusy
-                          ? l10n.vaultLinkRecheckBusy
-                          : l10n.vaultLinkRecheck,
+            if (writing)
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Imoved.ink,
                     ),
                   ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.vaultUpdateDirectBusy(keeperTitle),
+                      style: Imoved.body,
+                    ),
+                  ),
+                ],
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  key: const Key('vault-write-direct'),
+                  onPressed: () => onUpdateInVault!(),
+                  child: Text(l10n.vaultUpdateDirect(keeperTitle)),
+                ),
+              ),
+          ],
+          if (onCreateImport != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              canDirect
+                  ? l10n.vaultUpdateIfUnavailable
+                  : l10n.vaultUpdateRecommended,
+              style: Imoved.label,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('vault-make-csv'),
+              onPressed: vaultBusy ? null : () => onCreateImport!(),
+              child: Text(l10n.vaultImportReady),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+          Text(l10n.vaultUpdatePasteYourself, style: Imoved.label),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (canDirect)
-                FilledButton(
-                  onPressed: vaultBusy ? null : () => onUpdateInVault!(),
-                  child: Text(
-                    vaultBusy
-                        ? l10n.vaultUpdateDirectBusy(keeperTitle)
-                        : l10n.vaultUpdateDirect(keeperTitle),
-                  ),
-                ),
-              if (onCreateImport != null)
-                OutlinedButton(
-                  onPressed: vaultBusy ? null : () => onCreateImport!(),
-                  child: Text(l10n.vaultImportReady),
-                ),
               OutlinedButton(
+                key: const Key('vault-copy-new'),
                 onPressed: onCopyNew,
                 child: Text(
                   copiedKind == 'new' ? l10n.newEmailCopied : l10n.copyNewEmail,
                 ),
               ),
               OutlinedButton(
+                key: const Key('vault-copy-pair'),
                 onPressed: onCopyPair,
                 child: Text(
                   copiedKind == 'pair' ? l10n.oldToNewCopied : l10n.copyOldToNew,
                 ),
               ),
-              if (onExportChecklist != null)
-                TextButton(
-                  onPressed: () => onExportChecklist!(),
-                  child: Text(l10n.vaultChecklistFallback),
-                ),
             ],
           ),
+          if (onExportChecklist != null) ...[
+            const SizedBox(height: 16),
+            Text(l10n.vaultUpdateLastResortLabel, style: Imoved.label),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const Key('vault-reminder-list'),
+              onPressed: () => onExportChecklist!(),
+              child: Text(l10n.vaultChecklistFallback),
+            ),
+          ],
+          if (note != null && note!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(note!, style: Imoved.label),
+          ],
         ],
       ),
     );
@@ -694,8 +732,8 @@ class _OutcomeChoiceState extends State<_OutcomeChoice> {
   }
 }
 
-class _PlaybookCard extends StatelessWidget {
-  const _PlaybookCard({
+class _PlaybookStatus extends StatelessWidget {
+  const _PlaybookStatus({
     required this.account,
     required this.editable,
     required this.pathOk,
@@ -710,85 +748,40 @@ class _PlaybookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (account.outcome == Outcome.unset) {
-      return Text(l10n.playbookIntro, style: Imoved.quiet);
+    if (account.noteContainsAddress) {
+      return Text(
+        l10n.noteHasAddress,
+        style: const TextStyle(
+          fontSize: 14,
+          height: 1.4,
+          color: Imoved.warn,
+        ),
+      );
     }
-    return SurfacePanel(
-      padding: const EdgeInsetsDirectional.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.sharedPlaybook, style: Imoved.title.copyWith(fontSize: 22)),
-          const SizedBox(height: 6),
-          Text(l10n.wholeNote, style: Imoved.quiet),
-          const SizedBox(height: 16),
-          _Line(label: l10n.host, value: account.host),
-          _Line(
-            label: l10n.path,
-            value: account.path.trim().isEmpty ? l10n.none : account.path.trim(),
-          ),
-          _Line(
-            label: l10n.steps,
-            value: account.steps.isEmpty
-                ? l10n.none
-                : account.steps.join('  →  '),
-          ),
-          _Line(
-            label: l10n.result,
-            value: account.outcome.wireName,
-          ),
-          const SizedBox(height: 16),
-          if (account.noteContainsAddress)
-            Text(
-              l10n.noteHasAddress,
-              style: const TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                color: Imoved.warn,
-              ),
-            )
-          else if (!pathOk)
-            Text(
-              l10n.fixPathBeforeSave,
-              style: const TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                color: Imoved.warn,
-              ),
-            )
-          else if (!editable)
-            Text(l10n.runClosedPlaybook, style: Imoved.quiet)
-          else if (account.playbookCurrent) ...[
-            Text(l10n.savedOnComputer, style: Imoved.quiet),
-            const SizedBox(height: 10),
-            Text(
-              playbookShared ? l10n.playbookSyncOk : l10n.playbookSyncLocal,
-              style: Imoved.label,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 64, child: Text(label, style: Imoved.label)),
-          Expanded(child: Text(value, style: Imoved.body)),
-        ],
-      ),
+    if (!pathOk) {
+      return Text(
+        l10n.fixPathBeforeSave,
+        style: const TextStyle(
+          fontSize: 14,
+          height: 1.4,
+          color: Imoved.warn,
+        ),
+      );
+    }
+    if (!editable) {
+      return Text(l10n.runClosedPlaybook, style: Imoved.quiet);
+    }
+    if (!account.playbookCurrent) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.savedOnComputer, style: Imoved.quiet),
+        const SizedBox(height: 6),
+        Text(
+          playbookShared ? l10n.playbookSyncOk : l10n.playbookSyncLocal,
+          style: Imoved.label,
+        ),
+      ],
     );
   }
 }
@@ -901,162 +894,6 @@ class PurchasePage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DraftNoticeCard extends StatefulWidget {
-  const _DraftNoticeCard({
-    required this.oldEmail,
-    required this.newEmail,
-    required this.defaultTo,
-    required this.canSend,
-    this.onSend,
-  });
-
-  final String oldEmail;
-  final String newEmail;
-  final String defaultTo;
-  final bool canSend;
-  final Future<void> Function(String to, String subject, String body)? onSend;
-
-  @override
-  State<_DraftNoticeCard> createState() => _DraftNoticeCardState();
-}
-
-class _DraftNoticeCardState extends State<_DraftNoticeCard> {
-  late final TextEditingController _to;
-  var _copied = false;
-  var _busy = false;
-  String? _note;
-
-  @override
-  void initState() {
-    super.initState();
-    _to = TextEditingController(text: widget.defaultTo);
-  }
-
-  @override
-  void dispose() {
-    _to.dispose();
-    super.dispose();
-  }
-
-  String _subject(AppLocalizations l10n) => l10n.draftNoticeSubject;
-
-  String _body(AppLocalizations l10n) =>
-      l10n.draftNoticeTemplate(widget.oldEmail, widget.newEmail);
-
-  Future<void> _copy(AppLocalizations l10n) async {
-    final draft = [
-      '${l10n.draftNoticeTo}: ${_to.text.trim()}',
-      _subject(l10n),
-      '',
-      _body(l10n),
-    ].join('\n');
-    await Clipboard.setData(ClipboardData(text: draft));
-    if (!mounted) return;
-    setState(() {
-      _copied = true;
-      _note = l10n.draftNoticeCopied;
-    });
-  }
-
-  Future<void> _send(AppLocalizations l10n) async {
-    final send = widget.onSend;
-    if (send == null || !widget.canSend) {
-      setState(() => _note = l10n.draftNoticeNeedMailbox);
-      return;
-    }
-    final approved = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.draftNoticeSendConfirmTitle),
-        content: Text(l10n.draftNoticeSendConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.draftNoticeCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.draftNoticeSendConfirm),
-          ),
-        ],
-      ),
-    );
-    if (approved != true || !mounted) return;
-    setState(() {
-      _busy = true;
-      _note = null;
-    });
-    try {
-      await send(_to.text.trim(), _subject(l10n), _body(l10n));
-      if (!mounted) return;
-      setState(() => _note = l10n.draftNoticeSent);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _note = l10n.draftNoticeSendFailed);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SurfacePanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.draftNoticeTitle, style: Imoved.label),
-          const SizedBox(height: 8),
-          Text(l10n.draftNoticeBody, style: Imoved.quiet.copyWith(fontSize: 14)),
-          const SizedBox(height: 14),
-          LabeledField(
-            label: l10n.draftNoticeTo,
-            controller: _to,
-            email: true,
-          ),
-          const SizedBox(height: 12),
-          Text(l10n.draftNoticeSubject, style: Imoved.body),
-          const SizedBox(height: 8),
-          SelectableText(
-            _body(l10n),
-            style: Imoved.quiet.copyWith(fontSize: 14, height: 1.45),
-          ),
-          const SizedBox(height: 14),
-          OutlinedButton(
-            onPressed: _busy ? null : () => _copy(l10n),
-            child: Text(_copied ? l10n.draftNoticeCopied : l10n.draftNoticeCopy),
-          ),
-          const SizedBox(height: 8),
-          QuietButton(
-            label: l10n.draftNoticeSend,
-            onPressed: _busy ? () {} : () => _send(l10n),
-          ),
-          if (!widget.canSend) ...[
-            const SizedBox(height: 8),
-            Text(l10n.draftNoticeNeedMailbox, style: Imoved.label),
-          ],
-          if (_note != null) ...[
-            const SizedBox(height: 8),
-            Text(_note!, style: Imoved.label),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-String _accountKeeperStatusSuffix(
-  AppLocalizations l10n,
-  VaultKeeperChoice keeper,
-) {
-  return switch (keeper.linkState) {
-    VaultLinkState.ready => ' — ${l10n.vaultLinkReadyShort}',
-    VaultLinkState.missingCli => ' — ${l10n.vaultLinkMissingShort}',
-    VaultLinkState.needsUnlock => ' — ${l10n.vaultLinkUnlockShort}',
-    VaultLinkState.csvOnly => ' — ${l10n.vaultLinkCsvShort}',
-  };
 }
 
 class _CredentialsDialog extends StatefulWidget {

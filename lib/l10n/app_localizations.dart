@@ -54,6 +54,10 @@ class AppLocalizations {
   String get youAreHere => _t('youAreHere');
   String get vaultUpdateTitle => _t('vaultUpdateTitle');
   String get vaultUpdateBody => _t('vaultUpdateBody');
+  String get vaultUpdateRecommended => _t('vaultUpdateRecommended');
+  String get vaultUpdateIfUnavailable => _t('vaultUpdateIfUnavailable');
+  String get vaultUpdatePasteYourself => _t('vaultUpdatePasteYourself');
+  String get vaultUpdateLastResortLabel => _t('vaultUpdateLastResortLabel');
   String get vaultConnectTitle => _t('vaultConnectTitle');
   String get vaultConnectBody => _t('vaultConnectBody');
   String vaultBringInFrom(String keeper) =>

@@ -25,6 +25,13 @@ KEEP_ENGLISH = {
     "vaultKeeperProtonPass",
     "vaultKeeperKeeper",
     "vaultLinkDetailOpCli",
+    "vaultUpdateRecommended",
+    "vaultUpdateIfUnavailable",
+    "vaultUpdatePasteYourself",
+    "vaultUpdateLastResortLabel",
+    "theWayThrough",
+    "theWayThroughBody",
+    "playbookIntro",
 }
 
 BRAND = "I've Moved"

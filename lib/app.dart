@@ -1216,28 +1216,6 @@ class _IveMovedAppState extends State<IveMovedApp> {
     );
   }
 
-  Future<void> _sendNotice({
-    required String to,
-    required String subject,
-    required String body,
-  }) async {
-    final run = _selected;
-    if (run == null) throw const AgentException('no_run');
-    final oauth = _mailAccounts.where((a) => !a.provider.usesImap).toList();
-    if (oauth.isEmpty) throw const AgentException('no_mailbox');
-    final account = oauth.firstWhere(
-      (a) => a.email.toLowerCase() == run.oldEmail.toLowerCase(),
-      orElse: () => oauth.first,
-    );
-    final draft = _agent.draftNotice(recipientEmail: to, subject: subject, body: body);
-    await _agent.sendNotice(
-      provider: account.provider,
-      mailboxEmail: account.email,
-      draft: draft,
-      userApproved: true,
-    );
-  }
-
   Future<void> _setAutoReply({
     required MailProvider provider,
     required String email,
@@ -1537,7 +1515,6 @@ class _IveMovedAppState extends State<IveMovedApp> {
               _accountId = null;
               _clearSuggestion();
             }),
-            oldEmail: run.oldEmail,
             newEmail: run.newEmail,
             onChanged: _changeAccount,
             pendingSuggestion:
@@ -1547,12 +1524,6 @@ class _IveMovedAppState extends State<IveMovedApp> {
             onDiscardSuggestion: () => setState(_clearSuggestion),
             aiConfigured: _aiSettings.hasKey,
             onOpenChangePage: _openChangePage,
-            canSendNotice: _mailAccounts.any((a) => !a.provider.usesImap),
-            onSendNotice: (to, subject, body) => _sendNotice(
-              to: to,
-              subject: subject,
-              body: body,
-            ),
             playbookShared: _playbookShared,
             vaultKeepers: _vaultKeeperChoices,
             selectedVaultKeeper: _selectedVaultKeeper,
@@ -1571,13 +1542,13 @@ class _IveMovedAppState extends State<IveMovedApp> {
                     : null,
             onCreateVaultImport: _createVaultImportReady,
             onExportVaultUpdates: _exportVaultUpdates,
+            vaultNote: _localizedVaultExportNote(l10n),
           );
         } else if (account != null && !open) {
           page = AccountPage(
             key: ValueKey('read-${account.id}'),
             account: account,
             editable: false,
-            oldEmail: run.oldEmail,
             newEmail: run.newEmail,
             onBack: () => setState(() => _accountId = null),
             onChanged: (_) {},
@@ -1607,6 +1578,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
                 accountsNeedingVaultUpdate(run.accounts).isEmpty
                     ? null
                     : _exportVaultUpdates,
+            vaultNote: _localizedVaultExportNote(l10n),
           );
         } else if (account != null) {
           page = PurchasePage(

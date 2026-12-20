@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/pages/account_page.dart';
+import 'package:ive_moved/vault/connector.dart';
+import 'package:ive_moved/vault/setup.dart';
+import 'package:ive_moved/widgets/vault_connection_panel.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -32,7 +35,6 @@ AccountPage _page({
     onBack: () {},
     onChanged: (_) {},
     newEmail: 'new@example.com',
-    oldEmail: 'old@example.com',
     onOpenChangePage: onOpenChangePage ?? () {},
     onOpenVaultCredentials: onOpenVaultCredentials ?? () async => true,
   );
@@ -87,11 +89,13 @@ void main() {
     final openY = tester.getTopLeft(find.text('Open change-email page')).dy;
     final credsY = tester.getTopLeft(find.text('Login credentials…')).dy;
     final happenedY = tester.getTopLeft(find.text('What happened?')).dy;
-    final wayY = tester.getTopLeft(find.text('The way through')).dy;
     expect(openY, lessThan(happenedY));
     expect(credsY, lessThan(happenedY));
-    expect(happenedY, lessThan(wayY));
+    expect(find.text('Switch to your new address'), findsWidgets);
     expect(find.byKey(const Key('open-change-page')), findsOneWidget);
+    expect(find.text('Help the next person'), findsNothing);
+    expect(find.text('Change-of-address notice'), findsNothing);
+    expect(find.text('Shared playbook'), findsNothing);
   });
 
   testWidgets('saved on-site steps appear before What happened', (tester) async {
@@ -120,26 +124,11 @@ void main() {
     expect(stepY, lessThan(happenedY));
   });
 
-  testWidgets('draft notice waits until a change is recorded', (tester) async {
+  testWidgets('notice and playbook dump stay off the login page', (tester) async {
     tester.view.physicalSize = const Size(1240, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      _wrap(
-        _page(
-          account: const AccountItem(
-            id: '1',
-            name: 'GitHub',
-            host: 'github.com',
-            username: 'a@b.com',
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Change-of-address notice'), findsNothing);
 
     await tester.pumpWidget(
       _wrap(
@@ -155,8 +144,115 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Change-of-address notice'), findsNothing);
+    expect(find.text('Shared playbook'), findsNothing);
+    expect(find.text('This is the whole note. Nothing else is included.'), findsNothing);
     final happenedY = tester.getTopLeft(find.text('What happened?')).dy;
-    final noticeY = tester.getTopLeft(find.text('Change-of-address notice')).dy;
-    expect(happenedY, lessThan(noticeY));
+    final helpY = tester.getTopLeft(find.text('Help the next person')).dy;
+    expect(happenedY, lessThan(helpY));
+  });
+
+  testWidgets('vault actions are labeled as recommended, copy, then last resort',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        AccountPage(
+          account: const AccountItem(
+            id: '1',
+            name: 'NYT Cooking',
+            host: 'nytimes.com',
+            username: 'a@b.com',
+            outcome: Outcome.changed,
+          ),
+          editable: true,
+          onBack: () {},
+          onChanged: (_) {},
+          newEmail: 'sgf36@spencerfields.com',
+          vaultKeepers: const [
+            VaultKeeperChoice(
+              id: VaultConnectorId.onePassword,
+              titleKey: 'vaultKeeperOnePassword',
+              writeKind: VaultWriteKind.direct,
+              directAvailable: true,
+              supportsInventory: true,
+              linkState: VaultLinkState.ready,
+            ),
+          ],
+          selectedVaultKeeper: VaultConnectorId.onePassword,
+          onSelectVaultKeeper: (_) {},
+          onUpdateInVault: () async {},
+          onCreateVaultImport: () async {},
+          onExportVaultUpdates: () async {},
+          onRecheckVaultLink: () async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Save the new email in your password manager'), findsOneWidget);
+    expect(find.text('Recommended'), findsOneWidget);
+    expect(find.text('Write the new email in 1Password'), findsOneWidget);
+    expect(find.text('If a live update isn’t available'), findsOneWidget);
+    expect(find.text('Make a CSV to import into your password manager'), findsOneWidget);
+    expect(find.text('Or paste it yourself'), findsOneWidget);
+    expect(find.text('Copy the new email'), findsOneWidget);
+    expect(find.text('Copy old and new together'), findsOneWidget);
+    expect(find.text('Copy old → new'), findsNothing);
+    expect(find.text('Last resort — not an import file'), findsOneWidget);
+    expect(find.textContaining('Checking'), findsNothing);
+    expect(find.text('Recheck connection'), findsNothing);
+  });
+
+  testWidgets('recommended write shows a spinner instead of a grey button',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        AccountPage(
+          account: const AccountItem(
+            id: '1',
+            name: 'NYT Cooking',
+            host: 'nytimes.com',
+            username: 'a@b.com',
+            outcome: Outcome.changed,
+          ),
+          editable: true,
+          onBack: () {},
+          onChanged: (_) {},
+          newEmail: 'sgf36@spencerfields.com',
+          vaultKeepers: const [
+            VaultKeeperChoice(
+              id: VaultConnectorId.onePassword,
+              titleKey: 'vaultKeeperOnePassword',
+              writeKind: VaultWriteKind.direct,
+              directAvailable: true,
+              supportsInventory: true,
+              linkState: VaultLinkState.ready,
+            ),
+          ],
+          selectedVaultKeeper: VaultConnectorId.onePassword,
+          onSelectVaultKeeper: (_) {},
+          onUpdateInVault: () async {},
+          vaultUpdateBusy: true,
+          onCreateVaultImport: () async {},
+          onExportVaultUpdates: () async {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Writing the new email in 1Password…'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const Key('vault-write-direct')), findsNothing);
+    expect(find.text('Write the new email in 1Password'), findsNothing);
   });
 }

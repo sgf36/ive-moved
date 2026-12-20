@@ -534,23 +534,57 @@ class _VaultExportCoach extends StatelessWidget {
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (canDirect)
-            FilledButton(
-              onPressed: busy ? null : () => onUpdateInVault!(),
-              child: Text(
-                busy
-                    ? l10n.vaultUpdateDirectBusy(keeperTitle)
-                    : '${l10n.vaultUpdateDirect(keeperTitle)} ($count)',
+          if (canDirect) ...[
+            Text(l10n.vaultUpdateRecommended, style: Imoved.label),
+            const SizedBox(height: 8),
+            if (busy)
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Imoved.ink,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.vaultUpdateDirectBusy(keeperTitle),
+                      style: Imoved.body,
+                    ),
+                  ),
+                ],
+              )
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  onPressed: () => onUpdateInVault!(),
+                  child: Text(
+                    '${l10n.vaultUpdateDirect(keeperTitle)} ($count)',
+                  ),
+                ),
               ),
-            ),
+          ],
           if (pendingUpdates && onCreateImport != null) ...[
-            if (canDirect) const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            Text(
+              canDirect
+                  ? l10n.vaultUpdateIfUnavailable
+                  : l10n.vaultUpdateRecommended,
+              style: Imoved.label,
+            ),
+            const SizedBox(height: 8),
             OutlinedButton(
               onPressed: busy ? null : () => onCreateImport!(),
               child: Text(l10n.vaultImportReady),
             ),
           ],
           if (pendingUpdates && onExportChecklist != null) ...[
+            const SizedBox(height: 12),
+            Text(l10n.vaultUpdateLastResortLabel, style: Imoved.label),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => onExportChecklist!(),

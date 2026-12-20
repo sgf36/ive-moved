@@ -39,9 +39,13 @@ const englishStrings = <String, String>{
   'guideLoginStep4Body':
       'If a password manager is connected, I’ve Moved writes the new email back through that connection after you record the change. Otherwise create an import-ready CSV, or copy the new email and edit the login yourself. Never import the no-password checklist.',
   'youAreHere': 'You are here',
-  'vaultUpdateTitle': 'Update your password manager',
+  'vaultUpdateTitle': 'Save the new email in your password manager',
   'vaultUpdateBody':
-      'A connected password manager is updated as you record each change. You can also update matching logins in one click. Dashlane and browser vaults use the import-ready CSV path. Do not empty your vault first. Passwords are never stored in I’ve Moved.',
+      'This writes the new address over the old username. Passwords stay in your password manager — I’ve Moved never stores them. Use one of the actions below, not all of them.',
+  'vaultUpdateRecommended': 'Recommended',
+  'vaultUpdateIfUnavailable': 'If a live update isn’t available',
+  'vaultUpdatePasteYourself': 'Or paste it yourself',
+  'vaultUpdateLastResortLabel': 'Last resort — not an import file',
   'vaultConnectTitle': 'Connect your password manager',
   'vaultConnectBody':
       'Set this up in Settings. Pick your keeper, install its CLI if needed, unlock / sign in, then Recheck. A live connection fills your login list and writes the new email back after each change. Passwords are never stored in I’ve Moved.',
@@ -63,12 +67,12 @@ const englishStrings = <String, String>{
   'vaultKeeperProtonPass': 'Proton Pass',
   'vaultKeeperKeeper': 'Keeper',
   'vaultKeeperGenericCsv': 'Other (CSV export)',
-  'vaultUpdateDirect': 'Update matching logins in {keeper}',
-  'vaultUpdateDirectBusy': 'Updating {keeper}…',
+  'vaultUpdateDirect': 'Write the new email in {keeper}',
+  'vaultUpdateDirectBusy': 'Writing the new email in {keeper}…',
   'vaultUpdateDirectDone':
       'Updated {updated} {keeper} login(s). Skipped {skipped}.',
-  'vaultUpdateIn1Password': 'Update matching logins in 1Password',
-  'vaultUpdateIn1PasswordBusy': 'Updating 1Password…',
+  'vaultUpdateIn1Password': 'Write the new email in 1Password',
+  'vaultUpdateIn1PasswordBusy': 'Writing the new email in 1Password…',
   'vaultUpdateIn1PasswordDone':
       'Updated {updated} 1Password login(s). Skipped {skipped}.',
   'vaultOpCliMissing':
@@ -79,22 +83,23 @@ const englishStrings = <String, String>{
       'Could not update the password manager. Check that the CLI is unlocked and try again.',
   'vaultNeedDatabase':
       'KeePassXC needs IM_KEEPASSXC_DB set to your .kdbx path (and IM_KEEPASSXC_PASSWORD, or use the import-ready CSV path).',
-  'vaultImportReady': 'Create import-ready vault CSV…',
-  'vaultImportReadyTitle': 'Create import-ready vault CSV',
+  'vaultImportReady': 'Make a CSV to import into your password manager',
+  'vaultImportReadyTitle': 'Make a CSV to import into your password manager',
   'vaultImportReadyBody':
       'Next you’ll pick your password manager’s full CSV export (the one that includes passwords). I’ve Moved will rewrite only matching usernames to your new email, leave passwords alone, and ask where to save the result. Passwords are not kept in I’ve Moved. When you import, use merge/update. Do not delete your vault and replace it unless you have verified the new file still has your passwords.',
-  'vaultImportReadyConfirm': 'Choose vault export…',
+  'vaultImportReadyConfirm': 'Choose your password manager’s export',
   'vaultImportReadyCancel': 'Cancel',
-  'vaultChecklistFallback': 'Export no-password checklist (not for import)',
+  'vaultChecklistFallback':
+      'Save a reminder list — no passwords, do not import',
   'vaultExportWarningTitle': 'Checklist only — do not import',
   'vaultExportWarningBody':
-      'This checklist has no passwords. Importing it, or deleting your vault to replace it with this file, would destroy saved passwords. Prefer “Create import-ready vault CSV” with your full export instead.',
+      'This reminder list has no passwords. Importing it, or deleting your vault to replace it with this file, would destroy saved passwords. Prefer “Make a CSV to import into your password manager” with your full export instead.',
   'vaultExportConfirm': 'I understand — export checklist only',
   'vaultExportCancel': 'Cancel',
-  'copyNewEmail': 'Copy new email',
-  'copyOldToNew': 'Copy old → new',
+  'copyNewEmail': 'Copy the new email',
+  'copyOldToNew': 'Copy old and new together',
   'newEmailCopied': 'New email copied',
-  'oldToNewCopied': 'Old → new copied',
+  'oldToNewCopied': 'Old and new copied',
   'exportVaultUpdates': 'Export checklist (do not import)',
   'vaultExportSaved': 'Saved checklist. Do not import it into your password manager.',
   'vaultImportSaved':
@@ -129,8 +134,8 @@ const englishStrings = <String, String>{
   'vaultCredentialsRef': 'Ref: {ref}',
   'vaultLinkInstallCli': 'Install CLI…',
   'vaultLinkUnlock': 'Open unlock / sign-in…',
-  'vaultLinkRecheck': 'Recheck connection',
-  'vaultLinkRecheckBusy': 'Checking…',
+  'vaultLinkRecheck': 'Check the connection again',
+  'vaultLinkRecheckBusy': 'Checking the connection…',
   'vaultLinkReadyShort': 'ready',
   'vaultLinkMissingShort': 'install CLI',
   'vaultLinkUnlockShort': 'unlock',
@@ -232,9 +237,9 @@ const englishStrings = <String, String>{
   'railProgressComplete': 'All done',
   'allAccounts': 'All accounts',
   'whatHappened': 'What happened?',
-  'theWayThrough': 'The way through',
+  'theWayThrough': 'Help the next person',
   'theWayThroughBody':
-      'Optional. These are the labels the next person will be shown, in order.',
+      'Optional. If you remember the page and the buttons you clicked, add them so the next person sees those steps. Your email is not included.',
   'addAStep': 'Add a step',
   'addStepHint': 'A button or heading on the page',
   'addStep': 'Add step',
@@ -242,7 +247,7 @@ const englishStrings = <String, String>{
   'pathNeedsSlash': 'The path needs to start with /.',
   'pathNoQuery': 'Use only the path, with no query or address.',
   'playbookIntro':
-      'When you record what happened, those steps go into the shared playbook. The note will not include your name or address.',
+      'When you record the result, this site is saved so other copies of I\'ve Moved can show how the change was done. Your email is not included.',
   'sharedPlaybook': 'Shared playbook',
   'wholeNote': 'This is the whole note. Nothing else is included.',
   'host': 'Host',
