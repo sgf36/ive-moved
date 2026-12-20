@@ -21,6 +21,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from review_notes import microsoft_notes
+
 try:
     import win32cred
 except ImportError:  # pragma: no cover
@@ -277,9 +279,6 @@ def main() -> int:
         )
     sub["applicationPackages"] = packages
 
-    privacy = meta.get("privacyPolicyUrl") or next(iter(listings.values()))[
-        "privacyPolicyUrl"
-    ]
     sub["applicationCategory"] = meta.get("applicationCategory", "Productivity")
     sub["pricing"] = {
         "trialPeriod": "NoFreeTrial",
@@ -290,7 +289,7 @@ def main() -> int:
     }
     sub["visibility"] = "Public"
     sub["targetPublishMode"] = "Immediate"
-    sub["hasExternalInAppProducts"] = True
+    sub["hasExternalInAppProducts"] = False
     sub["allowTargetFutureDeviceFamilies"] = {
         "Desktop": True,
         "Mobile": False,
@@ -298,11 +297,7 @@ def main() -> int:
         "Holographic": False,
     }
     sub["allowMicrosoftDecideAppAvailabilityToFutureDeviceFamilies"] = True
-    sub["notesForCertification"] = (
-        "I've Moved is a guided email-migration utility. Mail stays on device. "
-        "Paid guided run is a durable Store add-on (IveMovedInAppPurchase). "
-        "OAuth uses loopback PKCE. Privacy: " + privacy
-    )
+    sub["notesForCertification"] = microsoft_notes()
 
     listing_payload: dict[str, dict] = {}
     upload_files: list[tuple[str, Path]] = [(msix_name, msix)]

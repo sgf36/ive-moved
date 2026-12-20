@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from submit_app import APP_ID, Client, OUT_DIR, get_token
+from review_notes import microsoft_notes
 
 ROOT = Path(__file__).resolve().parent
 MSIX = ROOT / "store_app" / "IveMoved.msix"
@@ -218,7 +219,8 @@ def prepare_submission(sub: dict, listing_payload: dict, privacy: str) -> None:
     sub["visibility"] = "Public"
     sub["targetPublishMode"] = "Immediate"
     sub["applicationCategory"] = "Productivity"
-    sub["hasExternalInAppProducts"] = True
+    # Microsoft Store add-on only. True forces a dashboard questionnaire the API cannot complete.
+    sub["hasExternalInAppProducts"] = False
     sub["enterpriseLicensing"] = "Online"
     sub["hardwarePreferences"] = ["Touch", "Keyboard", "Mouse"]
     sub["automaticBackupEnabled"] = True
@@ -244,14 +246,7 @@ def prepare_submission(sub: dict, listing_payload: dict, privacy: str) -> None:
             "kinectDataForExternal": "Disabled",
         }
     ]
-    sub["notesForCertification"] = (
-        "I've Moved is a guided email-migration utility. Mail stays on device. "
-        "Paid guided run is a durable Store add-on (IveMovedInAppPurchase). "
-        "The package is Windows.Desktop, including touchscreen PCs and Windows "
-        "tablets (Surface). iPad is a separate App Store iOS binary; Android "
-        "tablets are a separate Play package. OAuth on this Windows package "
-        "uses loopback PKCE. Privacy: " + privacy
-    )
+    sub["notesForCertification"] = microsoft_notes()
     sub["pricing"] = {
         "trialPeriod": "NoFreeTrial",
         "marketSpecificPricings": {code: "NotAvailable" for code in SANCTIONED_MARKETS},
@@ -317,7 +312,6 @@ def main() -> int:
     if not MSIX.is_file():
         raise SystemExit(f"MSIX missing: {MSIX}. Rebuild it before certifying.")
     files = [(MSIX.name, MSIX), *files]
-    privacy = meta.get("privacyPolicyUrl") or listings["en-us"]["privacyPolicyUrl"]
     log(f"Prepared {len(locales)} locales, {len(files)} zip entries, MSIX {MSIX.stat().st_size} bytes")
     if args.dry_run:
         return 0

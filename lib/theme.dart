@@ -27,30 +27,38 @@ abstract final class Imoved {
   static bool get ipadShell =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
+  /// Android phones and tablets. Wide windows keep the tablet rail.
+  static bool get androidShell =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   /// SF Pro + Apple-leaning chrome on Mac and iPad.
   static bool get appleShell => macShell || ipadShell;
+
+  /// iPad and Android tablets share the wider split-view measure.
+  static bool get tabletShell => ipadShell || androidShell;
 
   /// Room for the traffic lights when the titlebar overlays the sidebar.
   static const macTitlebarInset = 36.0;
 
   /// iPad landscape is ~1366×1024 pt (12.9″ @2x). Sidebar a touch wider
   /// than phone-density Windows chrome — closer to Things / Craft on iPad.
+  /// Android tablets use the same rail; phones stay on the compact drawer.
   static double get sidebarWidth =>
-      ipadShell ? 268.0 : (macShell ? 248.0 : 236.0);
+      tabletShell ? 268.0 : (macShell ? 248.0 : 236.0);
 
   static double get railRowMin => macShell ? 32.0 : minTap;
 
   /// Walkthrough inspector width (Notion / Things secondary column).
-  static double get guideWidth => ipadShell ? 400.0 : 360.0;
+  static double get guideWidth => tabletShell ? 400.0 : 360.0;
 
   /// Start / mailbox two-column once the content pane is this wide.
   static const splitContent = 720.0;
 
-  /// Keep form columns readable on a wide iPad content pane.
-  static double get readableColumn => ipadShell ? 560.0 : 640.0;
+  /// Keep form columns readable on a wide iPad or Android tablet pane.
+  static double get readableColumn => tabletShell ? 560.0 : 640.0;
 
   static BoxConstraints pane({required double windows, double mac = 680}) {
-    if (ipadShell) return BoxConstraints(maxWidth: readableColumn);
+    if (tabletShell) return BoxConstraints(maxWidth: readableColumn);
     return BoxConstraints(maxWidth: macShell ? mac : windows);
   }
 

@@ -34,8 +34,9 @@ String? screenshotStageFromEnvironment() {
   return raw;
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await prepareIveMovedDataDir();
   OAuthCallback.ensureInitialized();
   final stage = screenshotStageFromEnvironment();
   runApp(

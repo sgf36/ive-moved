@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from review_notes import mac_notes
 
 APP = "6848817079"
 VERSION = "6b86d15e-5551-43cf-afc1-e21d69828b8b"
@@ -70,16 +74,7 @@ REVIEW = {
     "contactEmail": "Apps@spencerfields.com",
     "contactPhone": "+44 20 8132 5790",
     "demoAccountRequired": False,
-    "notes": (
-        "I've Moved is a Mac App Store guided email-migration utility. "
-        "Connecting a mailbox and viewing an inventory of senders is free. "
-        "The in-app purchase com.ivemoved.app.run unlocks a 90-day guided run "
-        "for one old address: open change-email pages, track outcomes, and "
-        "draft notices the user approves. The app does not log into banks, "
-        "does not change passwords unattended, and does not send mail without "
-        "explicit consent. AI is bring-your-own-key. Sandbox: no demo account "
-        "is required to see the free inventory path."
-    ),
+    "notes": mac_notes(),
 }
 
 _tok = {"v": None, "exp": 0}

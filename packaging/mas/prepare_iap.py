@@ -16,16 +16,16 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from review_notes import iap_review_note
+
 APP = "6848817079"
 PRODUCT_ID = "com.ivemoved.app.run"
 REF_NAME = "I've Moved guided run"
 DISPLAY_NAME = "I've Moved — guided run"
 DISPLAY_DESC = "90-day guided run for one old email address."
 OFFER_NAME = "Spencer self-use"
-REVIEW_NOTE = (
-    "Unlocks a 90-day guided email-migration run for one old address. "
-    "Connecting a mailbox and viewing inventory stay free."
-)
+REVIEW_NOTE = iap_review_note()
 
 BASE = "https://api.appstoreconnect.apple.com"
 KEY_PATH = Path(

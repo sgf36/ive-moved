@@ -143,7 +143,7 @@ class FilePurchaseService implements PurchaseService {
     return directory;
   }
 
-  File _file(Directory folder) => File('${folder.path}\\entitlements.json');
+  File _file(Directory folder) => iveMovedDataFile(folder, 'entitlements.json');
 
   Future<bool> _refreshAvailability() async {
     if (_productId.isEmpty) {

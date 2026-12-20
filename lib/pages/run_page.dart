@@ -631,9 +631,11 @@ class _NextStepPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                l10n.whatNextTitle,
-                style: Imoved.title.copyWith(fontSize: 20),
+              Expanded(
+                child: Text(
+                  l10n.whatNextTitle,
+                  style: Imoved.title.copyWith(fontSize: 20),
+                ),
               ),
             ],
           ),

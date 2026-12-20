@@ -44,6 +44,16 @@ void main() {
     expect(Imoved.pane(windows: 520).maxWidth, 520);
   });
 
+  test('Android tablets use the wide split-view measure', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(Imoved.androidShell, isTrue);
+    expect(Imoved.tabletShell, isTrue);
+    expect(Imoved.sidebarWidth, 268);
+    expect(Imoved.guideWidth, 400);
+    expect(Imoved.pane(windows: 520).maxWidth, 560);
+  });
+
   testWidgets('Mac first-run uses the sidebar, not a centred column', (
     tester,
   ) async {

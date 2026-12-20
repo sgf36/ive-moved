@@ -71,7 +71,8 @@ class MemoryAiKeyStore implements AiKeyStore {
 }
 
 class FileAiKeyStore implements AiKeyStore {
-  FileAiKeyStore({this._directory});
+  FileAiKeyStore({Directory? directory})
+      : _directory = directory; // ignore: prefer_initializing_formals
 
   final Directory? _directory;
 
@@ -81,7 +82,7 @@ class FileAiKeyStore implements AiKeyStore {
     return directory;
   }
 
-  File _file(Directory folder) => File('${folder.path}\\ai-settings.json');
+  File _file(Directory folder) => iveMovedDataFile(folder, 'ai-settings.json');
 
   @override
   Future<AiSettings> load() async {

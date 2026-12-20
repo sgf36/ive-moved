@@ -131,7 +131,8 @@ class MemoryMailTokenStore implements MailTokenStore {
 
 /// Tokens live in mail-tokens.json — never in moves.json or the playbook.
 class FileMailTokenStore implements MailTokenStore {
-  FileMailTokenStore({this._directory});
+  FileMailTokenStore({Directory? directory})
+      : _directory = directory; // ignore: prefer_initializing_formals
 
   final Directory? _directory;
 
@@ -141,7 +142,7 @@ class FileMailTokenStore implements MailTokenStore {
     return directory;
   }
 
-  File _file(Directory folder) => File('${folder.path}\\mail-tokens.json');
+  File _file(Directory folder) => iveMovedDataFile(folder, 'mail-tokens.json');
 
   Future<Map<String, MailTokens>> _readMap() async {
     final file = _file(await _folder());

@@ -16,6 +16,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from review_notes import ios_notes
+
 APP = "6848817079"
 # IOS platform version 1.0 on the same ASC record as Mac.
 VERSION = "3bb86d17-0c54-4bad-9d3d-513060eaf64b"
@@ -47,17 +50,7 @@ REVIEW = {
     "contactEmail": "Apps@spencerfields.com",
     "contactPhone": "+44 20 8132 5790",
     "demoAccountRequired": False,
-    "notes": (
-        "I've Moved is an iPad App Store guided email-migration utility "
-        "(iPad only; TARGETED_DEVICE_FAMILY=2). Connecting a mailbox and "
-        "viewing an inventory of senders is free. The in-app purchase "
-        "com.ivemoved.app.run unlocks a 90-day guided run for one old "
-        "address: open change-email pages, track outcomes, and draft "
-        "notices the user approves. The app does not log into banks, "
-        "does not change passwords unattended, and does not send mail "
-        "without explicit consent. AI is bring-your-own-key. Sandbox: no "
-        "demo account is required to see the free inventory path."
-    ),
+    "notes": ios_notes(),
 }
 
 _tok = {"v": None, "exp": 0}

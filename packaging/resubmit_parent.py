@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -63,7 +64,6 @@ def english_listings() -> tuple[dict, list[tuple[str, Path]], str]:
         "supportContact", "Apps@spencerfields.com"
     )
     base["websiteUrl"] = "https://ivemoved.spencerfields.com"
-    files = [(ICON_NAME, ICON), *files]
     return payload, files, privacy
 
 
@@ -76,9 +76,17 @@ def main() -> int:
         raise SystemExit(f"MSIX missing: {MSIX}")
     if not ICON.is_file():
         raise SystemExit(f"Store icon missing: {ICON}")
+    if not os.environ.get("COMETAPI_REVIEW_KEY", "").strip():
+        raise SystemExit("COMETAPI_REVIEW_KEY is required so certification notes include the review key")
 
     listing_payload, listing_files, privacy = english_listings()
-    zip_files = [(MSIX.name, MSIX), *listing_files]
+    zip_files = []
+    seen: set[str] = set()
+    for name, path in [(MSIX.name, MSIX), *listing_files]:
+        if name in seen:
+            continue
+        seen.add(name)
+        zip_files.append((name, path))
     log(f"MSIX {MSIX} ({MSIX.stat().st_size} bytes), {len(zip_files)} zip entries")
 
     log("Requesting Partner Center token...")
@@ -94,7 +102,12 @@ def main() -> int:
     state = str(sub.get("status") or "")
     log(f"  status={state} packages={len(sub.get('applicationPackages') or [])} listings={len(sub.get('listings') or {})}")
 
-    locked = state == "CommitFailed" or (
+    locked = state in (
+        "CommitFailed",
+        "PreProcessing",
+        "Certification",
+        "Canceled",
+    ) or (
         "Failed" in state and state != "CertificationFailed"
     )
     if locked:

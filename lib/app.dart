@@ -1349,7 +1349,12 @@ class _IveMovedAppState extends State<IveMovedApp> {
   }
 
   Future<void> _startFresh() async {
-    await _store.save(const []);
+    try {
+      await _store.save(const []);
+    } catch (_) {
+      // Keep the error screen. A failed write used to look like a dead button.
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _loadError = false;

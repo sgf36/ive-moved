@@ -374,7 +374,8 @@ class BackToAccounts extends StatelessWidget {
 }
 
 /// Wide window: work on the left, walkthrough as a right-hand inspector.
-/// Below [Imoved.splitContent] it stacks (work, then guide) for tablets.
+/// Stacks when the content pane is below [Imoved.splitContent], or when the
+/// inspector would leave the work column narrower than 360px.
 class WorkspaceWithGuide extends StatelessWidget {
   const WorkspaceWithGuide({
     super.key,
@@ -392,13 +393,18 @@ class WorkspaceWithGuide extends StatelessWidget {
     final inspector = guideWidth ?? Imoved.guideWidth;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= Imoved.splitContent;
+        final gap = Imoved.ipadShell ? 40.0 : 32.0;
+        // Keep a usable work column. 720px of leftover width would stack
+        // the 1240 Partner Center window; 360px still fits account rows.
+        const minWorkspace = 360.0;
+        final wide = constraints.maxWidth >= Imoved.splitContent &&
+            constraints.maxWidth >= inspector + gap + minWorkspace;
         if (wide) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: workspace),
-              SizedBox(width: Imoved.ipadShell ? 40 : 32),
+              SizedBox(width: gap),
               SizedBox(width: inspector, child: guide),
             ],
           );

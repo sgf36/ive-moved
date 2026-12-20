@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:ive_moved/models.dart';
+import 'package:path_provider/path_provider.dart';
 
 class StoreException implements Exception {
   const StoreException(this.code);
@@ -54,19 +55,101 @@ class MemoryStore implements RunStore {
   }
 }
 
-/// App data folder. Override with [IM_STORE_DIR] for Store screenshots /
-/// isolated QA so the real `%APPDATA%\IveMoved` profile is never opened.
+/// Cached Application Support path from [prepareIveMovedDataDir].
+String? _preparedSupportDir;
+
+/// Last prepared Apple/Android support path. Tests only.
+String? get preparedIveMovedSupportDir => _preparedSupportDir;
+
+/// Join a file onto the app data folder with the host separator.
+///
+/// A hardcoded `\` is a directory separator on Windows and a literal filename
+/// character on iPad, Mac, and Android.
+File iveMovedDataFile(Directory folder, String name) =>
+    File('${folder.path}${Platform.pathSeparator}$name');
+
+Future<String?> _readPreparedDir(Future<String> Function() getter) async {
+  try {
+    final path = (await getter()).trim();
+    return path.isEmpty ? null : path;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Resolve the platform data folder before the first store read.
+///
+/// Windows keeps `%APPDATA%\IveMoved`. Apple and Android use Application
+/// Support, which is inside the app sandbox. If that call fails, Documents is
+/// tried next. Apple can still fall back to HOME. Call from [main] after
+/// `WidgetsFlutterBinding.ensureInitialized`.
+Future<void> prepareIveMovedDataDir({
+  Future<String> Function()? supportDir,
+  Future<String> Function()? documentsDir,
+}) async {
+  // Production Windows keeps APPDATA and never asks path_provider.
+  // Tests may still inject getters on this PC.
+  if (Platform.isWindows && supportDir == null && documentsDir == null) {
+    return;
+  }
+  final support = supportDir ??
+      () async => (await getApplicationSupportDirectory()).path;
+  final documents = documentsDir ??
+      () async => (await getApplicationDocumentsDirectory()).path;
+  _preparedSupportDir =
+      await _readPreparedDir(support) ?? await _readPreparedDir(documents);
+}
+
+/// Pure path choice so tests can prove iPad / Mac / Android never use APPDATA.
+String defaultIveMovedDataPath({
+  required String operatingSystem,
+  required Map<String, String> environment,
+  String? supportDir,
+}) {
+  final override = environment['IM_STORE_DIR']?.trim();
+  if (override != null && override.isNotEmpty) return override;
+
+  final sep = operatingSystem == 'windows' ? r'\' : '/';
+  if (operatingSystem == 'windows') {
+    final appData = environment['APPDATA']?.trim() ?? '';
+    if (appData.isEmpty) {
+      throw const StoreException('no_data_dir');
+    }
+    return '$appData${sep}IveMoved';
+  }
+
+  final support = supportDir?.trim() ?? '';
+  if (support.isNotEmpty) {
+    return '$support${sep}IveMoved';
+  }
+
+  if (operatingSystem == 'macos' || operatingSystem == 'ios') {
+    final home = environment['HOME']?.trim() ?? '';
+    if (home.isEmpty) {
+      throw const StoreException('no_data_dir');
+    }
+    return '$home${sep}Library${sep}Application Support${sep}IveMoved';
+  }
+
+  throw const StoreException('no_data_dir');
+}
+
+/// App data folder. Override with [directory] or `IM_STORE_DIR` for Store
+/// screenshots / isolated QA so the real profile is never opened.
 Directory resolveIveMovedDataDir([Directory? override]) {
   if (override != null) return override;
-  final raw = Platform.environment['IM_STORE_DIR']?.trim();
-  if (raw != null && raw.isNotEmpty) {
-    return Directory(raw);
-  }
-  return Directory('${Platform.environment['APPDATA']}\\IveMoved');
+  return Directory(
+    defaultIveMovedDataPath(
+      operatingSystem: Platform.operatingSystem,
+      environment: Platform.environment,
+      supportDir: _preparedSupportDir,
+    ),
+  );
 }
 
 class FileRunStore implements RunStore {
-  FileRunStore({this._directory});
+  FileRunStore({Directory? directory})
+      : _directory = directory; // ignore: prefer_initializing_formals
 
   final Directory? _directory;
 
@@ -78,7 +161,7 @@ class FileRunStore implements RunStore {
 
   @override
   Future<List<MigrationRun>> load() async {
-    final file = File('${(await _folder()).path}\\moves.json');
+    final file = iveMovedDataFile(await _folder(), 'moves.json');
     if (!file.existsSync()) return [];
     try {
       return decodeMoves(await file.readAsString());
@@ -91,12 +174,12 @@ class FileRunStore implements RunStore {
 
   @override
   Future<void> save(List<MigrationRun> runs) async {
-    final file = File('${(await _folder()).path}\\moves.json');
+    final file = iveMovedDataFile(await _folder(), 'moves.json');
     await file.writeAsString(encodeMoves(runs));
   }
 
   File _outboxFile(Directory folder) =>
-      File('${folder.path}\\playbook-outbox.json');
+      iveMovedDataFile(folder, 'playbook-outbox.json');
 
   Future<List<Map<String, Object>>> _readOutbox(File file) async {
     final cards = <Map<String, Object>>[];

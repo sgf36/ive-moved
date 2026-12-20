@@ -34,7 +34,7 @@ const englishStrings = <String, String>{
       'In that site’s account or email settings, replace the old address with your new one. Confirm any messages they send.',
   'guideLoginStep3Title': 'Record the result here',
   'guideLoginStep3Body':
-      'Pick what happened below (changed, both inboxes, needs support, or cannot change). That keeps your progress on this computer.',
+      'Pick what happened below (changed, both inboxes, needs support, or cannot change). That keeps your progress on this device.',
   'guideLoginStep4Title': 'Update the vault entry',
   'guideLoginStep4Body':
       'If a password manager is connected, I’ve Moved writes the new email back through that connection after you record the change. Otherwise create an import-ready CSV, or copy the new email and edit the login yourself. Never import the no-password checklist.',
@@ -173,7 +173,7 @@ const englishStrings = <String, String>{
   'startFresh': 'Start fresh',
   'removeMoveTitle': 'Remove this move?',
   'removeMoveBody':
-      'The account list on this computer is deleted. Nothing has been shared.',
+      'The account list on this device is deleted. Nothing has been shared.',
   'keepIt': 'Keep it',
   'remove': 'Remove',
   'removeThisMove': 'Remove this move',
@@ -260,11 +260,11 @@ const englishStrings = <String, String>{
   'fixPathBeforeSave':
       'Fix the path before saving. It can only be the page on this site.',
   'runClosedPlaybook': 'This run can no longer add to the playbook.',
-  'savedOnComputer': 'Saved on this computer.',
+  'savedOnComputer': 'Saved on this device.',
   'saveForPlaybook': 'Save for the shared playbook',
   'updateSavedNote': 'Update the saved note',
   'sharingNotConnected':
-      "Sharing with other copies of I've Moved is not connected yet, so this stays on this computer.",
+      "Sharing with other copies of I've Moved is not connected yet, so this stays on this device.",
   'guidedChanges': 'Guided changes',
   'guidedChangesBody':
       'Working through the accounts on {domain} is one purchase for this address.',
@@ -304,10 +304,10 @@ const englishStrings = <String, String>{
   'modelOptional': 'Model (optional)',
   'saveAiSettings': 'Save',
   'aiKeyKeptNote':
-      'Your key stays on this computer. Ordinary API keys are often kept by the provider for abuse monitoring, commonly about 30 days, unless that customer has zero-retention.',
+      'Your key stays on this device. Ordinary API keys are often kept by the provider for abuse monitoring, commonly about 30 days, unless that customer has zero-retention.',
   'noAiKeyEnrollTitle': 'Don’t have a key yet?',
   'noAiKeyEnrollBody':
-      'An API key is a password from CometAPI. I’ve Moved keeps it on this computer and uses it only to suggest the next step. You do not need an OpenAI account.\n\nTheir public site is a developer catalogue. Skip the banners and model lists. On the signup page:\n1. Create an account with Google, GitHub, or email. No card needed to start.\n2. Open API Keys (it may say Tokens). Create a key and copy it.\n3. Paste it above and Save.',
+      'An API key is a password from CometAPI. I’ve Moved keeps it on this device and uses it only to suggest the next step. You do not need an OpenAI account.\n\nTheir public site is a developer catalogue. Skip the banners and model lists. On the signup page:\n1. Create an account with Google, GitHub, or email. No card needed to start.\n2. Open API Keys (it may say Tokens). Create a key and copy it.\n3. Paste it above and Save.',
   'noAiKeyEnrollOpen': 'Open CometAPI signup',
   'aggregatorAffiliateNote':
       'You pay {provider}, not I’ve Moved. Signing up through this link may earn Spencer Fields Software a commission. {provider} can show us the email on that billed account, amounts paid to them, and whether the referral is active. I’ve Moved never receives your API key.',
@@ -319,7 +319,7 @@ const englishStrings = <String, String>{
   'backToApp': 'Back',
   'connectMailbox': 'Connect a mailbox',
   'connectMailboxBody':
-      'This is optional step 3. Connect the address you are leaving so I’ve Moved can inventory recent senders and, with your consent, set an auto-reply. Prefer Outlook Desktop import when work/school Microsoft blocks OAuth. Mail stays on this computer.',
+      'This is optional step 3. Connect the address you are leaving so I’ve Moved can inventory recent senders and, with your consent, set an auto-reply. Prefer Outlook Desktop import when work/school Microsoft blocks OAuth. Mail stays on this device.',
   'multipleMailboxesNote':
       'You can link more than one inbox — including several on the same provider or domain.',
   'addAnotherMailbox': 'Add another',
@@ -330,7 +330,7 @@ const englishStrings = <String, String>{
   'connect': 'Connect',
   'disconnect': 'Disconnect',
   'icloudYahooNote':
-      "When a provider has no OAuth mail API, I've Moved uses IMAP with an app-specific password. The password stays on this computer.",
+      "When a provider has no OAuth mail API, I've Moved uses IMAP with an app-specific password. The password stays on this device.",
   'icloudMailbox': 'iCloud Mail',
   'yahooMailbox': 'Yahoo Mail',
   'aolMailbox': 'AOL Mail',
@@ -350,13 +350,13 @@ const englishStrings = <String, String>{
   'adminConsentBody':
       'Many employers and universities block unverified apps from reading mail until IT approves them. On the Microsoft “Approval required” page, paste the justification below and request approval, then Connect again after IT says yes. On Windows, Import from Outlook Desktop can inventory senders if classic Outlook already has that mailbox. IMAP usually fails on those accounts once two-step login is on. Or go back and paste a CSV.',
   'adminConsentJustification':
-      'I’ve Moved Desktop inventories recent senders on my old mailbox so I can update account emails after I leave. It runs locally on my computer. Scopes: read basic mail, optional auto-reply / send. Please approve for my account.',
+      'I’ve Moved Desktop inventories recent senders on my old mailbox so I can update account emails after I leave. It runs locally on my device. Scopes: read basic mail, optional auto-reply / send. Please approve for my account.',
   'copyJustification': 'Copy justification for IT',
   'justificationCopied': 'Copied — paste it into the Microsoft approval form.',
   'useCsvInstead': 'Back — I’ll use CSV instead',
   'importFromOutlookDesktop': 'Import from Outlook Desktop',
   'outlookDesktopHelp':
-      'Reads recent Inbox senders from classic Outlook already signed in on this PC. Works when work/school OAuth needs IT approval. Requires classic Outlook (not the Store-only new Outlook). Mail stays on this computer.',
+      'Reads recent Inbox senders from classic Outlook already signed in on this PC. Works when work/school OAuth needs IT approval. Requires classic Outlook (not the Store-only new Outlook). Mail stays on this device.',
   'outlookDesktopNotWindows':
       'Outlook Desktop import is available on Windows only.',
   'outlookDesktopMissing':
@@ -385,7 +385,7 @@ const englishStrings = <String, String>{
   'purchaseNotConnected':
       'The store purchase is not connected yet. Development builds can open guided steps without a charge.',
   'purchaseViaStore':
-      'Payment goes through the store account on this computer.',
+      'Payment goes through the store account on this device.',
   'purchaseFailed': 'Purchase did not complete.',
   'openChangePage': 'Open change-email page',
   'draftNotice': 'Draft a notice',
@@ -427,7 +427,7 @@ const englishStrings = <String, String>{
   'mailboxActionsTitle': 'After you connect',
   'playbookSyncOk': "Shared with other copies of I've Moved.",
   'playbookSyncLocal':
-      "Sharing with other copies of I've Moved is not connected yet, so this stays on this computer.",
+      "Sharing with other copies of I've Moved is not connected yet, so this stays on this device.",
   'mailboxErrorNotConfigured': 'Mailbox OAuth is not configured yet.',
   'mailboxErrorTimeout':
       'Sign-in timed out. Keep I\'ve Moved open, then try Connect again.',

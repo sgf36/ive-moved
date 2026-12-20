@@ -32,7 +32,7 @@ class FileVaultPrefs implements VaultPrefsStore {
   Future<File> _file() async {
     final folder = resolveIveMovedDataDir(directory);
     await folder.create(recursive: true);
-    return File('${folder.path}\\vault-settings.json');
+    return iveMovedDataFile(folder, 'vault-settings.json');
   }
 
   @override

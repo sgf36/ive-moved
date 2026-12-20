@@ -33,6 +33,10 @@ import 'package:ive_moved/store.dart';
 /// Never paint iPad shots at 2732×2048 with DPR 1 — that is ~2× real iPad
 /// logical size and makes type/chrome look tiny (Things/Craft are ~1366 pt).
 ///
+/// Google Play (16:9 / 9:16, 24-bit PNG after flatten):
+///   phone 1080×1920 @3x, 7-inch 1920×1080 @1.5x, 10-inch 2560×1440 @2x
+///   set IM_SCREENSHOT_PLATFORM=android
+///
 /// Skipped during ordinary `flutter test` so CI unit runs stay fast.
 class _NoNetworkTransport implements AiTransport {
   @override
