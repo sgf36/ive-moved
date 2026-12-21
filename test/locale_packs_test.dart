@@ -31,6 +31,21 @@ const _keepEnglish = {
   'vaultLinkDetailBwSession',
   'fastmailMailbox',
   'gmxMailbox',
+  // People-notify surface (21 Dec 2026). English until a paid i18n pass.
+  'peopleWorkTitle',
+  'peopleSurfaceTitle',
+  'peopleSurfaceBody',
+  'peopleFind',
+  'peopleFromOutlook',
+  'peopleFinding',
+  'peopleFound',
+  'peopleNone',
+  'peopleNeedMailbox',
+  'peopleHigh',
+  'peopleNotify',
+  'peopleNotified',
+  'peopleCannotSend',
+  'peoplePreviewTo',
   // Short technical labels that often match English spelling.
   'host',
 };

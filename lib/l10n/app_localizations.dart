@@ -468,6 +468,23 @@ class AppLocalizations {
   String get draftNoticeNeedMailbox => _t('draftNoticeNeedMailbox');
   String get draftNoticeSent => _t('draftNoticeSent');
   String get draftNoticeSendFailed => _t('draftNoticeSendFailed');
+  String get peopleWorkTitle => _t('peopleWorkTitle');
+  String get peopleSurfaceTitle => _t('peopleSurfaceTitle');
+  String get peopleSurfaceBody => _t('peopleSurfaceBody');
+  String get peopleFind => _t('peopleFind');
+  String get peopleFromOutlook => _t('peopleFromOutlook');
+  String get peopleFinding => _t('peopleFinding');
+  String peopleFound(int count) =>
+      _t('peopleFound').replaceAll('{count}', '$count');
+  String get peopleNone => _t('peopleNone');
+  String get peopleNeedMailbox => _t('peopleNeedMailbox');
+  String get peopleHigh => _t('peopleHigh');
+  String get peopleNotify => _t('peopleNotify');
+  String get peopleNotified => _t('peopleNotified');
+  String get peopleCannotSend => _t('peopleCannotSend');
+  String peoplePreviewTo(String name, String email) => _t('peoplePreviewTo')
+      .replaceAll('{name}', name)
+      .replaceAll('{email}', email);
   String get setAutoReply => _t('setAutoReply');
   String get autoReplyTitle => _t('autoReplyTitle');
   String get autoReplyBody => _t('autoReplyBody');

@@ -2,6 +2,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:ive_moved/platform/host.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/mail/human_senders.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/priority.dart';
 import 'package:ive_moved/theme.dart';
@@ -46,6 +47,12 @@ class RunPage extends StatefulWidget {
     this.onPullFromVault,
     this.vaultPullBusy = false,
     this.onOpenSettings,
+    this.onFindPeople,
+    this.onFindPeopleFromOutlook,
+    this.onNotifyPerson,
+    this.peopleBusy = false,
+    this.peopleNote,
+    this.canSendNotices = false,
   });
 
   final MigrationRun run;
@@ -79,6 +86,12 @@ class RunPage extends StatefulWidget {
   final Future<void> Function()? onPullFromVault;
   final bool vaultPullBusy;
   final VoidCallback? onOpenSettings;
+  final Future<void> Function()? onFindPeople;
+  final Future<void> Function()? onFindPeopleFromOutlook;
+  final Future<void> Function(HumanSender person)? onNotifyPerson;
+  final bool peopleBusy;
+  final String? peopleNote;
+  final bool canSendNotices;
 
   Future<void> Function()? get _updateVault =>
       onUpdateInVault ?? onUpdateIn1Password;
@@ -88,9 +101,12 @@ class RunPage extends StatefulWidget {
   State<RunPage> createState() => _RunPageState();
 }
 
+enum _RunSurface { logins, people }
+
 class _RunPageState extends State<RunPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
+  var _surface = _RunSurface.logins;
 
   @override
   void initState() {
@@ -232,7 +248,26 @@ class _RunPageState extends State<RunPage>
       children: [
         header,
         const SizedBox(height: 24),
-        if (run.accounts.isEmpty)
+        _RunSurfaceSwitch(
+          surface: _surface,
+          loginCount: run.accounts.length,
+          peopleCount: run.people.length,
+          onSelect: (next) => setState(() => _surface = next),
+        ),
+        const SizedBox(height: 20),
+        if (_surface == _RunSurface.people)
+          _PeoplePanel(
+            people: run.people,
+            mailboxConnected: widget.mailboxConnected,
+            busy: widget.peopleBusy,
+            note: widget.peopleNote,
+            canSend: widget.canSendNotices,
+            onFind: widget.onFindPeople,
+            onFindFromOutlook: widget.onFindPeopleFromOutlook,
+            onOpenMailbox: widget.onOpenMailbox,
+            onNotify: widget.onNotifyPerson,
+          )
+        else if (run.accounts.isEmpty)
           ImportPanel(
             onImport: widget.onImport,
             error: widget.error,
@@ -351,6 +386,222 @@ class _RunPageState extends State<RunPage>
           hasAccounts: run.accounts.isNotEmpty,
           hasMailSignals: mailSignals,
           hasUnrecorded: unrecorded,
+        ),
+      ),
+    );
+  }
+}
+
+class _RunSurfaceSwitch extends StatelessWidget {
+  const _RunSurfaceSwitch({
+    required this.surface,
+    required this.loginCount,
+    required this.peopleCount,
+    required this.onSelect,
+  });
+
+  final _RunSurface surface;
+  final int loginCount;
+  final int peopleCount;
+  final ValueChanged<_RunSurface> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Flexible(
+          child: _surfaceChip(
+            key: const Key('run-surface-logins'),
+            label: '${l10n.peopleWorkTitle}  $loginCount',
+            selected: surface == _RunSurface.logins,
+            onTap: () => onSelect(_RunSurface.logins),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: _surfaceChip(
+            key: const Key('run-surface-people'),
+            label: '${l10n.peopleSurfaceTitle}  $peopleCount',
+            selected: surface == _RunSurface.people,
+            onTap: () => onSelect(_RunSurface.people),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _surfaceChip({
+    required Key key,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      height: Imoved.minTap,
+      child: OutlinedButton(
+        key: key,
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: selected ? Imoved.ink : Imoved.muted,
+          side: BorderSide(color: selected ? Imoved.recorded : Imoved.line),
+          backgroundColor: selected ? Imoved.hover : Colors.transparent,
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+}
+
+class _PeoplePanel extends StatelessWidget {
+  const _PeoplePanel({
+    required this.people,
+    required this.mailboxConnected,
+    required this.busy,
+    required this.note,
+    required this.canSend,
+    required this.onFind,
+    required this.onFindFromOutlook,
+    required this.onOpenMailbox,
+    required this.onNotify,
+  });
+
+  final List<HumanSender> people;
+  final bool mailboxConnected;
+  final bool busy;
+  final String? note;
+  final bool canSend;
+  final Future<void> Function()? onFind;
+  final Future<void> Function()? onFindFromOutlook;
+  final VoidCallback? onOpenMailbox;
+  final Future<void> Function(HumanSender person)? onNotify;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    return Column(
+      key: const Key('run-people-surface'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SurfacePanel(
+          padding: const EdgeInsetsDirectional.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.peopleSurfaceBody, style: Imoved.quiet.copyWith(fontSize: 14)),
+              const SizedBox(height: 14),
+              if (busy)
+                Text(l10n.peopleFinding, style: Imoved.label)
+              else ...[
+                if (mailboxConnected && onFind != null)
+                  OutlinedButton(
+                    onPressed: () => onFind!(),
+                    child: Text(l10n.peopleFind),
+                  )
+                else if (onOpenMailbox != null)
+                  OutlinedButton(
+                    onPressed: onOpenMailbox,
+                    child: Text(l10n.connectMailboxToRank),
+                  ),
+                if (onFindFromOutlook != null) ...[
+                  if (mailboxConnected || onOpenMailbox != null)
+                    const SizedBox(height: 8),
+                  OutlinedButton(
+                    key: const Key('run-people-outlook'),
+                    onPressed: () => onFindFromOutlook!(),
+                    child: Text(l10n.peopleFromOutlook),
+                  ),
+                ],
+              ],
+              if (!canSend) ...[
+                const SizedBox(height: 10),
+                Text(l10n.peopleNeedMailbox, style: Imoved.label),
+              ],
+              if (note != null) ...[
+                const SizedBox(height: 10),
+                Text(note!, style: Imoved.label),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (people.isEmpty)
+          Text(l10n.peopleNone, style: Imoved.label)
+        else
+          for (final person in people)
+            _PersonRow(
+              person: person,
+              high: humanImportance(person, now) == HumanImportance.high,
+              onNotify: person.notified || onNotify == null
+                  ? null
+                  : () => onNotify!(person),
+            ),
+      ],
+    );
+  }
+}
+
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
+    required this.person,
+    required this.high,
+    required this.onNotify,
+  });
+
+  final HumanSender person;
+  final bool high;
+  final Future<void> Function()? onNotify;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 8),
+      child: Material(
+        color: Imoved.elevated,
+        child: InkWell(
+          onTap: onNotify,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Imoved.minTap),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 14,
+                vertical: 10,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          person.displayName,
+                          style: Imoved.body.copyWith(fontSize: 15),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${person.email}  ·  ${person.messageCount}',
+                          style: Imoved.quiet.copyWith(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (high)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 10),
+                      child: Text(l10n.peopleHigh, style: Imoved.label),
+                    ),
+                  Text(
+                    person.notified ? l10n.peopleNotified : l10n.peopleNotify,
+                    style: Imoved.label.copyWith(
+                      color: person.notified ? Imoved.recorded : Imoved.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -24,7 +24,8 @@ bool outlookDesktopSupported() =>
     Platform.isWindows &&
     defaultTargetPlatform == TargetPlatform.windows;
 
-/// Reads recent Inbox senders from classic Outlook Desktop (Windows COM).
+/// Reads recent Inbox senders and sends one approved notice from classic
+/// Outlook Desktop (Windows COM).
 ///
 /// Prefers the profile account whose SMTP matches [accountEmail] when set.
 /// Requires classic Outlook (Microsoft 365 Apps / perpetual), not the
@@ -94,6 +95,72 @@ class OutlookDesktopReader {
       } catch (_) {}
     }
   }
+
+  /// Sends one approved notice from classic Outlook on this PC.
+  ///
+  /// Used when work/school OAuth is blocked. The message is sent by the
+  /// already-signed-in Outlook profile, not by Graph/Gmail.
+  Future<void> sendMail({
+    required String to,
+    required String subject,
+    required String bodyText,
+    String? accountEmail,
+  }) async {
+    if (!outlookDesktopSupported()) {
+      throw const OutlookDesktopException('not_windows');
+    }
+    final trimmedTo = to.trim();
+    if (trimmedTo.isEmpty || !trimmedTo.contains('@')) {
+      throw const OutlookDesktopException('outlook_failed', 'bad_to');
+    }
+    final script = await writeScript(_powershellSendScript);
+    final payload = File('${script.path}.json');
+    await payload.writeAsString(
+      jsonEncode({
+        'to': trimmedTo,
+        'subject': subject,
+        'body': bodyText,
+        'accountEmail': accountEmail?.trim() ?? '',
+      }),
+      flush: true,
+    );
+    try {
+      final result = await runProcess(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-WindowStyle',
+          'Hidden',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-File',
+          script.path,
+          '-PayloadPath',
+          payload.path,
+        ],
+        runInShell: false,
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
+      final stdout = result.stdout.toString().trim();
+      final stderr = result.stderr.toString().trim();
+      if (stdout.isEmpty) {
+        throw OutlookDesktopException(
+          'outlook_failed',
+          stderr.isEmpty ? 'exit ${result.exitCode}' : stderr,
+        );
+      }
+      parseOutlookDesktopSendPayload(stdout);
+    } finally {
+      try {
+        await script.delete();
+      } catch (_) {}
+      try {
+        await payload.delete();
+      } catch (_) {}
+    }
+  }
 }
 
 /// Parses the JSON payload produced by the Outlook COM script.
@@ -138,6 +205,22 @@ List<MailCorrespondent> parseOutlookDesktopPayload(String raw) {
   }
   out.sort((a, b) => b.messageCount.compareTo(a.messageCount));
   return out;
+}
+
+/// Parses the JSON payload from the Outlook COM send script.
+void parseOutlookDesktopSendPayload(String raw) {
+  final decoded = jsonDecode(raw);
+  if (decoded is! Map) {
+    throw const OutlookDesktopException('outlook_failed', 'bad_json');
+  }
+  final map = Map<String, Object?>.from(decoded);
+  if (map['ok'] == true) return;
+  final code = (map['code'] as String?)?.trim();
+  final message = (map['message'] as String?)?.trim() ?? '';
+  throw OutlookDesktopException(
+    (code == null || code.isEmpty) ? 'outlook_failed' : code,
+    message,
+  );
 }
 
 Future<File> _writeTempScript(String contents) async {
@@ -330,6 +413,82 @@ try {
     matchedAccount = $matched
     correspondents = $rows
   }
+} catch {
+  Write-Fail 'outlook_failed' $_.Exception.Message
+  exit 0
+}
+''';
+
+const _powershellSendScript = r'''
+param(
+  [Parameter(Mandatory = $true)]
+  [string]$PayloadPath
+)
+
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Write-Result($obj) {
+  $obj | ConvertTo-Json -Compress -Depth 6
+}
+
+function Write-Fail([string]$Code, [string]$Message) {
+  Write-Result @{ ok = $false; code = $Code; message = $Message }
+}
+
+function Get-OutlookApp {
+  try {
+    return [Runtime.InteropServices.Marshal]::GetActiveObject('Outlook.Application')
+  } catch {
+    return New-Object -ComObject Outlook.Application
+  }
+}
+
+try {
+  $raw = Get-Content -LiteralPath $PayloadPath -Raw -Encoding UTF8
+  $payload = $raw | ConvertFrom-Json
+} catch {
+  Write-Fail 'outlook_failed' $_.Exception.Message
+  exit 0
+}
+
+$to = [string]$payload.to
+$subject = [string]$payload.subject
+$body = [string]$payload.body
+$want = ([string]$payload.accountEmail).Trim().ToLowerInvariant()
+if (-not $to -or -not $to.Contains('@')) {
+  Write-Fail 'outlook_failed' 'bad_to'
+  exit 0
+}
+
+try {
+  $outlook = Get-OutlookApp
+} catch {
+  Write-Fail 'outlook_missing' $_.Exception.Message
+  exit 0
+}
+
+try {
+  $ns = $outlook.GetNamespace('MAPI')
+  try { $null = $ns.Session } catch {}
+  try { $ns.Logon() } catch {}
+  $item = $outlook.CreateItem(0)
+  $item.To = $to
+  $item.Subject = $subject
+  $item.Body = $body
+  if ($want) {
+    foreach ($acc in $ns.Accounts) {
+      try {
+        $smtp = [string]$acc.SmtpAddress
+        if ($smtp -and $smtp.Trim().ToLowerInvariant() -eq $want) {
+          $item.SendUsingAccount = $acc
+          break
+        }
+      } catch {}
+    }
+  }
+  $item.Send()
+  Write-Result @{ ok = $true }
 } catch {
   Write-Fail 'outlook_failed' $_.Exception.Message
   exit 0

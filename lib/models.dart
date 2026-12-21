@@ -252,6 +252,58 @@ class AccountItem {
   }
 }
 
+/// A person who wrote to the old address — not a website login.
+class HumanSender {
+  const HumanSender({
+    required this.email,
+    required this.displayName,
+    required this.messageCount,
+    this.lastSeen,
+    this.notified = false,
+  });
+
+  final String email;
+  final String displayName;
+  final int messageCount;
+  final DateTime? lastSeen;
+  final bool notified;
+
+  HumanSender copyWith({bool? notified}) {
+    return HumanSender(
+      email: email,
+      displayName: displayName,
+      messageCount: messageCount,
+      lastSeen: lastSeen,
+      notified: notified ?? this.notified,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'email': email,
+        'displayName': displayName,
+        'messageCount': messageCount,
+        'lastSeen': lastSeen?.toUtc().toIso8601String(),
+        'notified': notified,
+      };
+
+  factory HumanSender.fromJson(Map<String, Object?> json) {
+    final rawLast = json['lastSeen'];
+    DateTime? lastSeen;
+    if (rawLast is String && rawLast.isNotEmpty) {
+      lastSeen = DateTime.tryParse(rawLast)?.toLocal();
+    }
+    final rawCount = json['messageCount'];
+    return HumanSender(
+      email: (json['email'] as String? ?? '').trim().toLowerCase(),
+      displayName: json['displayName'] as String? ?? '',
+      messageCount:
+          rawCount is int ? rawCount : int.tryParse('$rawCount') ?? 0,
+      lastSeen: lastSeen,
+      notified: json['notified'] == true,
+    );
+  }
+}
+
 class MigrationRun {
   const MigrationRun({
     required this.id,
@@ -259,6 +311,7 @@ class MigrationRun {
     required this.newEmail,
     required this.startedOn,
     this.accounts = const [],
+    this.people = const [],
   });
 
   final String id;
@@ -266,6 +319,9 @@ class MigrationRun {
   final String newEmail;
   final DateTime startedOn;
   final List<AccountItem> accounts;
+
+  /// Human senders to notify. Separate from [accounts].
+  final List<HumanSender> people;
 
   DateTime get lastDay =>
       dateOnly(startedOn).add(const Duration(days: moveWindowDays));
@@ -279,13 +335,17 @@ class MigrationRun {
   int get recordedCount =>
       accounts.where((account) => account.outcome != Outcome.unset).length;
 
-  MigrationRun copyWith({List<AccountItem>? accounts}) {
+  MigrationRun copyWith({
+    List<AccountItem>? accounts,
+    List<HumanSender>? people,
+  }) {
     return MigrationRun(
       id: id,
       oldEmail: oldEmail,
       newEmail: newEmail,
       startedOn: startedOn,
       accounts: accounts ?? this.accounts,
+      people: people ?? this.people,
     );
   }
 
@@ -304,10 +364,12 @@ class MigrationRun {
         'newEmail': newEmail,
         'startedOn': dateOnly(startedOn).toIso8601String(),
         'accounts': accounts.map((account) => account.toJson()).toList(),
+        'people': people.map((person) => person.toJson()).toList(),
       };
 
   factory MigrationRun.fromJson(Map<String, Object?> json) {
     final rawAccounts = json['accounts'];
+    final rawPeople = json['people'];
     return MigrationRun(
       id: json['id'] as String? ?? '',
       oldEmail: json['oldEmail'] as String? ?? '',
@@ -318,6 +380,13 @@ class MigrationRun {
               for (final account in rawAccounts)
                 if (account is Map)
                   AccountItem.fromJson(account.cast<String, Object?>()),
+            ]
+          : const [],
+      people: rawPeople is List
+          ? [
+              for (final person in rawPeople)
+                if (person is Map)
+                  HumanSender.fromJson(person.cast<String, Object?>()),
             ]
           : const [],
     );

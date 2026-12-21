@@ -348,7 +348,7 @@ const englishStrings = <String, String>{
       'Work and school accounts (including many .edu addresses) often need IT approval before Microsoft will let a desktop app read mail. If you see “Approval required,” request it — or skip mailbox sign-in and paste a CSV of senders instead. IMAP usually will not work on those tenants once two-step login is on.',
   'adminConsentTitle': 'Work/school mailbox blocked',
   'adminConsentBody':
-      'Many employers and universities block unverified apps from reading mail until IT approves them. On the Microsoft “Approval required” page, paste the justification below and request approval, then Connect again after IT says yes. On Windows, Import from Outlook Desktop can inventory senders if classic Outlook already has that mailbox. IMAP usually fails on those accounts once two-step login is on. Or go back and paste a CSV.',
+      'Many employers and universities block unverified apps from reading mail until IT approves them. On the Microsoft “Approval required” page, paste the justification below and request approval, then Connect again after IT says yes. On Windows, Import from Outlook Desktop can inventory senders and send approved notices if classic Outlook already has that mailbox. IMAP usually fails on those accounts once two-step login is on. Or go back and paste a CSV.',
   'adminConsentJustification':
       'I’ve Moved Desktop inventories recent senders on my old mailbox so I can update account emails after I leave. It runs locally on my device. Scopes: read basic mail, optional auto-reply / send. Please approve for my account.',
   'copyJustification': 'Copy justification for IT',
@@ -356,7 +356,7 @@ const englishStrings = <String, String>{
   'useCsvInstead': 'Back — I’ll use CSV instead',
   'importFromOutlookDesktop': 'Import from Outlook Desktop',
   'outlookDesktopHelp':
-      'Reads recent Inbox senders from classic Outlook already signed in on this PC. Works when work/school OAuth needs IT approval. Requires classic Outlook (not the Store-only new Outlook). Mail stays on this device.',
+      'Reads recent Inbox senders from classic Outlook already signed in on this PC, and can send an approved notice from that profile. Works when work/school OAuth needs IT approval. Requires classic Outlook (not the Store-only new Outlook). Mail stays on this device.',
   'outlookDesktopNotWindows':
       'Outlook Desktop import is available on Windows only.',
   'outlookDesktopMissing':
@@ -364,7 +364,7 @@ const englishStrings = <String, String>{
   'outlookDesktopNoInbox':
       'Outlook is open but no Inbox was found for this address.',
   'outlookDesktopFailed':
-      'Could not read Outlook Desktop. Close any Outlook dialogs and try again.',
+      'Could not use Outlook Desktop. Close any Outlook dialogs and try again.',
   'rankWithOutlookDesktop': 'Rank from Outlook Desktop',
   'signInWithOauth': 'Sign in with OAuth',
   'imapProvidersTitle': 'Other providers (IMAP)',
@@ -401,13 +401,31 @@ const englishStrings = <String, String>{
   'draftNoticeSend': 'Send this notice',
   'draftNoticeSendConfirmTitle': 'Send this notice?',
   'draftNoticeSendConfirmBody':
-      'This sends one email from your connected mailbox to this recipient. Nothing else is mailed.',
+      'This sends one email from Microsoft, Google, or classic Outlook Desktop on this PC to this recipient. Nothing else is mailed.',
   'draftNoticeSendConfirm': 'Send',
   'draftNoticeCancel': 'Cancel',
   'draftNoticeNeedMailbox':
       'Connect the old mailbox first if you want I’ve Moved to send this for you. You can still copy the draft.',
   'draftNoticeSent': 'Notice sent.',
   'draftNoticeSendFailed': 'Could not send the notice.',
+  'peopleWorkTitle': 'Logins',
+  'peopleSurfaceTitle': 'Tell people',
+  'peopleSurfaceBody':
+      'People who wrote to this address — not website logins. Ranked by how often and how recently they emailed. Each notice sends only after you approve that person.',
+  'peopleFind': 'Find people from recent mail',
+  'peopleFromOutlook': 'Find people from Outlook Desktop',
+  'peopleFinding': 'Reading recent mail for people…',
+  'peopleFound': '{count} people from recent mail.',
+  'peopleNone':
+      'No people to notify in this mail sample. Automated senders and website logins are left on the logins side.',
+  'peopleNeedMailbox':
+      'Connect Microsoft or Google mail, or use classic Outlook Desktop on this PC, to find people and send notices.',
+  'peopleHigh': 'High',
+  'peopleNotify': 'Notify',
+  'peopleNotified': 'Notified',
+  'peopleCannotSend':
+      'I’ve Moved can send this from Microsoft, Google, or classic Outlook Desktop on this PC. IMAP cannot send.',
+  'peoplePreviewTo': '{name}  ·  {email}',
   'setAutoReply': 'Set auto-reply (needs consent)',
   'autoReplyTitle': 'Mailbox auto-reply',
   'autoReplyBody':

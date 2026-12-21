@@ -14,7 +14,9 @@ import 'package:ive_moved/app_config.dart';
 import 'package:ive_moved/import/file_pick.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
 import 'package:ive_moved/l10n/locale_resolve.dart';
+import 'package:ive_moved/mail/human_senders.dart';
 import 'package:ive_moved/mail/http_client.dart';
+import 'package:ive_moved/mail/inventory.dart';
 import 'package:ive_moved/mail/io_mail_http.dart';
 import 'package:ive_moved/mail/mailbox_service.dart';
 import 'package:ive_moved/mail/oauth_flow.dart';
@@ -149,6 +151,8 @@ class _IveMovedAppState extends State<IveMovedApp> {
   late bool _startupDone = !widget.showStartupAnimation;
   var _rankingBusy = false;
   String? _rankingNote;
+  var _peopleBusy = false;
+  String? _peopleNote;
   String? _vaultExportNote;
   var _vaultUpdateBusy = false;
   var _vaultSetupBusy = false;
@@ -564,6 +568,23 @@ class _IveMovedAppState extends State<IveMovedApp> {
     return note;
   }
 
+  String? _localizedPeopleNote(AppLocalizations l10n) {
+    final note = _peopleNote;
+    if (note == null) return null;
+    if (note == 'people_failed') return l10n.rankFailed;
+    if (note.startsWith('people:')) {
+      final count = int.tryParse(note.split(':')[1]) ?? 0;
+      return l10n.peopleFound(count);
+    }
+    if (note == 'people_sent') return l10n.draftNoticeSent;
+    if (note == 'people_send_failed') return l10n.draftNoticeSendFailed;
+    return note;
+  }
+
+  bool get _canSendNotices =>
+      _mailAccounts.any((account) => !account.provider.usesImap) ||
+      outlookDesktopSupported();
+
   List<AccountItem> _merge(MigrationRun run, List<AccountDraft> drafts) {
     final accounts = [...run.accounts];
     var next = 0;
@@ -659,34 +680,60 @@ class _IveMovedAppState extends State<IveMovedApp> {
   }
 
   Future<void> _rankFromOutlookDesktop() async {
+    await _readOutlookDesktop(applyLogins: true, applyPeople: false);
+  }
+
+  Future<void> _importFromOutlookDesktop() async {
+    await _readOutlookDesktop(applyLogins: true, applyPeople: true);
+  }
+
+  Future<void> _readOutlookDesktop({
+    required bool applyLogins,
+    required bool applyPeople,
+  }) async {
     final run = _selected;
     if (run == null) return;
     setState(() {
-      _rankingBusy = true;
+      if (applyLogins) {
+        _rankingBusy = true;
+        _rankingNote = null;
+      }
+      if (applyPeople) {
+        _peopleBusy = true;
+        _peopleNote = null;
+      }
       _mailboxBusy = true;
-      _rankingNote = null;
       _mailboxError = null;
     });
     try {
-      final people = await _outlookDesktop.listRecentCorrespondents(
+      final rows = await _outlookDesktop.listRecentCorrespondents(
         accountEmail: run.oldEmail,
       );
       if (!mounted) return;
-      await _applyMailActivity(run, activityFromCorrespondents(people));
+      if (applyLogins) {
+        await _applyMailActivity(run, activityFromCorrespondents(rows));
+      }
+      final latest = _selected ?? run;
+      if (applyPeople) {
+        await _applyHumanSenders(latest, rows);
+      }
       if (_showingMailbox) {
         setState(() => _showingMailbox = false);
       }
     } catch (error) {
       if (!mounted) return;
-      final code = error is OutlookDesktopException ? error.code : 'outlook_failed';
+      final code =
+          error is OutlookDesktopException ? error.code : 'outlook_failed';
       setState(() {
-        _rankingNote = 'rank_failed';
+        if (applyLogins) _rankingNote = 'rank_failed';
+        if (applyPeople) _peopleNote = 'people_failed';
         _mailboxError = code;
       });
     } finally {
       if (mounted) {
         setState(() {
           _rankingBusy = false;
+          _peopleBusy = false;
           _mailboxBusy = false;
         });
       }
@@ -711,6 +758,169 @@ class _IveMovedAppState extends State<IveMovedApp> {
       _rankingNote = 'ranked:$boosted:${ranked.length}';
     });
     await _persist();
+  }
+
+  Future<void> _findPeopleFromMailbox() async {
+    final run = _selected;
+    if (run == null || _mailAccounts.isEmpty) return;
+    setState(() {
+      _peopleBusy = true;
+      _peopleNote = null;
+    });
+    try {
+      final rows = <MailCorrespondent>[];
+      for (final account in _mailAccounts) {
+        rows.addAll(
+          await _mailbox.inventory(
+            provider: account.provider,
+            email: account.email,
+          ),
+        );
+      }
+      await _applyHumanSenders(run, rows);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _peopleNote = 'people_failed');
+    } finally {
+      if (mounted) setState(() => _peopleBusy = false);
+    }
+  }
+
+  Future<void> _findPeopleFromOutlookDesktop() async {
+    await _readOutlookDesktop(applyLogins: false, applyPeople: true);
+  }
+
+  Future<void> _applyHumanSenders(
+    MigrationRun run,
+    List<MailCorrespondent> rows,
+  ) async {
+    final people = humanSendersFromCorrespondents(
+      rows,
+      oldEmail: run.oldEmail,
+      newEmail: run.newEmail,
+      loginHosts: [for (final account in run.accounts) account.host],
+      previouslyNotified: run.people,
+    );
+    setState(() {
+      _runs = [
+        for (final current in _runs)
+          if (current.id == run.id)
+            run.copyWith(people: people)
+          else
+            current,
+      ];
+      _peopleNote = 'people:${people.length}';
+    });
+    await _persist();
+  }
+
+  Future<void> _notifyHumanSender(HumanSender person) async {
+    final run = _selected;
+    if (run == null || person.notified) return;
+    final l10n = AppLocalizations.of(context);
+    final sendable = _mailAccounts
+        .where((account) => !account.provider.usesImap)
+        .toList();
+    final useOutlook = sendable.isEmpty && outlookDesktopSupported();
+    if (sendable.isEmpty && !useOutlook) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.draftNoticeTitle),
+          content: Text(l10n.peopleCannotSend, style: Imoved.body),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.draftNoticeCancel),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final draft = _agent.draftNotice(
+      recipientEmail: person.email,
+      subject: l10n.draftNoticeSubject,
+      body: l10n.draftNoticeTemplate(run.oldEmail, run.newEmail),
+    );
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.draftNoticeSendConfirmTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.peoplePreviewTo(person.displayName, draft.to),
+                style: Imoved.label,
+              ),
+              const SizedBox(height: 12),
+              Text(draft.subject, style: Imoved.body),
+              const SizedBox(height: 8),
+              Text(draft.body, style: Imoved.quiet),
+              const SizedBox(height: 12),
+              Text(l10n.draftNoticeSendConfirmBody, style: Imoved.label),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.draftNoticeCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.draftNoticeSendConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      if (useOutlook) {
+        await _outlookDesktop.sendMail(
+          to: draft.to,
+          subject: draft.subject,
+          bodyText: draft.body,
+          accountEmail: run.oldEmail,
+        );
+      } else {
+        final mailbox = sendable.first;
+        await _agent.sendNotice(
+          provider: mailbox.provider,
+          mailboxEmail: mailbox.email,
+          draft: draft,
+          userApproved: true,
+        );
+      }
+      if (!mounted) return;
+      final latest = _selected;
+      if (latest == null) return;
+      setState(() {
+        _runs = [
+          for (final current in _runs)
+            if (current.id == latest.id)
+              latest.copyWith(
+                people: [
+                  for (final row in latest.people)
+                    if (sameAddress(row.email, person.email))
+                      row.copyWith(notified: true)
+                    else
+                      row,
+                ],
+              )
+            else
+              current,
+        ];
+        _peopleNote = 'people_sent';
+      });
+      await _persist();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _peopleNote = 'people_send_failed');
+    }
   }
 
   void _changeAccount(AccountItem account) {
@@ -1478,7 +1688,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
               _mailboxActionNote = null;
             }),
             onImportOutlookDesktop: outlookDesktopSupported()
-                ? _rankFromOutlookDesktop
+                ? _importFromOutlookDesktop
                 : null,
             onSetAutoReply: _mailAccounts.any((a) => !a.provider.usesImap)
                 ? _setAutoReply
@@ -1640,6 +1850,14 @@ class _IveMovedAppState extends State<IveMovedApp> {
             onPullFromVault: _importFromVault,
             vaultPullBusy: _vaultPullBusy,
             onOpenSettings: _openSettings,
+            onFindPeople: _findPeopleFromMailbox,
+            onFindPeopleFromOutlook: outlookDesktopSupported()
+                ? _findPeopleFromOutlookDesktop
+                : null,
+            onNotifyPerson: _notifyHumanSender,
+            peopleBusy: _peopleBusy,
+            peopleNote: _localizedPeopleNote(l10n),
+            canSendNotices: _canSendNotices,
           );
         }
 
