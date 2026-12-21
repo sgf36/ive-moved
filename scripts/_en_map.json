@@ -534,5 +534,8 @@
   "lastCompletedAt": "Last completed {when}",
   "setupStepLoginsDone": "{count} saved logins imported.",
   "setupReadMailNeedLogins": "Bring in saved logins first so Read mail can rank them. Tell people still fills from that pass.",
-  "backToSetup": "Back to Setup"
+  "backToSetup": "Back to Setup",
+  "rateAppTitle": "Reviews",
+  "rateApp": "Rate I've Moved",
+  "rateAppBody": "Opens the store page for this app. The store collects the review. I've Moved does not ask for stars and does not require a review."
 }

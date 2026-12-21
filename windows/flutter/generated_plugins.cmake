@@ -6,6 +6,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_drop
   file_selector_windows
   in_app_purchase_msstore
+  url_launcher_windows
+  windows_store_review
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

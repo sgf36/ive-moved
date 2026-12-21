@@ -618,7 +618,7 @@ class _AdminConsentCardState extends State<_AdminConsentCard> {
         children: [
           Text(
             widget.title,
-            style: const TextStyle(
+            style: Imoved.body.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Imoved.ink,
@@ -693,7 +693,7 @@ class _OauthCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: Imoved.body.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Imoved.ink,
@@ -831,7 +831,7 @@ class _ImapCardState extends State<_ImapCard> {
         children: [
           Text(
             widget.title,
-            style: const TextStyle(
+            style: Imoved.body.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: Imoved.ink,

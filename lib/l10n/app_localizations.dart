@@ -763,6 +763,9 @@ class AppLocalizations {
   String get mailboxActionsTitle => _t('mailboxActionsTitle');
   String get playbookSyncOk => _t('playbookSyncOk');
   String get playbookSyncLocal => _t('playbookSyncLocal');
+  String get rateAppTitle => _t('rateAppTitle');
+  String get rateApp => _t('rateApp');
+  String get rateAppBody => _t('rateAppBody');
 
   String mailboxError(String code) => switch (code) {
     'not_configured' => _t('mailboxErrorNotConfigured'),

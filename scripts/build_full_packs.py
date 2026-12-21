@@ -32,6 +32,13 @@ KEEP_ENGLISH = {
     "theWayThrough",
     "theWayThroughBody",
     "playbookIntro",
+    "csvHint",
+    "vaultLinkCsvShort",
+    "vaultLinkDetailAccount",
+    "vaultLinkDetailBwSession",
+    "fastmailMailbox",
+    "gmxMailbox",
+    "host",
 }
 
 BRAND = "I've Moved"

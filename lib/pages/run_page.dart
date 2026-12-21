@@ -1368,11 +1368,11 @@ class _PriorityTabs extends StatelessWidget {
         unselectedLabelColor: Imoved.muted,
         indicatorColor: Imoved.recorded,
         indicatorWeight: 2.5,
-        labelStyle: const TextStyle(
+        labelStyle: Imoved.body.copyWith(
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
-        unselectedLabelStyle: const TextStyle(
+        unselectedLabelStyle: Imoved.body.copyWith(
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
@@ -1945,7 +1945,7 @@ class _AccountRowState extends State<_AccountRow> {
                         widget.account.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: Imoved.body.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Imoved.ink,
@@ -1973,7 +1973,7 @@ class _AccountRowState extends State<_AccountRow> {
                 const SizedBox(width: 12),
                 Text(
                   widget.account.outcome.listLabel(l10n),
-                  style: TextStyle(
+                  style: Imoved.body.copyWith(
                     fontSize: 13,
                     color: recorded ? Imoved.recorded : Imoved.muted,
                     fontWeight:
@@ -2118,7 +2118,7 @@ class _ImportPanelState extends State<ImportPanel> {
         minLines: 4,
         maxLines: 8,
         scrollPadding: const EdgeInsets.all(80),
-        style: const TextStyle(fontSize: 13, height: 1.4, color: Imoved.ink),
+        style: Imoved.body.copyWith(fontSize: 13, height: 1.4, color: Imoved.ink),
         decoration: InputDecoration(hintText: l10n.csvHint),
       ),
       const SizedBox(height: 14),
@@ -2169,7 +2169,7 @@ class _ImportPanelState extends State<ImportPanel> {
           Text(
             widget.compact ? l10n.addAnotherExport : l10n.bringInLogins,
             style: widget.compact
-                ? const TextStyle(
+                ? Imoved.body.copyWith(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Imoved.ink,

@@ -25,17 +25,16 @@ EN = {
     # App Store Connect subtitle max 30 characters. Do not clip with an ellipsis.
     "subtitle": "Guided move off old email",
     "shortDescription": (
-        "Guided migration off an old email: inventory logins, open change "
-        "pages, draft notices you approve."
+        "Guided migration off an old email: setup, logins, tell people."
     ),
     "description": (
-        "I've Moved coaches you through leaving an old email address. Connect "
-        "a mailbox or paste a password-manager CSV to see the scale, then "
+        "I've Moved coaches you as you leave an old email address. Set up "
+        "both inboxes, import a password-manager CSV, and read mail once. Then "
         "unlock a guided 90-day run for that address: open change-email pages, "
-        "track outcomes, and draft notices you approve before anything is "
-        "sent. Mail and passwords stay on your computer. This is a guided "
-        "migration utility — not an unattended login changer and not a bank "
-        "autofill tool."
+        "track outcomes, draft provider requests, and tell people the new "
+        "address after you approve each message. Mail and passwords stay on "
+        "your computer. This is a guided migration utility — not an unattended "
+        "login changer and not a bank autofill tool."
     ),
     "keywords": ["email", "migration", "forwarding", "outlook", "gmail"],
     "privacyPolicyUrl": "https://ivemoved.spencerfields.com/privacy.html",
@@ -100,12 +99,69 @@ LOCALE_MAP: dict[str, tuple[str, str, str]] = {
     "ta": ("ta", "ta", "ta"),
 }
 
+# App Store Connect subtitle max 30 characters. Machine translation plus
+# clipping produced fragments such as "Eliminación guiada de".
+SUBTITLES: dict[str, str] = {
+    "en-US": "Guided move off old email",
+    "es-ES": "Mudanza guiada de correo",
+    "fr-FR": "Quitter un ancien e-mail",
+    "de-DE": "Umzug von alter E-Mail",
+    "it": "Trasloco guidato email",
+    "pt-PT": "Mudança guiada de email",
+    "nl-NL": "Verhuizing van oude mail",
+    "ja": "古いメールからの移行案内",
+    "zh-Hans": "从旧邮箱迁出指南",
+    "zh-Hant": "從舊郵箱遷出指南",
+    "ar-SA": "انتقال موجّه من بريد قديم",
+    "ko": "이전 이메일에서 옮기기",
+    "pl": "Przeprowadzka ze starej poczty",
+    "ru": "Переезд со старой почты",
+    "sv": "Flytt från gammal e-post",
+    "no": "Flytting fra gammel e-post",
+    "he": "מעבר מודרך ממייל ישן",
+    "da": "Flytning fra gammel mail",
+    "fi": "Muutto vanhasta postista",
+    "cs": "Přesun ze starého e-mailu",
+    "hu": "Költözés a régi e-mailről",
+    "ro": "Mutare de pe e-mail vechi",
+    "el": "Μετακόμιση από παλιό email",
+    "tr": "Eski e-postadan taşınma",
+    "uk": "Переїзд зі старої пошти",
+    "th": "ย้ายออกจากอีเมลเก่า",
+    "vi": "Chuyển khỏi email cũ",
+    "id": "Pindah dari email lama",
+    "hi": "पुराने ईमेल से स्थानांतरण",
+    "sk": "Presun zo starého e-mailu",
+    "bg": "Преместване от стар имейл",
+    "hr": "Selidba sa stare e-pošte",
+    "lt": "Išsikėlimas iš seno pašto",
+    "ms": "Pindah dari e-mel lama",
+    "fa": "انتقال از ایمیل قدیمی",
+    "et": "Kolimine vanalt e-postilt",
+    "lv": "Pārcelšanās no vecā pasta",
+    "sl": "Selitev s stare e-pošte",
+    "ca": "Mudança des d'un correu antic",
+    "ur": "پرانے ای میل سے منتقلی",
+    "bn": "পুরনো ইমেইল থেকে সরানো",
+    "fil": "Lumipat mula lumang email",
+    "af": "Trek weg van ou e-pos",
+    "sq": "Lëvizje nga email i vjetër",
+    "sw": "Hama kutoka barua pepe",
+    "gl": "Mudanza desde correo antigo",
+    "eu": "Posta zaharretik mugitzea",
+    "is": "Flutningur frá gömlum pósti",
+    "cy": "Symud o hen e-bost",
+    "ne": "पुरानो इमेलबाट सर्ने",
+    "ta": "பழைய மின்னஞ்சலை விட்டு மாறு",
+}
+
 
 def gtx(text: str, tl: str) -> str:
     if tl == "en":
         return text
+    protected = text.replace(BRAND, "IVEMOVEDBRAND")
     q = urllib.parse.urlencode(
-        {"client": "gtx", "sl": "en", "tl": tl, "dt": "t", "q": text}
+        {"client": "gtx", "sl": "en", "tl": tl, "dt": "t", "q": protected}
     )
     url = "https://translate.googleapis.com/translate_a/single?" + q
     last: Exception | None = None
@@ -116,7 +172,12 @@ def gtx(text: str, tl: str) -> str:
             )
             with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode())
-            return "".join(part[0] for part in data[0] if part and part[0])
+            out = "".join(part[0] for part in data[0] if part and part[0])
+            return (
+                out.replace("IVEMOVEDBRAND", BRAND)
+                .replace("IVE MOVEDBRAND", BRAND)
+                .replace("I'VE MOVED", BRAND)
+            )
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(1.2 * (attempt + 1))
@@ -168,7 +229,7 @@ def main() -> None:
         for kw in EN["keywords"]:
             # Brand / product names stay English. Translating "outlook" produced
             # perspectiva / veduta / panorama on earlier runs.
-            if kw.lower() in {"outlook", "gmail"}:
+            if kw.lower() in {"outlook", "gmail", "forwarding"}:
                 keywords.append(kw)
             else:
                 keywords.append(gtx(kw, tl).strip() or kw)
@@ -183,7 +244,7 @@ def main() -> None:
         }
         mas[mas_code] = {
             "name": title,
-            "subtitle": clip(gtx(EN["subtitle"], tl), 30).rstrip("…"),
+            "subtitle": SUBTITLES[mas_code],
             "promotionalText": "",
             "description": desc,
             "keywords": ",".join(keywords)[:100],

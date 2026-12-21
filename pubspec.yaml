@@ -21,6 +21,9 @@ dependencies:
   in_app_purchase: ^3.3.2
   in_app_purchase_msstore: ^0.1.0
   enough_mail: ^3.0.0
+  in_app_review: ^2.0.12
+  windows_store_review:
+    path: packages/windows_store_review
 
 dev_dependencies:
   flutter_test:

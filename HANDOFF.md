@@ -4,6 +4,20 @@ Updated 21 Dec 2026 evening. Continue in a new agent whose workspace is this fol
 
 Do not reopen the product decisions below. Do not launch the window until `flutter analyze` is clean and `flutter test` is green.
 
+## 21 Dec 2026 night — translations, review prompts, listing copy
+
+Spencer greened the store cycle at 19:39, then required dummy-only screenshots, translations in every language, and store-compliant review prompts.
+
+**Review prompts (in source, not yet in a submitted binary):** no custom star dialog, no “Do you like the app?” gate, no incentives, no forced rating. After a successful mail read, Tell people send, or provider send, the app waits 2 seconds and asks the official API: `in_app_review.requestReview()` on iOS/macOS/Android (`AppStore.requestReview` / Play In-App Review), and `StoreContext.RequestRateAndReviewAppAsync` on packaged, non-elevated Windows via `packages/windows_store_review`. Settings **Rate I've Moved** opens the store listing only (Apple `action=write-review`). Once per version, 90-day local cooldown, never on launch, never from a button, never during screenshots or widget tests. Apple ID `6848817079`. Microsoft Store ID `9MW1D42X75SR`.
+
+**i18n:** 50 packs, 539 keys. Rebuild with `py scripts/build_full_packs.py`. Locale-aware UI fonts so CJK/Indic/Arabic/Thai screenshots are not tofu. Microsoft listing shots for all 51 packs were recaptured locally from the dummy fixture (`alex@oldmail.example` / `alex@newmail.example`). Mac, iPad, and Play shots still need the GitHub render jobs after this source is pushed.
+
+**Listings:** English copy matches the current product. Other-locale Partner Center and App Store text was regenerated. MAS subtitles are curated to 30 characters; do not clip machine translations.
+
+**Verify this pass:** `flutter analyze --fatal-infos` clean; `flutter test` 282 passed; Windows debug built with the review plugin.
+
+**Still before submit:** commit/push this source; recapture Mac/iPad/Play screenshots; mint new binaries; then developer-reject pending Mac/iOS 1.0 and resubmit. Do not attach morning build 37. Do not Submit the Microsoft add-on until the parent is Published. MAS/iOS GitHub uploads need Spencer’s `app-store` environment approval.
+
 ## 20 Dec 2026 — iPad launch crash (source fixed; shipped build 32 is not)
 
 Physical iPad TestFlight **1.0.0 (32)** launched, then showed “Saved moves could not be read…”. **Start fresh** did nothing. Cause: `resolveIveMovedDataDir` used Windows `APPDATA` and a hardcoded `\`. On iPad, Mac, and Android, `APPDATA` is unset (Dart interpolates `"null"`) and `\` is a filename character. `_load` mapped the exception to the error screen; `_startFresh` called `save` with no catch, so the button looked dead. Widget tests used `MemoryStore`, so CI never opened `FileRunStore`.

@@ -120,6 +120,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Extract CJK screenshot fonts
+        run: python3 -m pip install fonttools && python3 scripts/extract_screenshot_fonts.py
       - name: Render 1440×900 Mac screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/mas/screenshots
@@ -150,6 +152,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Extract CJK screenshot fonts
+        run: python3 -m pip install fonttools && python3 scripts/extract_screenshot_fonts.py
       - name: Render 2732×2048 iPad screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/tablet/screenshots
@@ -190,13 +194,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Install fonts for Play screenshot paint
-        run: sudo apt-get update && sudo apt-get install -y fonts-liberation
+        run: sudo apt-get update && sudo apt-get install -y fonts-liberation fonts-noto-cjk fonts-noto-core fonts-noto-ui-core python3-fonttools
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.44.8"
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Extract CJK screenshot fonts
+        run: python3 scripts/extract_screenshot_fonts.py
       - name: Render Play ${{ matrix.device.name }} screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/play/screenshots/${{ matrix.device.name }}

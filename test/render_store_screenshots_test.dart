@@ -169,16 +169,22 @@ Locale _localeForPack(String pack) {
   return Locale(parts[0]);
 }
 
+String _extractedFont(String stem) {
+  return 'packaging${Platform.pathSeparator}.screenshot-fonts${Platform.pathSeparator}$stem.ttf';
+}
+
 Future<void> _loadFamily(String family, List<String> paths) async {
-  final loader = FontLoader(family);
-  var n = 0;
+  // Load one face per family. Mixing a working TTF with a later extracted
+  // face made Flutter paint Latin letters as solid bars.
   for (final path in paths) {
     final file = File(path);
     if (!file.existsSync()) continue;
-    loader.addFont(Future.value(ByteData.view(file.readAsBytesSync().buffer)));
-    n++;
+    final loader = FontLoader(family);
+    final bytes = file.readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+    await loader.load();
+    return;
   }
-  if (n > 0) await loader.load();
 }
 
 /// Widget tests default to a box font. Load the system faces the theme names.
@@ -230,6 +236,102 @@ Future<void> _loadStoreFonts() async {
     r'C:\src\flutter\bin\cache\artifacts\material_fonts\materialicons-regular.otf',
     '$materialFonts${Platform.pathSeparator}materialicons-regular.otf',
     '$materialFonts${Platform.pathSeparator}MaterialIcons-Regular.otf',
+  ]);
+  // Widget tests do not inherit OS font fallback, so CJK and other scripts
+  // paint as tofu unless these faces are loaded under the theme family names.
+  await _loadFamily('Yu Gothic', [
+    r'C:\Windows\Fonts\YuGothR.ttc',
+    r'C:\Windows\Fonts\YuGothB.ttc',
+    _extractedFont('YuGothic-Regular'),
+    _extractedFont('YuGothic-Bold'),
+    '/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc',
+    '/System/Library/Fonts/Hiragino Sans GB.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    '/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Microsoft YaHei', [
+    r'C:\Windows\Fonts\simhei.ttf',
+    r'C:\Windows\Fonts\msyh.ttc',
+    r'C:\Windows\Fonts\msyhbd.ttc',
+    _extractedFont('MicrosoftYaHei-Regular'),
+    _extractedFont('MicrosoftYaHei-Bold'),
+    r'C:\Windows\Fonts\simsunb.ttf',
+    '/System/Library/Fonts/PingFang.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    '/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Microsoft JhengHei', [
+    r'C:\Windows\Fonts\msjh.ttc',
+    _extractedFont('MicrosoftJhengHei-Regular'),
+    '/System/Library/Fonts/PingFang.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Malgun Gothic', [
+    r'C:\Windows\Fonts\malgun.ttf',
+    r'C:\Windows\Fonts\malgunbd.ttf',
+    _extractedFont('MalgunGothic-Regular'),
+    '/System/Library/Fonts/AppleSDGothicNeo.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Nirmala UI', [
+    _extractedFont('NirmalaUI-Regular'),
+    r'C:\Windows\Fonts\Nirmala.ttc',
+    '/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf',
+    '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf',
+  ]);
+  await _loadFamily('Leelawadee UI', [
+    r'C:\Windows\Fonts\LeelawUI.ttf',
+    r'C:\Windows\Fonts\LEELAWAD.TTF',
+    '/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf',
+  ]);
+  await _loadFamily('Noto Sans Arabic', [
+    r'C:\Windows\Fonts\NotoSansArabic-Regular.ttf',
+    '/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf',
+    '/System/Library/Fonts/SFArabic.ttf',
+  ]);
+  await _loadFamily('Noto Sans Hebrew', [
+    r'C:\Windows\Fonts\NotoSansHebrew-Regular.ttf',
+    '/usr/share/fonts/truetype/noto/NotoSansHebrew-Regular.ttf',
+  ]);
+  await _loadFamily('Noto Sans', [
+    r'C:\Windows\Fonts\NotoSans-Regular.ttf',
+    '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf',
+  ]);
+  await _loadFamily('PingFang SC', [
+    _extractedFont('MicrosoftYaHei-Regular'),
+    '/System/Library/Fonts/PingFang.ttc',
+    r'C:\Windows\Fonts\simhei.ttf',
+    r'C:\Windows\Fonts\msyh.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Hiragino Sans', [
+    _extractedFont('YuGothic-Regular'),
+    '/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc',
+    r'C:\Windows\Fonts\YuGothR.ttc',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Apple SD Gothic Neo', [
+    _extractedFont('MalgunGothic-Regular'),
+    '/System/Library/Fonts/AppleSDGothicNeo.ttc',
+    r'C:\Windows\Fonts\malgun.ttf',
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+  ]);
+  await _loadFamily('Noto Sans CJK SC', [
+    _extractedFont('MicrosoftYaHei-Regular'),
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    '/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc',
+    r'C:\Windows\Fonts\simhei.ttf',
+    r'C:\Windows\Fonts\msyh.ttc',
+  ]);
+  await _loadFamily('Noto Sans CJK JP', [
+    _extractedFont('YuGothic-Regular'),
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    r'C:\Windows\Fonts\YuGothR.ttc',
+  ]);
+  await _loadFamily('Noto Sans CJK KR', [
+    _extractedFont('MalgunGothic-Regular'),
+    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+    r'C:\Windows\Fonts\malgun.ttf',
   ]);
 }
 

@@ -201,7 +201,7 @@ class _RailNavState extends State<_RailNav> {
                 const SizedBox(width: 10),
                 Text(
                   widget.label,
-                  style: const TextStyle(
+                  style: Imoved.body.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: Imoved.muted,
@@ -297,7 +297,7 @@ class _MoveTileState extends State<_MoveTile> {
                             widget.run.oldEmail,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                            style: Imoved.body.copyWith(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: widget.selected ? Imoved.ink : Imoved.ink,
@@ -860,8 +860,7 @@ class QuietButton extends StatelessWidget {
         minimumSize: const Size(Imoved.minTap, Imoved.minTap),
         tapTargetSize: MaterialTapTargetSize.padded,
         alignment: AlignmentDirectional.centerStart,
-        textStyle: TextStyle(
-          fontFamily: Imoved.uiFamilyForPlatform,
+        textStyle: const TextStyle(
           fontFamilyFallback: Imoved.uiFallback,
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -1152,7 +1151,7 @@ class WalkthroughPanel extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(
+            style: Imoved.body.copyWith(
               fontSize: compact ? 14 : 15,
               fontWeight: FontWeight.w600,
               color: Imoved.ink,
@@ -1239,7 +1238,7 @@ class _WalkthroughRow extends StatelessWidget {
             children: [
               Text(
                 step.title,
-                style: TextStyle(
+                style: Imoved.body.copyWith(
                   fontSize: compact ? 14 : 15,
                   fontWeight: FontWeight.w600,
                   color: step.current || step.done ? Imoved.ink : Imoved.muted,

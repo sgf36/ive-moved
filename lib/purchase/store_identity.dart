@@ -2,6 +2,9 @@
 //
 // App listing Store ID ≠ durable add-on Store ID used for IAP.
 
+/// App Store Connect Apple ID, shared by the Mac and iPad listings.
+const appleAppStoreId = '6848817079';
+
 /// Store ID of the Windows app listing (Partner Center → Product identity).
 const microsoftAppStoreId = '9MW1D42X75SR';
 

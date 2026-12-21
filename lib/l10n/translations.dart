@@ -692,6 +692,10 @@ const englishStrings = <String, String>{
       'Sign-in timed out. Keep I\'ve Moved open, then try Connect again.',
   'mailboxErrorDenied': 'Sign-in was cancelled.',
   'mailboxErrorGeneric': 'Mailbox connection failed.',
+  'rateAppTitle': 'Reviews',
+  'rateApp': "Rate I've Moved",
+  'rateAppBody':
+      "Opens the store page for this app. The store collects the review. I've Moved does not ask for stars and does not require a review.",
 };
 
 Map<String, String> lookupTranslations(Locale locale) {

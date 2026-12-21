@@ -28,6 +28,7 @@ class SettingsPage extends StatefulWidget {
     this.vaultNote,
     this.workProgress,
     this.vaultSetupAt,
+    this.onRateApp,
   });
 
   final AiSettings settings;
@@ -46,6 +47,9 @@ class SettingsPage extends StatefulWidget {
   final String? vaultNote;
   final WorkTick? workProgress;
   final DateTime? vaultSetupAt;
+
+  /// Opens the store listing. Never triggers the quota-limited review card.
+  final Future<void> Function()? onRateApp;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -464,6 +468,20 @@ class _SettingsPageState extends State<SettingsPage> {
             onPressed: _saving || _testing || _listing ? null : _save,
             child: Text(l10n.saveAiSettings),
           ),
+          if (widget.onRateApp != null) ...[
+            const SizedBox(height: 36),
+            Text(l10n.rateAppTitle, style: Imoved.title),
+            const SizedBox(height: 12),
+            Text(l10n.rateAppBody, style: Imoved.quiet),
+            const SizedBox(height: 12),
+            QuietButton(
+              key: const Key('rate-app'),
+              label: l10n.rateApp,
+              onPressed: () {
+                widget.onRateApp!();
+              },
+            ),
+          ],
         ],
       ),
     );

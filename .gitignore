@@ -48,6 +48,8 @@ ios/ExportOptions.plist
 
 # Generated store packages and captures (rebuild locally / in CI)
 /dist_mas/
+packaging/.screenshot-fonts/
+**/build/
 packaging/store_app/screenshots/
 packaging/mas/screenshots/
 packaging/store_app/listing_import/

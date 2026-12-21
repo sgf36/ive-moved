@@ -93,41 +93,93 @@ abstract final class Imoved {
     'SF Pro Text',
     'Helvetica Neue',
     'Arial',
+    // YaHei / JhengHei / Noto CJK cover simplified characters that Yu Gothic
+    // lacks. Keep a Japanese face after those so kana still has a dedicated
+    // family when the CJK fonts are missing.
+    'Microsoft YaHei',
+    'Microsoft JhengHei',
+    'PingFang SC',
+    'Noto Sans CJK SC',
+    'Yu Gothic',
+    'Hiragino Sans',
+    'Noto Sans CJK JP',
+    'Malgun Gothic',
+    'Apple SD Gothic Neo',
+    'Noto Sans CJK KR',
+    'Nirmala UI',
+    'Leelawadee UI',
+    'Noto Sans Arabic',
+    'Noto Sans Hebrew',
+    'Noto Sans',
   ];
 
   /// Same Georgia + dark palette as Windows; SF Pro on Mac and iPad.
   static String get uiFamilyForPlatform =>
       appleShell ? 'SF Pro Text' : uiFamily;
 
+  /// Widget tests and store screenshots do not inherit OS font fallback, so
+  /// CJK and other scripts need a primary face that actually contains the
+  /// glyphs. Latin locales keep the platform UI font.
+  static String uiFamilyForLocale(Locale? locale) {
+    switch (locale?.languageCode) {
+      case 'ja':
+        return 'Yu Gothic';
+      case 'zh':
+        return locale?.scriptCode == 'Hant'
+            ? 'Microsoft JhengHei'
+            : 'Microsoft YaHei';
+      case 'ko':
+        return 'Malgun Gothic';
+      case 'hi':
+      case 'ne':
+        return 'Nirmala UI';
+      case 'th':
+        return 'Leelawadee UI';
+      case 'ar':
+      case 'fa':
+      case 'ur':
+        return 'Noto Sans Arabic';
+      case 'he':
+        return 'Noto Sans Hebrew';
+      case 'bn':
+      case 'ta':
+        return 'Nirmala UI';
+      default:
+        return uiFamilyForPlatform;
+    }
+  }
+
   /// iPad HIG leans larger than dense desktop (body ~17pt; Things/Craft feel).
   static double get typeScale => ipadShell ? 1.18 : 1.0;
 
-  static const title = TextStyle(
-    fontFamily: uiFamily,
+  static String _uiFamily = uiFamily;
+
+  static TextStyle get title => TextStyle(
+    fontFamily: _uiFamily,
     fontFamilyFallback: uiFallback,
     fontSize: 32,
     height: 1.18,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.5,
+    letterSpacing: 0,
     color: ink,
   );
 
-  static const body = TextStyle(
-    fontFamily: uiFamily,
+  static TextStyle get body => TextStyle(
+    fontFamily: _uiFamily,
     fontFamilyFallback: uiFallback,
     fontSize: 15,
     height: 1.5,
     color: ink,
   );
-  static const quiet = TextStyle(
-    fontFamily: uiFamily,
+  static TextStyle get quiet => TextStyle(
+    fontFamily: _uiFamily,
     fontFamilyFallback: uiFallback,
     fontSize: 14,
     height: 1.5,
     color: muted,
   );
-  static const label = TextStyle(
-    fontFamily: uiFamily,
+  static TextStyle get label => TextStyle(
+    fontFamily: _uiFamily,
     fontFamilyFallback: uiFallback,
     fontSize: 12,
     height: 1.35,
@@ -136,7 +188,9 @@ abstract final class Imoved {
     color: muted,
   );
 
-  static ThemeData theme() {
+  static ThemeData theme({Locale? locale}) {
+    final ui = uiFamilyForLocale(locale);
+    _uiFamily = ui;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: const BorderSide(color: line),
@@ -156,7 +210,8 @@ abstract final class Imoved {
       materialTapTargetSize: macShell
           ? MaterialTapTargetSize.shrinkWrap
           : MaterialTapTargetSize.padded,
-      fontFamily: uiFamilyForPlatform,
+      fontFamily: ui,
+      fontFamilyFallback: uiFallback,
       scaffoldBackgroundColor: paper,
       // No ink ripple (desktop), but a filled highlight so a finger sees the press.
       splashFactory: NoSplash.splashFactory,
@@ -188,6 +243,8 @@ abstract final class Imoved {
           vertical: ipadShell ? 18 : 16,
         ),
         hintStyle: TextStyle(
+          fontFamily: ui,
+          fontFamilyFallback: uiFallback,
           color: const Color(0xFF6E6A64),
           fontSize: ipadShell ? 17 : 16,
         ),
@@ -200,7 +257,12 @@ abstract final class Imoved {
         focusedErrorBorder: focused.copyWith(
           borderSide: const BorderSide(color: warn, width: 1.4),
         ),
-        errorStyle: const TextStyle(color: warn, fontSize: 13),
+        errorStyle: TextStyle(
+          fontFamily: ui,
+          fontFamilyFallback: uiFallback,
+          color: warn,
+          fontSize: 13,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -213,8 +275,8 @@ abstract final class Imoved {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
-            fontFamily: uiFamily,
+          textStyle: TextStyle(
+            fontFamily: ui,
             fontFamilyFallback: uiFallback,
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -227,7 +289,7 @@ abstract final class Imoved {
           minimumSize: const Size(minTap, minTap),
           tapTargetSize: MaterialTapTargetSize.padded,
           textStyle: TextStyle(
-            fontFamily: uiFamilyForPlatform,
+            fontFamily: ui,
             fontFamilyFallback: uiFallback,
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -242,8 +304,8 @@ abstract final class Imoved {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
-            fontFamily: uiFamily,
+          textStyle: TextStyle(
+            fontFamily: ui,
             fontFamilyFallback: uiFallback,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -266,20 +328,22 @@ abstract final class Imoved {
           tapTargetSize: MaterialTapTargetSize.padded,
         ),
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: hover,
         disabledColor: line,
         selectedColor: recorded,
         secondarySelectedColor: recorded,
-        padding: EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 8),
         labelStyle: TextStyle(
-          fontFamily: uiFamily,
+          fontFamily: ui,
+          fontFamilyFallback: uiFallback,
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: ink,
         ),
         secondaryLabelStyle: TextStyle(
-          fontFamily: uiFamily,
+          fontFamily: ui,
+          fontFamilyFallback: uiFallback,
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: paper,
@@ -316,8 +380,9 @@ abstract final class Imoved {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: line),
         ),
-        textStyle: const TextStyle(
-          fontFamily: uiFamily,
+        textStyle: TextStyle(
+          fontFamily: ui,
+          fontFamilyFallback: uiFallback,
           fontSize: 12,
           color: ink,
         ),

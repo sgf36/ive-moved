@@ -36,6 +36,9 @@ import 'package:ive_moved/playbook/playbook_client.dart';
 import 'package:ive_moved/price.dart';
 import 'package:ive_moved/priority.dart';
 import 'package:ive_moved/purchase/purchase_service.dart';
+import 'package:ive_moved/review/review_prompt.dart';
+import 'package:ive_moved/review/review_store.dart';
+import 'package:ive_moved/review/store_review.dart';
 import 'package:ive_moved/store.dart';
 import 'package:ive_moved/theme.dart';
 import 'package:ive_moved/vault/connector.dart';
@@ -72,6 +75,7 @@ class IveMovedApp extends StatefulWidget {
     this.vaultConnectors,
     this.vaultPrefs,
     this.outlookDesktop,
+    this.storeReview,
   });
 
   final RunStore? store;
@@ -100,6 +104,9 @@ class IveMovedApp extends StatefulWidget {
 
   /// Tests inject a fake reader so Draft selected does not touch Outlook COM.
   final OutlookDesktopReader? outlookDesktop;
+
+  /// Tests inject a fake store-review client. Production uses the official APIs.
+  final StoreReviewClient? storeReview;
 
   @override
   State<IveMovedApp> createState() => _IveMovedAppState();
@@ -135,6 +142,15 @@ class _IveMovedAppState extends State<IveMovedApp> {
   late final PlaybookClient _playbook = PlaybookClient(
     transport: _transport,
     baseUrl: widget.config.playbookBaseUrl,
+  );
+  late final ReviewPromptController _reviewPrompts = ReviewPromptController(
+    client: widget.storeReview ?? PlatformStoreReview(),
+    store: widget.store is MemoryStore
+        ? MemoryReviewPromptStore()
+        : FileReviewPromptStore(),
+    blocked:
+        widget.screenshotStage != null ||
+        (widget.store is MemoryStore && widget.storeReview == null),
   );
   late final ConsentAgent _agent = ConsentAgent(mailbox: _mailbox);
   final _scroll = ScrollController();
@@ -224,6 +240,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
   @override
   void dispose() {
     _playbookSaveDebounce?.cancel();
+    _reviewPrompts.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -513,6 +530,11 @@ class _IveMovedAppState extends State<IveMovedApp> {
       ];
     });
     await _persist();
+  }
+
+  void _maybeAskForStoreReview() {
+    // Do not hold the progress UI for the store card.
+    unawaited(_reviewPrompts.recordSuccessfulMoment());
   }
 
   Future<void> _markAppJob(String job) async {
@@ -1420,6 +1442,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
         await _applyHumanSenders(_selected ?? run, rows, sourceEmails: sources);
       }
       await _markMoveJob('mailRead');
+      _maybeAskForStoreReview();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -1494,6 +1517,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
         _closeMailbox();
       }
       await _markMoveJob('mailRead');
+      _maybeAskForStoreReview();
     } catch (error) {
       if (!mounted) return;
       final code = error is OutlookDesktopException
@@ -1787,6 +1811,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
       });
       await _persist();
       await _markMoveJob('notify');
+      _maybeAskForStoreReview();
     } catch (error) {
       if (!mounted) return;
       setState(() => _peopleNote = 'people_send_failed');
@@ -2271,7 +2296,10 @@ class _IveMovedAppState extends State<IveMovedApp> {
       await _alert(l10n.providerAskSendTitle, failBody);
     }
     await _persist();
-    if (sent > 0) await _markMoveJob('providerSend');
+    if (sent > 0) {
+      await _markMoveJob('providerSend');
+      _maybeAskForStoreReview();
+    }
     if (sent > 0) {
       for (final account in latest.accounts) {
         if (sentIds.contains(account.id)) {
@@ -3127,7 +3155,14 @@ class _IveMovedAppState extends State<IveMovedApp> {
     return MaterialApp(
       title: brandName,
       debugShowCheckedModeBanner: false,
-      theme: Imoved.theme(),
+      theme: Imoved.theme(
+        locale:
+            widget.locale ??
+            resolveAppLocale(
+              WidgetsBinding.instance.platformDispatcher.locale,
+              locales,
+            ),
+      ),
       scrollBehavior: const ImovedScrollBehavior(),
       locale: widget.locale,
       supportedLocales: locales,
@@ -3268,6 +3303,9 @@ class _IveMovedAppState extends State<IveMovedApp> {
             vaultNote: _localizedVaultExportNote(l10n),
             workProgress: _workProgress,
             vaultSetupAt: _appJobTimes['vaultSetup'],
+            onRateApp: widget.screenshotStage == null
+                ? _reviewPrompts.openListingFromSettings
+                : null,
           );
         } else if (_showingStart || run == null) {
           page = StartPage(

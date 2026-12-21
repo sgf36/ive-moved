@@ -541,7 +541,7 @@ class _AccountSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: Imoved.body.copyWith(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: Imoved.ink,
@@ -884,7 +884,7 @@ class _OutcomeChoiceState extends State<_OutcomeChoice> {
               children: [
                 Text(
                   widget.outcome.title(l10n),
-                  style: const TextStyle(
+                  style: Imoved.body.copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: Imoved.ink,
@@ -920,7 +920,7 @@ class _PlaybookStatus extends StatelessWidget {
     if (account.noteContainsAddress) {
       return Text(
         l10n.noteHasAddress,
-        style: const TextStyle(
+        style: Imoved.body.copyWith(
           fontSize: 14,
           height: 1.4,
           color: Imoved.warn,
@@ -930,7 +930,7 @@ class _PlaybookStatus extends StatelessWidget {
     if (!pathOk) {
       return Text(
         l10n.fixPathBeforeSave,
-        style: const TextStyle(
+        style: Imoved.body.copyWith(
           fontSize: 14,
           height: 1.4,
           color: Imoved.warn,
