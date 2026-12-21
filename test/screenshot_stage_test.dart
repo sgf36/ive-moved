@@ -29,6 +29,15 @@ final _fixtureRun = MigrationRun(
   oldEmail: 'alex@oldmail.example',
   newEmail: 'alex@newmail.example',
   startedOn: DateTime.utc(2026, 12, 1),
+  mailRead: true,
+  people: [
+    HumanSender(
+      email: 'jordan.hale@example.net',
+      displayName: 'Jordan Hale',
+      messageCount: 6,
+      lastSeen: DateTime.utc(2026, 12, 18),
+    ),
+  ],
   accounts: const [
     AccountItem(
       id: 'acc-github',
@@ -79,6 +88,16 @@ void main() {
     expect(find.text('GitHub'), findsWidgets);
   });
 
+  testWidgets('screenshot setup shows the setup surface', (tester) async {
+    await _pumpStage(tester, 'setup');
+    expect(find.textContaining('Setup'), findsWidgets);
+  });
+
+  testWidgets('screenshot people shows Tell people', (tester) async {
+    await _pumpStage(tester, 'people');
+    expect(find.text('Jordan Hale'), findsWidgets);
+  });
+
   testWidgets('screenshot account opens one login', (tester) async {
     await _pumpStage(tester, 'account');
     expect(find.text('GitHub'), findsWidgets);
@@ -95,9 +114,13 @@ void main() {
     expect(find.textContaining('\$49.99'), findsOneWidget);
   });
 
-  Future<void> expectGuideRightOf(WidgetTester tester, Finder work) async {
+  Future<void> expectGuideRightOf(
+    WidgetTester tester,
+    Finder work, {
+    String title = 'How an email move works',
+  }) async {
     final workRect = tester.getRect(work);
-    final guide = tester.getRect(find.text('How an email move works'));
+    final guide = tester.getRect(find.text(title));
     expect(guide.left, greaterThan(workRect.left));
   }
 
@@ -117,7 +140,11 @@ void main() {
     tester,
   ) async {
     await _pumpStage(tester, 'mailbox');
-    await expectGuideRightOf(tester, find.text('Connect a mailbox'));
+    await expectGuideRightOf(
+      tester,
+      find.text('Connect a mailbox'),
+      title: 'How setup works',
+    );
   });
 
   testWidgets('purchase walkthrough sits to the right of the price', (

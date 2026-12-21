@@ -33,10 +33,12 @@ DEFAULT_EXPORT = (
 LISTINGS = ROOT / "store_app" / "listings.json"
 SHOTS = ROOT / "store_app" / "screenshots"
 MANIFEST = SHOTS / "manifest.json"
-STAGES = ("start", "run", "account", "mailbox", "purchase")
+STAGES = ("start", "setup", "run", "people", "account", "mailbox", "purchase")
 CAPTIONS = {
     "start": "Name the old address and the new one.",
+    "setup": "Connect both inboxes and read mail once.",
     "run": "See every login that still uses the old address.",
+    "people": "Review people who should hear the new address.",
     "account": "Change one account, one approved step at a time.",
     "mailbox": "Connect the mailbox that is shutting down.",
     "purchase": "Unlock the guided 90-day run for that address.",

@@ -35,18 +35,20 @@ SHOTS = ROOT / "store_app" / "screenshots"
 SANCTIONED_MARKETS = ("LB", "EH")
 IMPORT_IMAGES = ROOT / "store_app" / "listing_import" / "images"
 STAGE1_IMAGES = ROOT / "store_app" / "listing_import_stage1" / "images"
-STAGES = ("start", "run", "account", "mailbox", "purchase")
+STAGES = ("start", "setup", "run", "people", "account", "mailbox", "purchase")
 CAPTIONS = {
     "start": "Name the old address and the new one.",
+    "setup": "Connect both inboxes and read mail once.",
     "run": "See every login that still uses the old address.",
+    "people": "Review people who should hear the new address.",
     "account": "Change one account, one approved step at a time.",
     "mailbox": "Connect the mailbox that is shutting down.",
     "purchase": "Unlock the guided 90-day run for that address.",
 }
 FEATURES = [
-    "Connect a mailbox or paste a password-manager CSV",
+    "Set up both inboxes, import a password-manager CSV, and read mail once",
     "Guided 90-day run for one old address",
-    "Open change-email pages one approved step at a time",
+    "Open change-email pages, draft provider requests, and tell people",
     "Mail and passwords stay on this computer",
 ]
 

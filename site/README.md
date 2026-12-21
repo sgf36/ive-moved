@@ -23,6 +23,7 @@ cPanel token (`cpanel-easypost-site` / `spencgh6`).
 | `privacy.html` | Privacy policy (store listings) |
 | `terms.html` | Terms |
 | `contact.html` | Support contact |
+| `review-logins.csv` | Dummy CSV for store reviewers |
 | `sitemap.xml` | Search-engine sitemap |
 | `robots.txt` | Points crawlers at the sitemap |
 | `analytics.js` | Consent-gated GA4 (`G-3684Z9BTFB`) |

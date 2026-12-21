@@ -226,6 +226,12 @@ abstract final class Imoved {
           foregroundColor: muted,
           minimumSize: const Size(minTap, minTap),
           tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: TextStyle(
+            fontFamily: uiFamilyForPlatform,
+            fontFamilyFallback: uiFallback,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

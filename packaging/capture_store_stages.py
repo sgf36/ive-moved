@@ -21,7 +21,7 @@ MAS_LISTINGS = Path(__file__).resolve().parent / "mas" / "listings.json"
 FIXTURE_DIR = Path(__file__).resolve().parent / "store_fixture"
 EXE = ROOT / "build/windows/x64/runner/Release/ive_moved.exe"
 
-STAGES = ("start", "run", "account", "mailbox", "purchase")
+STAGES = ("start", "setup", "run", "people", "account", "mailbox", "purchase")
 
 
 def _load_helper():

@@ -26,7 +26,7 @@ from pathlib import Path
 VERSION = "3bb86d17-0c54-4bad-9d3d-513060eaf64b"
 DISPLAY_TYPE = "APP_IPAD_PRO_3GEN_129"
 EXPECTED = (2732, 2048)
-ORDER = ["start", "mailbox", "account", "run", "purchase"]
+ORDER = ["start", "setup", "mailbox", "run", "people", "account", "purchase"]
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "screenshots"
 LISTINGS = HERE.parent / "mas" / "listings.json"

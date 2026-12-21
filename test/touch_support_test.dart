@@ -32,6 +32,7 @@ final _run = MigrationRun(
   oldEmail: 'alex@oldmail.example',
   newEmail: 'alex@newmail.example',
   startedOn: DateTime.utc(2026, 12, 1),
+  mailRead: true,
   accounts: const [
     AccountItem(
       id: 'acc-github',

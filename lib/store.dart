@@ -147,6 +147,55 @@ Directory resolveIveMovedDataDir([Directory? override]) {
   );
 }
 
+abstract class JobTimesStore {
+  Future<Map<String, DateTime>> load();
+  Future<void> save(Map<String, DateTime> times);
+}
+
+class MemoryJobTimesStore implements JobTimesStore {
+  Map<String, DateTime> times = {};
+
+  @override
+  Future<Map<String, DateTime>> load() async => Map.of(times);
+
+  @override
+  Future<void> save(Map<String, DateTime> next) async {
+    times = Map.of(next);
+  }
+}
+
+class FileJobTimesStore implements JobTimesStore {
+  FileJobTimesStore({Directory? directory})
+      : _directory = directory; // ignore: prefer_initializing_formals
+
+  final Directory? _directory;
+
+  Future<File> _file() async {
+    final directory = resolveIveMovedDataDir(_directory);
+    await directory.create(recursive: true);
+    return iveMovedDataFile(directory, 'job-times.json');
+  }
+
+  @override
+  Future<Map<String, DateTime>> load() async {
+    final file = await _file();
+    if (!file.existsSync()) return {};
+    try {
+      return jobTimesFromJson(jsonDecode(await file.readAsString()));
+    } on FormatException {
+      return {};
+    }
+  }
+
+  @override
+  Future<void> save(Map<String, DateTime> times) async {
+    final file = await _file();
+    await file.writeAsString(
+      '${const JsonEncoder.withIndent('  ').convert(jobTimesToJson(times))}\n',
+    );
+  }
+}
+
 class FileRunStore implements RunStore {
   FileRunStore({Directory? directory})
       : _directory = directory; // ignore: prefer_initializing_formals

@@ -57,6 +57,21 @@ final _fixtureRun = MigrationRun(
   oldEmail: 'alex@oldmail.example',
   newEmail: 'alex@newmail.example',
   startedOn: DateTime.utc(2026, 12, 1),
+  mailRead: true,
+  people: [
+    HumanSender(
+      email: 'jordan.hale@example.net',
+      displayName: 'Jordan Hale',
+      messageCount: 6,
+      lastSeen: DateTime.utc(2026, 12, 18),
+    ),
+    HumanSender(
+      email: 'sam.ortiz@example.net',
+      displayName: 'Sam Ortiz',
+      messageCount: 3,
+      lastSeen: DateTime.utc(2026, 12, 16),
+    ),
+  ],
   accounts: const [
     AccountItem(
       id: 'acc-github',
@@ -72,10 +87,27 @@ final _fixtureRun = MigrationRun(
       username: 'alex@oldmail.example',
       path: '/YourAccount',
     ),
+    AccountItem(
+      id: 'acc-chase',
+      name: 'Chase',
+      host: 'chase.com',
+      username: 'alex@oldmail.example',
+      changeChannel: ChangeChannel.email,
+      supportEmail: 'support@chase.com',
+      changeChannelSource: 'catalog',
+    ),
   ],
 );
 
-const _stages = ['start', 'run', 'account', 'mailbox', 'purchase'];
+const _stages = [
+  'start',
+  'setup',
+  'run',
+  'people',
+  'account',
+  'mailbox',
+  'purchase',
+];
 const _defaultSize = Size(1440, 900);
 
 Size _screenshotSize() {
@@ -151,39 +183,53 @@ Future<void> _loadFamily(String family, List<String> paths) async {
 
 /// Widget tests default to a box font. Load the system faces the theme names.
 Future<void> _loadStoreFonts() async {
-  await _loadFamily('Georgia', const [
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? r'C:\src\flutter';
+  final materialFonts =
+      '$flutterRoot${Platform.pathSeparator}bin${Platform.pathSeparator}cache${Platform.pathSeparator}artifacts${Platform.pathSeparator}material_fonts';
+  await _loadFamily('Georgia', [
     r'C:\Windows\Fonts\georgia.ttf',
     '/System/Library/Fonts/Supplemental/Georgia.ttf',
     '/Library/Fonts/Georgia.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf',
+    '/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf',
   ]);
-  await _loadFamily('Segoe UI', const [
+  await _loadFamily('Segoe UI', [
     r'C:\Windows\Fonts\segoeui.ttf',
     r'C:\Windows\Fonts\segoeuib.ttf',
     r'C:\Windows\Fonts\segoeuisl.ttf',
     '/System/Library/Fonts/SFNSText.ttf',
     '/System/Library/Fonts/SFNS.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+    '/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf',
+    '$materialFonts${Platform.pathSeparator}Roboto-Regular.ttf',
+    '$materialFonts${Platform.pathSeparator}roboto-regular.ttf',
   ]);
-  await _loadFamily('SF Pro Text', const [
+  await _loadFamily('SF Pro Text', [
     '/System/Library/Fonts/SFNSText.ttf',
     '/System/Library/Fonts/SFNS.ttf',
     r'C:\Windows\Fonts\segoeui.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+    '$materialFonts${Platform.pathSeparator}Roboto-Regular.ttf',
   ]);
-  await _loadFamily('Helvetica Neue', const [
+  await _loadFamily('Helvetica Neue', [
     '/System/Library/Fonts/HelveticaNeue.ttc',
     r'C:\Windows\Fonts\arial.ttf',
+    '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
   ]);
   // Material 3 widgets default to Roboto when no family is set.
-  await _loadFamily('Roboto', const [
+  await _loadFamily('Roboto', [
     r'C:\Windows\Fonts\segoeui.ttf',
     r'C:\Windows\Fonts\segoeuib.ttf',
     '/System/Library/Fonts/SFNSText.ttf',
     '/System/Library/Fonts/SFNS.ttf',
+    '$materialFonts${Platform.pathSeparator}Roboto-Regular.ttf',
+    '$materialFonts${Platform.pathSeparator}Roboto-Bold.ttf',
+    '$materialFonts${Platform.pathSeparator}roboto-regular.ttf',
   ]);
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   await _loadFamily('MaterialIcons', [
     r'C:\src\flutter\bin\cache\artifacts\material_fonts\materialicons-regular.otf',
-    if (flutterRoot != null)
-      '$flutterRoot${Platform.pathSeparator}bin${Platform.pathSeparator}cache${Platform.pathSeparator}artifacts${Platform.pathSeparator}material_fonts${Platform.pathSeparator}materialicons-regular.otf',
+    '$materialFonts${Platform.pathSeparator}materialicons-regular.otf',
+    '$materialFonts${Platform.pathSeparator}MaterialIcons-Regular.otf',
   ]);
 }
 

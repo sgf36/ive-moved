@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:ive_moved/platform/host.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
 import 'package:ive_moved/mail/human_senders.dart';
+import 'package:ive_moved/mail/verification_mail.dart';
+import 'package:ive_moved/login/change_channel.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/priority.dart';
 import 'package:ive_moved/theme.dart';
@@ -12,6 +14,7 @@ import 'package:ive_moved/vault_update.dart';
 import 'package:ive_moved/walkthrough.dart';
 import 'package:ive_moved/widgets.dart';
 import 'package:ive_moved/widgets/vault_connection_panel.dart';
+import 'package:ive_moved/work_progress.dart';
 
 class RunPage extends StatefulWidget {
   const RunPage({
@@ -23,8 +26,10 @@ class RunPage extends StatefulWidget {
     required this.onImport,
     required this.onOpen,
     required this.onRemove,
+    this.onRestartSetup,
     this.onPickFile,
     this.mailboxConnected = false,
+    this.connectedMailboxEmails = const [],
     this.rankingBusy = false,
     this.rankingNote,
     this.onRankFromMailbox,
@@ -47,12 +52,23 @@ class RunPage extends StatefulWidget {
     this.onPullFromVault,
     this.vaultPullBusy = false,
     this.onOpenSettings,
-    this.onFindPeople,
-    this.onFindPeopleFromOutlook,
     this.onNotifyPerson,
     this.peopleBusy = false,
+    this.notifyBusy = false,
     this.peopleNote,
     this.canSendNotices = false,
+    this.onFindProviderEmails,
+    this.onDraftProviderEmails,
+    this.onSendProviderEmails,
+    this.providerAskBusy = false,
+    this.providerAskNote,
+    this.aiConfigured = false,
+    this.onSetAlreadyForwards,
+    this.onSetMailboxAlias,
+    this.resumeOnSetup = false,
+    this.onLeftSetup,
+    this.workProgress,
+    this.screenshotSurface,
   });
 
   final MigrationRun run;
@@ -62,8 +78,10 @@ class RunPage extends StatefulWidget {
   final Future<void> Function(String csv) onImport;
   final ValueChanged<AccountItem> onOpen;
   final VoidCallback onRemove;
+  final VoidCallback? onRestartSetup;
   final Future<void> Function()? onPickFile;
   final bool mailboxConnected;
+  final List<String> connectedMailboxEmails;
   final bool rankingBusy;
   final String? rankingNote;
   final Future<void> Function()? onRankFromMailbox;
@@ -86,12 +104,25 @@ class RunPage extends StatefulWidget {
   final Future<void> Function()? onPullFromVault;
   final bool vaultPullBusy;
   final VoidCallback? onOpenSettings;
-  final Future<void> Function()? onFindPeople;
-  final Future<void> Function()? onFindPeopleFromOutlook;
   final Future<void> Function(HumanSender person)? onNotifyPerson;
   final bool peopleBusy;
+  final bool notifyBusy;
   final String? peopleNote;
   final bool canSendNotices;
+  final Future<void> Function()? onFindProviderEmails;
+  final Future<void> Function(List<AccountItem> selected)? onDraftProviderEmails;
+  final Future<void> Function(List<AccountItem> selected)? onSendProviderEmails;
+  final bool providerAskBusy;
+  final String? providerAskNote;
+  final bool aiConfigured;
+  final ValueChanged<bool>? onSetAlreadyForwards;
+  final void Function(String connectedEmail, String role)? onSetMailboxAlias;
+  final bool resumeOnSetup;
+  final VoidCallback? onLeftSetup;
+  final WorkTick? workProgress;
+
+  /// Store-screenshot override: `setup`, `logins`, or `people`.
+  final String? screenshotSurface;
 
   Future<void> Function()? get _updateVault =>
       onUpdateInVault ?? onUpdateIn1Password;
@@ -101,16 +132,25 @@ class RunPage extends StatefulWidget {
   State<RunPage> createState() => _RunPageState();
 }
 
-enum _RunSurface { logins, people }
+enum _RunSurface { setup, logins, people }
 
 class _RunPageState extends State<RunPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
-  var _surface = _RunSurface.logins;
+  late _RunSurface _surface;
+  final _loginSearch = TextEditingController();
+  var _loginQuery = '';
 
   @override
   void initState() {
     super.initState();
+    _surface =
+        _surfaceFromScreenshot(widget.screenshotSurface) ??
+        _initialSurface(
+          widget.run,
+          widget.connectedMailboxEmails,
+          resumeOnSetup: widget.resumeOnSetup,
+        );
     _tabs = TabController(length: priorityBandsInOrder.length, vsync: this);
     _tabs.addListener(() {
       if (!_tabs.indexIsChanging) setState(() {});
@@ -118,9 +158,53 @@ class _RunPageState extends State<RunPage>
     WidgetsBinding.instance.addPostFrameCallback((_) => _selectBestTab());
   }
 
+  static _RunSurface? _surfaceFromScreenshot(String? raw) {
+    return switch (raw?.trim()) {
+      'setup' => _RunSurface.setup,
+      'logins' => _RunSurface.logins,
+      'people' => _RunSurface.people,
+      _ => null,
+    };
+  }
+
+  static _RunSurface _initialSurface(
+    MigrationRun run,
+    List<String> connected, {
+    bool resumeOnSetup = false,
+  }) {
+    if (resumeOnSetup) return _RunSurface.setup;
+    if (run.accounts.isEmpty || !run.mailRead) return _RunSurface.setup;
+    final connectedList = connected.toList();
+    if (connectedList.isEmpty) return _RunSurface.logins;
+    final oldOn = mailboxCoversTarget(
+      connectedList,
+      run.oldEmail,
+      oldEmail: run.oldEmail,
+      newEmail: run.newEmail,
+      aliases: run.mailboxAliases,
+    );
+    final newOn = mailboxCoversTarget(
+      connectedList,
+      run.newEmail,
+      oldEmail: run.oldEmail,
+      newEmail: run.newEmail,
+      aliases: run.mailboxAliases,
+    );
+    if (!oldOn || !newOn) return _RunSurface.setup;
+    return _RunSurface.logins;
+  }
+
   @override
   void didUpdateWidget(RunPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.resumeOnSetup &&
+        (!oldWidget.resumeOnSetup || _surface != _RunSurface.setup)) {
+      _surface = _RunSurface.setup;
+    }
+    final shot = _surfaceFromScreenshot(widget.screenshotSurface);
+    if (shot != null && shot != _surface) {
+      _surface = shot;
+    }
     if (oldWidget.run.id != widget.run.id ||
         oldWidget.run.accounts.length != widget.run.accounts.length ||
         oldWidget.rankingNote != widget.rankingNote) {
@@ -131,6 +215,7 @@ class _RunPageState extends State<RunPage>
   @override
   void dispose() {
     _tabs.dispose();
+    _loginSearch.dispose();
     super.dispose();
   }
 
@@ -162,10 +247,44 @@ class _RunPageState extends State<RunPage>
       PriorityBand.optional,
     ]) {
       for (final account in groups[band]!) {
+        if (pendingProviderRequest(account)) return account;
+      }
+    }
+    for (final band in [
+      PriorityBand.essential,
+      PriorityBand.important,
+      PriorityBand.judgment,
+      PriorityBand.optional,
+    ]) {
+      for (final account in groups[band]!) {
         if (account.outcome == Outcome.unset) return account;
       }
     }
     return null;
+  }
+
+  AccountItem? get _nextWebsiteAccount {
+    final run = widget.run;
+    final groups = groupByPriority(run.accounts, run.oldEmail);
+    for (final band in [
+      PriorityBand.essential,
+      PriorityBand.important,
+      PriorityBand.judgment,
+      PriorityBand.optional,
+    ]) {
+      for (final account in groups[band]!) {
+        if (account.outcome != Outcome.unset) continue;
+        if (account.changeChannel == ChangeChannel.email) continue;
+        return account;
+      }
+    }
+    return null;
+  }
+
+  bool _loginMatches(AccountItem account, String query) {
+    return account.name.toLowerCase().contains(query) ||
+        account.host.toLowerCase().contains(query) ||
+        account.username.toLowerCase().contains(query);
   }
 
   @override
@@ -177,7 +296,13 @@ class _RunPageState extends State<RunPage>
     final next = _nextAccount;
     final groups = groupByPriority(run.accounts, run.oldEmail);
     final activeBand = priorityBandsInOrder[_tabs.index];
-    final activeAccounts = groups[activeBand]!;
+    final loginQuery = _loginQuery.trim().toLowerCase();
+    final activeAccounts = loginQuery.isEmpty
+        ? groups[activeBand]!
+        : [
+            for (final account in run.accounts)
+              if (_loginMatches(account, loginQuery)) account,
+          ];
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,6 +366,8 @@ class _RunPageState extends State<RunPage>
       onUnlockVaultHelp: widget.onUnlockVaultHelp,
       onCreateImport: widget.onCreateVaultImport,
       onExportChecklist: widget.onExportVaultUpdates,
+      workProgress: widget.workProgress,
+      lastCompleted: widget.run.jobCompletedAt['vaultUpdate'],
     );
 
     final work = Column(
@@ -252,26 +379,24 @@ class _RunPageState extends State<RunPage>
           surface: _surface,
           loginCount: run.accounts.length,
           peopleCount: run.people.length,
-          onSelect: (next) => setState(() => _surface = next),
+          onSelect: (next) {
+            setState(() => _surface = next);
+            if (next != _RunSurface.setup) widget.onLeftSetup?.call();
+          },
         ),
         const SizedBox(height: 20),
-        if (_surface == _RunSurface.people)
-          _PeoplePanel(
-            people: run.people,
+        if (_surface == _RunSurface.setup)
+          _SetupPanel(
+            run: run,
             mailboxConnected: widget.mailboxConnected,
-            busy: widget.peopleBusy,
-            note: widget.peopleNote,
-            canSend: widget.canSendNotices,
-            onFind: widget.onFindPeople,
-            onFindFromOutlook: widget.onFindPeopleFromOutlook,
-            onOpenMailbox: widget.onOpenMailbox,
-            onNotify: widget.onNotifyPerson,
-          )
-        else if (run.accounts.isEmpty)
-          ImportPanel(
-            onImport: widget.onImport,
+            connectedMailboxEmails: widget.connectedMailboxEmails,
+            rankingBusy: widget.rankingBusy,
+            peopleBusy: widget.peopleBusy,
+            rankingNote: widget.rankingNote,
+            peopleNote: widget.peopleNote,
             error: widget.error,
             note: widget.note,
+            onImport: widget.onImport,
             onPickFile: widget.onPickFile,
             vaultKeepers: widget.vaultKeepers,
             selectedVaultKeeper: widget.selectedVaultKeeper,
@@ -282,23 +407,81 @@ class _RunPageState extends State<RunPage>
             vaultBusy: widget._vaultBusy || widget.vaultPullBusy,
             onPullFromVault: widget.onPullFromVault,
             onOpenSettings: widget.onOpenSettings,
+            alreadyForwards: run.alreadyForwards,
+            onSetAlreadyForwards: widget.onSetAlreadyForwards,
+            onSetMailboxAlias: widget.onSetMailboxAlias,
+            onReadMail: widget.onRankFromMailbox,
+            onReadOutlook: widget.onRankFromOutlookDesktop,
+            onOpenMailbox: widget.onOpenMailbox,
+            onGoLogins: () {
+              setState(() => _surface = _RunSurface.logins);
+              widget.onLeftSetup?.call();
+            },
+            onGoPeople: () {
+              setState(() => _surface = _RunSurface.people);
+              widget.onLeftSetup?.call();
+            },
+            onRestartSetup: widget.onRestartSetup,
+            workProgress: widget.workProgress,
+          )
+        else if (_surface == _RunSurface.people)
+          _PeoplePanel(
+            people: run.people,
+            mailRead: run.mailRead,
+            sourceEmails: run.peopleSourceEmails,
+            notifyBusy: widget.notifyBusy,
+            note: widget.peopleNote,
+            canSend: widget.canSendNotices,
+            onNotify: widget.onNotifyPerson,
+            onGoSetup: () => setState(() => _surface = _RunSurface.setup),
+            workProgress: widget.workProgress,
+            lastNotify: run.jobCompletedAt['notify'],
+          )
+        else if (run.accounts.isEmpty)
+          _NeedSetupNote(
+            message: l10n.loginsNeedSetup,
+            onGoSetup: () => setState(() => _surface = _RunSurface.setup),
           )
         else ...[
+          if (run.mailRead &&
+              run.accounts.isNotEmpty &&
+              run.mailActivity.isEmpty &&
+              !accountsHaveMailSignals(run.accounts)) ...[
+            Text(l10n.rankAgainAfterLogins, style: Imoved.label),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              key: const Key('run-logins-need-rank'),
+              onPressed: () => setState(() => _surface = _RunSurface.setup),
+              child: Text(l10n.setupSurfaceTitle),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (open) ...[
-            if (unrecorded) ...[
-              _PriorityCoach(
-                mailboxConnected: widget.mailboxConnected,
-                rankingBusy: widget.rankingBusy,
-                rankingNote: widget.rankingNote,
-                onRank: widget.onRankFromMailbox,
-                onRankFromOutlook: widget.onRankFromOutlookDesktop,
-                onOpenMailbox: widget.onOpenMailbox,
-              ),
-              const SizedBox(height: 16),
-            ],
+            _ProviderAskPanel(
+              accounts: run.accounts,
+              oldEmail: run.oldEmail,
+              newEmail: run.newEmail,
+              busy: widget.providerAskBusy,
+              note: widget.providerAskNote,
+              canSend: widget.canSendNotices,
+              aiConfigured: widget.aiConfigured,
+              onFind: widget.onFindProviderEmails,
+              onDraft: widget.onDraftProviderEmails,
+              onSend: widget.onSendProviderEmails,
+              onOpen: widget.onOpen,
+              workProgress: widget.workProgress,
+              lastFind: run.jobCompletedAt['providerFind'],
+              lastSend: run.jobCompletedAt['providerSend'],
+            ),
+            const SizedBox(height: 16),
             _NextStepPanel(
               next: next,
+              websiteNext: _nextWebsiteAccount,
+              pendingProviders: pendingProviderAccounts(run.accounts).length,
               onContinue: next == null ? null : () => widget.onOpen(next),
+              onContinueSites: _nextWebsiteAccount == null
+                  ? null
+                  : () => widget.onOpen(_nextWebsiteAccount!),
             ),
             if (!unrecorded && showVaultCoach) ...[
               const SizedBox(height: 16),
@@ -322,71 +505,136 @@ class _RunPageState extends State<RunPage>
             groups: groups,
           ),
           const SizedBox(height: 16),
+          SearchField(
+            key: const Key('run-logins-search'),
+            controller: _loginSearch,
+            hint: l10n.searchLogins,
+            onChanged: (value) => setState(() => _loginQuery = value),
+          ),
+          const SizedBox(height: 16),
           Text(
-            l10n.bandBody(activeBand),
+            loginQuery.isEmpty
+                ? l10n.bandBody(activeBand)
+                : l10n.searchLogins,
             style: Imoved.quiet.copyWith(fontSize: 13),
           ),
           const SizedBox(height: 12),
           if (activeAccounts.isEmpty)
-            Text(l10n.bandEmpty, style: Imoved.label)
+            Text(
+              loginQuery.isEmpty ? l10n.bandEmpty : l10n.searchNoMatches,
+              style: Imoved.label,
+            )
           else
-            for (final account in activeAccounts)
-              _AccountRow(
-                account: account,
-                showUsername: activeBand == PriorityBand.disregard ||
-                    activeBand == PriorityBand.optional,
-                onTap: () => widget.onOpen(account),
+            SurfacePanel(
+              key: const Key('run-logins-list'),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+              child: CardScroll(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (loginQuery.isEmpty)
+                      for (final account in activeAccounts)
+                        _AccountRow(
+                          account: account,
+                          showUsername: activeBand == PriorityBand.disregard ||
+                              activeBand == PriorityBand.optional,
+                          onTap: () => widget.onOpen(account),
+                        )
+                    else
+                      for (final band in priorityBandsInOrder) ...[
+                        if (activeAccounts.any(
+                          (account) =>
+                              priorityBand(account, run.oldEmail) == band,
+                        )) ...[
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              10,
+                              10,
+                              10,
+                              4,
+                            ),
+                            child: Text(
+                              '${l10n.bandTitle(band)}  ${activeAccounts.where((account) => priorityBand(account, run.oldEmail) == band).length}',
+                              style: Imoved.label,
+                            ),
+                          ),
+                          for (final account in activeAccounts)
+                            if (priorityBand(account, run.oldEmail) == band)
+                              _AccountRow(
+                                account: account,
+                                showUsername: true,
+                                showBand: true,
+                                oldEmail: run.oldEmail,
+                                onTap: () => widget.onOpen(account),
+                              ),
+                        ],
+                      ],
+                  ],
+                ),
               ),
+            ),
           if (open && unrecorded && showVaultCoach) ...[
             const SizedBox(height: 28),
             vaultCoach,
           ],
-          if (open && !unrecorded) ...[
-            const SizedBox(height: 28),
-            _PriorityCoach(
-              mailboxConnected: widget.mailboxConnected,
-              rankingBusy: widget.rankingBusy,
-              rankingNote: widget.rankingNote,
-              onRank: widget.onRankFromMailbox,
-              onRankFromOutlook: widget.onRankFromOutlookDesktop,
-              onOpenMailbox: widget.onOpenMailbox,
-            ),
-          ],
-          const SizedBox(height: 28),
-          _CollapsedImport(
-            onImport: widget.onImport,
-            onPickFile: widget.onPickFile,
-            onPullFromVault: widget.onPullFromVault,
-            vaultPullBusy: widget.vaultPullBusy,
-            selectedKeeper: widget.selectedVaultKeeper,
-            keepers: widget.vaultKeepers,
-          ),
         ],
         const SizedBox(height: 36),
         QuietButton(label: l10n.removeThisMove, onPressed: widget.onRemove),
       ],
     );
 
-    final showGuide = open || run.accounts.isEmpty;
+    final setupGuide = _surface == _RunSurface.setup;
+    final peopleGuide = _surface == _RunSurface.people;
+    final showGuide = open || run.accounts.isEmpty || setupGuide || peopleGuide;
     if (!showGuide) return work;
 
     return WorkspaceWithGuide(
       workspace: work,
       guide: WalkthroughPanel(
-        title: l10n.howAMoveWorks,
-        compact: run.accounts.isNotEmpty,
-        steps: buildMoveWalkthrough(
-          l10n: l10n,
-          phase: moveGuidePhase(
-            hasAccounts: run.accounts.isNotEmpty,
-            hasUnrecorded: unrecorded,
-            hasMailSignals: mailSignals,
-            hasVaultPending: vaultPending.isNotEmpty,
-          ),
-          hasAccounts: run.accounts.isNotEmpty,
-          hasMailSignals: mailSignals,
-          hasUnrecorded: unrecorded,
-        ),
+        title: setupGuide
+            ? l10n.howSetupWorks
+            : peopleGuide
+                ? l10n.howTellPeopleWorks
+                : l10n.howAMoveWorks,
+        compact: peopleGuide || run.accounts.isNotEmpty,
+        steps: setupGuide
+            ? buildSetupWalkthrough(
+                l10n: l10n,
+                hasAccounts: run.accounts.isNotEmpty,
+                bothInboxesConnected: mailboxCoversTarget(
+                      widget.connectedMailboxEmails,
+                      run.oldEmail,
+                      oldEmail: run.oldEmail,
+                      newEmail: run.newEmail,
+                      aliases: run.mailboxAliases,
+                    ) &&
+                    mailboxCoversTarget(
+                      widget.connectedMailboxEmails,
+                      run.newEmail,
+                      oldEmail: run.oldEmail,
+                      newEmail: run.newEmail,
+                      aliases: run.mailboxAliases,
+                    ),
+                mailRead: run.mailRead,
+              )
+            : peopleGuide
+                ? buildPeopleWalkthrough(
+                    l10n: l10n,
+                    hasPeople: run.people.isNotEmpty,
+                    hasNotified: run.people.any((person) => person.notified),
+                  )
+                : buildMoveWalkthrough(
+                    l10n: l10n,
+                    phase: moveGuidePhase(
+                      hasAccounts: run.accounts.isNotEmpty,
+                      hasUnrecorded: unrecorded,
+                      hasMailSignals: mailSignals || run.mailRead,
+                      hasVaultPending: vaultPending.isNotEmpty,
+                    ),
+                    hasAccounts: run.accounts.isNotEmpty,
+                    hasMailSignals: mailSignals || run.mailRead,
+                    hasUnrecorded: unrecorded,
+                  ),
       ),
     );
   }
@@ -410,6 +658,15 @@ class _RunSurfaceSwitch extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
+        Flexible(
+          child: _surfaceChip(
+            key: const Key('run-surface-setup'),
+            label: l10n.setupSurfaceTitle,
+            selected: surface == _RunSurface.setup,
+            onTap: () => onSelect(_RunSurface.setup),
+          ),
+        ),
+        const SizedBox(width: 8),
         Flexible(
           child: _surfaceChip(
             key: const Key('run-surface-logins'),
@@ -453,33 +710,471 @@ class _RunSurfaceSwitch extends StatelessWidget {
   }
 }
 
-class _PeoplePanel extends StatelessWidget {
+class _InboxConnectRow extends StatelessWidget {
+  const _InboxConnectRow({
+    required this.label,
+    required this.connected,
+  });
+
+  final String label;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: Imoved.body.copyWith(fontSize: 14))),
+        Text(
+          connected ? l10n.setupInboxConnected : l10n.setupInboxMissing,
+          style: Imoved.label.copyWith(
+            color: connected ? Imoved.recorded : Imoved.muted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NeedSetupNote extends StatelessWidget {
+  const _NeedSetupNote({
+    required this.message,
+    required this.onGoSetup,
+  });
+
+  final String message;
+  final VoidCallback onGoSetup;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message, style: Imoved.label),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: onGoSetup,
+          child: Text(l10n.setupSurfaceTitle),
+        ),
+      ],
+    );
+  }
+}
+
+class _SetupPanel extends StatelessWidget {
+  const _SetupPanel({
+    required this.run,
+    required this.mailboxConnected,
+    required this.connectedMailboxEmails,
+    required this.rankingBusy,
+    required this.peopleBusy,
+    required this.rankingNote,
+    required this.peopleNote,
+    required this.error,
+    required this.note,
+    required this.onImport,
+    required this.onPickFile,
+    required this.vaultKeepers,
+    required this.selectedVaultKeeper,
+    required this.onSelectVaultKeeper,
+    required this.onRecheckVaultLink,
+    required this.onInstallVaultCli,
+    required this.onUnlockVaultHelp,
+    required this.vaultBusy,
+    required this.onPullFromVault,
+    required this.onOpenSettings,
+    required this.alreadyForwards,
+    required this.onSetAlreadyForwards,
+    required this.onSetMailboxAlias,
+    required this.onReadMail,
+    required this.onReadOutlook,
+    required this.onOpenMailbox,
+    required this.onGoLogins,
+    required this.onGoPeople,
+    this.onRestartSetup,
+    this.workProgress,
+  });
+
+  final MigrationRun run;
+  final bool mailboxConnected;
+  final List<String> connectedMailboxEmails;
+  final bool rankingBusy;
+  final bool peopleBusy;
+  final String? rankingNote;
+  final String? peopleNote;
+  final String? error;
+  final String? note;
+  final Future<void> Function(String csv) onImport;
+  final Future<void> Function()? onPickFile;
+  final List<VaultKeeperChoice> vaultKeepers;
+  final VaultConnectorId? selectedVaultKeeper;
+  final ValueChanged<VaultConnectorId>? onSelectVaultKeeper;
+  final Future<void> Function()? onRecheckVaultLink;
+  final Future<void> Function()? onInstallVaultCli;
+  final Future<void> Function()? onUnlockVaultHelp;
+  final bool vaultBusy;
+  final Future<void> Function()? onPullFromVault;
+  final VoidCallback? onOpenSettings;
+  final bool? alreadyForwards;
+  final ValueChanged<bool>? onSetAlreadyForwards;
+  final void Function(String connectedEmail, String role)? onSetMailboxAlias;
+  final Future<void> Function()? onReadMail;
+  final Future<void> Function()? onReadOutlook;
+  final VoidCallback? onOpenMailbox;
+  final VoidCallback onGoLogins;
+  final VoidCallback onGoPeople;
+  final VoidCallback? onRestartSetup;
+  final WorkTick? workProgress;
+
+  bool get _busy => rankingBusy || peopleBusy;
+
+  bool get _aliasPending => mailboxAliasPending(
+        connected: connectedMailboxEmails,
+        oldEmail: run.oldEmail,
+        newEmail: run.newEmail,
+        aliases: run.mailboxAliases,
+      );
+
+  bool get _canReadMail {
+    if (onReadMail == null || _aliasPending) return false;
+    final inMove = connectedMailboxEmails.any(
+      (email) => mailboxParticipatesInMove(
+        mailboxEmail: email,
+        oldEmail: run.oldEmail,
+        newEmail: run.newEmail,
+        aliases: run.mailboxAliases,
+      ),
+    );
+    return inMove || onReadOutlook != null;
+  }
+
+  bool _covers(String email) => mailboxCoversTarget(
+        connectedMailboxEmails,
+        email,
+        oldEmail: run.oldEmail,
+        newEmail: run.newEmail,
+        aliases: run.mailboxAliases,
+      );
+
+  bool get _bothCovered => _covers(run.oldEmail) && _covers(run.newEmail);
+
+  bool get _needsRankAgain =>
+      run.mailRead &&
+      run.accounts.isNotEmpty &&
+      run.mailActivity.isEmpty &&
+      !accountsHaveMailSignals(run.accounts);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      key: const Key('run-setup-surface'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.setupSurfaceBody, style: Imoved.quiet.copyWith(fontSize: 14)),
+        const SizedBox(height: 16),
+        Text(l10n.guideSetupStep1Title, style: Imoved.title.copyWith(fontSize: 20)),
+        const SizedBox(height: 6),
+        Text(l10n.guideSetupStep1Body, style: Imoved.quiet.copyWith(fontSize: 13)),
+        if (run.accounts.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.setupStepLoginsDone(run.accounts.length),
+            style: Imoved.label.copyWith(color: Imoved.recorded),
+          ),
+        ],
+        const SizedBox(height: 12),
+        ImportPanel(
+          key: const Key('run-setup-import'),
+          onImport: onImport,
+          error: error,
+          note: note,
+          compact: false,
+          onPickFile: onPickFile,
+          vaultKeepers: vaultKeepers,
+          selectedVaultKeeper: selectedVaultKeeper,
+          onSelectVaultKeeper: onSelectVaultKeeper,
+          onRecheckVaultLink: onRecheckVaultLink,
+          onInstallVaultCli: onInstallVaultCli,
+          onUnlockVaultHelp: onUnlockVaultHelp,
+          vaultBusy: vaultBusy,
+          onPullFromVault: onPullFromVault,
+          onOpenSettings: onOpenSettings,
+          workProgress: workProgress,
+          lastImported: run.jobCompletedAt['importing'],
+          lastVaultPull: run.jobCompletedAt['vaultPull'],
+        ),
+        const SizedBox(height: 16),
+        SurfacePanel(
+          key: const Key('run-priority-coach'),
+          padding: const EdgeInsetsDirectional.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.guideSetupStep2Title,
+                style: Imoved.title.copyWith(fontSize: 20),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.setupConnectBothBody,
+                style: Imoved.quiet.copyWith(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              _InboxConnectRow(
+                label: l10n.setupOldInbox(run.oldEmail),
+                connected: _covers(run.oldEmail),
+              ),
+              const SizedBox(height: 6),
+              _InboxConnectRow(
+                label: l10n.setupNewInbox(run.newEmail),
+                connected: _covers(run.newEmail),
+              ),
+              if (run.outlookEmails.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                for (final email in run.outlookEmails)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(bottom: 4),
+                    child: Text(
+                      l10n.outlookDesktopConnected(email),
+                      key: Key('setup-outlook-connected-$email'),
+                      style: Imoved.label.copyWith(color: Imoved.recorded),
+                    ),
+                  ),
+              ],
+              if (!_bothCovered) ...[
+                const SizedBox(height: 8),
+                Text(l10n.setupNeedBothInboxes, style: Imoved.label),
+              ],
+              if (onSetMailboxAlias != null)
+                for (final box in unmatchedConnectedMailboxes(
+                  connected: connectedMailboxEmails,
+                  oldEmail: run.oldEmail,
+                  newEmail: run.newEmail,
+                )) ...[
+                  const SizedBox(height: 14),
+                  MailboxAliasAsk(
+                    connectedEmail: box,
+                    oldEmail: run.oldEmail,
+                    newEmail: run.newEmail,
+                    value: run.mailboxAliases[box.trim().toLowerCase()],
+                    onChanged: (role) => onSetMailboxAlias!(box, role),
+                  ),
+                ],
+              if (onOpenMailbox != null && !_bothCovered) ...[
+                const SizedBox(height: 14),
+                OutlinedButton(
+                  key: const Key('run-setup-connect-mailboxes'),
+                  onPressed: onOpenMailbox,
+                  child: Text(l10n.setupConnectBoth),
+                ),
+              ],
+              if (_aliasPending) ...[
+                const SizedBox(height: 8),
+                Text(l10n.mailboxAliasNeedAnswer, style: Imoved.label),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SurfacePanel(
+          key: const Key('run-setup-read-card'),
+          padding: const EdgeInsetsDirectional.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.guideSetupStep3Title,
+                style: Imoved.title.copyWith(fontSize: 20),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.guideSetupStep3Body,
+                style: Imoved.quiet.copyWith(fontSize: 13),
+              ),
+              if (onSetAlreadyForwards != null) ...[
+                const SizedBox(height: 14),
+                AlreadyForwardsAsk(
+                  value: alreadyForwards,
+                  onChanged: onSetAlreadyForwards!,
+                  compact: true,
+                  hideWhenAnswered: true,
+                ),
+              ],
+              if (alreadyForwards == true || alreadyForwards == false) ...[
+                const SizedBox(height: 10),
+                Text(
+                  alreadyForwards == true
+                      ? l10n.forwardedMailWorking
+                      : l10n.forwardedMailOff,
+                  style: Imoved.quiet.copyWith(fontSize: 13),
+                ),
+              ],
+              if (run.accounts.isEmpty) ...[
+                const SizedBox(height: 10),
+                Text(l10n.setupReadMailNeedLogins, style: Imoved.label),
+              ],
+              const SizedBox(height: 14),
+              if (_busy) ...[
+                CardWorkProgress(
+                  progress: workProgress ??
+                      WorkTick(
+                        phase: alreadyForwards == true
+                            ? WorkPhase.readingHeaders
+                            : WorkPhase.readingMail,
+                      ),
+                  phases: const {
+                    WorkPhase.readingMail,
+                    WorkPhase.readingHeaders,
+                    WorkPhase.readingOutlook,
+                  },
+                ),
+                if (run.mailRead) ...[
+                  const SizedBox(height: 10),
+                  Text(l10n.setupMailRereading, style: Imoved.label),
+                ],
+              ] else ...[
+                if (_canReadMail)
+                  FilledButton(
+                    key: const Key('run-setup-read-mail'),
+                    onPressed: () => onReadMail!(),
+                    child: Text(l10n.setupReadMail),
+                  ),
+                if (!mailboxConnected && onReadOutlook == null) ...[
+                  const SizedBox(height: 8),
+                  Text(l10n.setupNeedMailbox, style: Imoved.label),
+                ],
+              ],
+              if (run.mailRead && !_busy) ...[
+                const SizedBox(height: 10),
+                Text(l10n.setupMailDone, style: Imoved.label),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.setupMailDoneHint,
+                  style: Imoved.quiet.copyWith(fontSize: 13),
+                ),
+                LastCompletedLine(when: run.jobCompletedAt['mailRead']),
+              ],
+              if (run.mailRead && run.accounts.isEmpty) ...[
+                const SizedBox(height: 10),
+                Text(l10n.rankNeedLogins, style: Imoved.label),
+              ],
+              if (_needsRankAgain) ...[
+                const SizedBox(height: 10),
+                Text(l10n.rankAgainAfterLogins, style: Imoved.label),
+              ],
+              if (rankingNote != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  rankingNote!,
+                  style: Imoved.label.copyWith(
+                    color: rankingNote == l10n.rankFailed
+                        ? Imoved.warn
+                        : Imoved.muted,
+                  ),
+                ),
+              ],
+              if (peopleNote != null) ...[
+                const SizedBox(height: 10),
+                Text(peopleNote!, style: Imoved.label),
+              ],
+            ],
+          ),
+        ),
+        if (run.mailRead && !_busy) ...[
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (run.accounts.isNotEmpty && run.mailRead)
+                FilledButton(
+                  key: const Key('run-setup-go-logins'),
+                  onPressed: onGoLogins,
+                  child: Text(l10n.setupGoLogins),
+                ),
+              if (run.mailRead)
+                OutlinedButton(
+                  key: const Key('run-setup-go-people'),
+                  onPressed: onGoPeople,
+                  child: Text(l10n.setupGoPeople),
+                ),
+            ],
+          ),
+        ],
+        if (onRestartSetup != null) ...[
+          const SizedBox(height: 16),
+          QuietButton(
+            key: const Key('run-setup-restart'),
+            label: l10n.restartSetup,
+            onPressed: onRestartSetup!,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PeoplePanel extends StatefulWidget {
   const _PeoplePanel({
     required this.people,
-    required this.mailboxConnected,
-    required this.busy,
+    required this.mailRead,
+    required this.sourceEmails,
+    required this.notifyBusy,
     required this.note,
     required this.canSend,
-    required this.onFind,
-    required this.onFindFromOutlook,
-    required this.onOpenMailbox,
     required this.onNotify,
+    required     this.onGoSetup,
+    this.workProgress,
+    this.lastNotify,
   });
 
   final List<HumanSender> people;
-  final bool mailboxConnected;
-  final bool busy;
+  final bool mailRead;
+  final List<String> sourceEmails;
+  final bool notifyBusy;
   final String? note;
   final bool canSend;
-  final Future<void> Function()? onFind;
-  final Future<void> Function()? onFindFromOutlook;
-  final VoidCallback? onOpenMailbox;
   final Future<void> Function(HumanSender person)? onNotify;
+  final VoidCallback onGoSetup;
+  final WorkTick? workProgress;
+  final DateTime? lastNotify;
+
+  @override
+  State<_PeoplePanel> createState() => _PeoplePanelState();
+}
+
+class _PeoplePanelState extends State<_PeoplePanel> {
+  final _search = TextEditingController();
+  var _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
+    final people = widget.people;
+    final mailRead = widget.mailRead;
+    final sourceEmails = widget.sourceEmails;
+    final notifyBusy = widget.notifyBusy;
+    final note = widget.note;
+    final canSend = widget.canSend;
+    final onNotify = widget.onNotify;
+    final onGoSetup = widget.onGoSetup;
+    final query = _query.trim().toLowerCase();
+    final visible = [
+      for (final person in people)
+        if (query.isEmpty ||
+            person.displayName.toLowerCase().contains(query) ||
+            person.email.toLowerCase().contains(query))
+          person,
+    ];
     return Column(
       key: const Key('run-people-surface'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,29 +1185,23 @@ class _PeoplePanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.peopleSurfaceBody, style: Imoved.quiet.copyWith(fontSize: 14)),
-              const SizedBox(height: 14),
-              if (busy)
-                Text(l10n.peopleFinding, style: Imoved.label)
-              else ...[
-                if (mailboxConnected && onFind != null)
-                  OutlinedButton(
-                    onPressed: () => onFind!(),
-                    child: Text(l10n.peopleFind),
-                  )
-                else if (onOpenMailbox != null)
-                  OutlinedButton(
-                    onPressed: onOpenMailbox,
-                    child: Text(l10n.connectMailboxToRank),
-                  ),
-                if (onFindFromOutlook != null) ...[
-                  if (mailboxConnected || onOpenMailbox != null)
-                    const SizedBox(height: 8),
-                  OutlinedButton(
-                    key: const Key('run-people-outlook'),
-                    onPressed: () => onFindFromOutlook!(),
-                    child: Text(l10n.peopleFromOutlook),
-                  ),
-                ],
+              if (sourceEmails.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  sourceEmails.length == 1
+                      ? l10n.peopleSourceFrom(sourceEmails.single)
+                      : l10n.peopleSourceFromMany(sourceEmails.join(', ')),
+                  style: Imoved.label,
+                ),
+              ],
+              if (!mailRead) ...[
+                const SizedBox(height: 12),
+                Text(l10n.peopleNeedSetup, style: Imoved.label),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: onGoSetup,
+                  child: Text(l10n.setupSurfaceTitle),
+                ),
               ],
               if (!canSend) ...[
                 const SizedBox(height: 10),
@@ -520,23 +1209,62 @@ class _PeoplePanel extends StatelessWidget {
               ],
               if (note != null) ...[
                 const SizedBox(height: 10),
-                Text(note!, style: Imoved.label),
+                Text(note, style: Imoved.label),
               ],
+              CardWorkProgress(
+                progress: widget.workProgress,
+                phases: const {WorkPhase.notify},
+              ),
+              LastCompletedLine(
+                when: widget.lastNotify,
+                busy: widget.notifyBusy,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
+        if (people.isNotEmpty) ...[
+          SearchField(
+            key: const Key('run-people-search'),
+            controller: _search,
+            hint: l10n.searchPeople,
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (people.isEmpty)
-          Text(l10n.peopleNone, style: Imoved.label)
+          Text(
+            mailRead ? l10n.peopleNone : l10n.peopleNeedSetup,
+            style: Imoved.label,
+          )
+        else if (visible.isEmpty)
+          Text(l10n.searchNoMatches, style: Imoved.label)
         else
-          for (final person in people)
-            _PersonRow(
-              person: person,
-              high: humanImportance(person, now) == HumanImportance.high,
-              onNotify: person.notified || onNotify == null
-                  ? null
-                  : () => onNotify!(person),
+          SurfacePanel(
+            key: const Key('run-people-list'),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CardScroll(
+                  child: Column(
+                    children: [
+                      for (final person in visible)
+                        _PersonRow(
+                          person: person,
+                          high: humanImportance(person, now) ==
+                              HumanImportance.high,
+                          notifyBusy: notifyBusy,
+                          onNotify: person.notified || onNotify == null
+                              ? null
+                              : () => onNotify(person),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
+          ),
       ],
     );
   }
@@ -546,11 +1274,13 @@ class _PersonRow extends StatelessWidget {
   const _PersonRow({
     required this.person,
     required this.high,
+    required this.notifyBusy,
     required this.onNotify,
   });
 
   final HumanSender person;
   final bool high;
+  final bool notifyBusy;
   final Future<void> Function()? onNotify;
 
   @override
@@ -560,46 +1290,52 @@ class _PersonRow extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(bottom: 8),
       child: Material(
         color: Imoved.elevated,
-        child: InkWell(
-          onTap: onNotify,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Imoved.minTap),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 14,
-                vertical: 10,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          person.displayName,
-                          style: Imoved.body.copyWith(fontSize: 15),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${person.email}  ·  ${person.messageCount}',
-                          style: Imoved.quiet.copyWith(fontSize: 13),
-                        ),
-                      ],
-                    ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Imoved.minTap),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 14,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        person.displayName,
+                        style: Imoved.body.copyWith(fontSize: 15),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${person.email}  ·  ${person.messageCount}',
+                        style: Imoved.quiet.copyWith(fontSize: 13),
+                      ),
+                    ],
                   ),
-                  if (high)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 10),
-                      child: Text(l10n.peopleHigh, style: Imoved.label),
-                    ),
+                ),
+                if (high)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 10),
+                    child: Text(l10n.peopleHigh, style: Imoved.label),
+                  ),
+                if (person.notified)
                   Text(
-                    person.notified ? l10n.peopleNotified : l10n.peopleNotify,
-                    style: Imoved.label.copyWith(
-                      color: person.notified ? Imoved.recorded : Imoved.ink,
+                    l10n.peopleNotified,
+                    style: Imoved.label.copyWith(color: Imoved.recorded),
+                  )
+                else
+                  SelectionContainer.disabled(
+                    child: TextButton(
+                      key: Key('run-people-notify-${person.email}'),
+                      onPressed: onNotify == null || notifyBusy
+                          ? null
+                          : () => onNotify!(),
+                      child: Text(l10n.peopleNotify),
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
@@ -653,73 +1389,6 @@ class _PriorityTabs extends StatelessWidget {
   }
 }
 
-class _PriorityCoach extends StatelessWidget {
-  const _PriorityCoach({
-    required this.mailboxConnected,
-    required this.rankingBusy,
-    required this.rankingNote,
-    required this.onRank,
-    required this.onOpenMailbox,
-    this.onRankFromOutlook,
-  });
-
-  final bool mailboxConnected;
-  final bool rankingBusy;
-  final String? rankingNote;
-  final Future<void> Function()? onRank;
-  final Future<void> Function()? onRankFromOutlook;
-  final VoidCallback? onOpenMailbox;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SurfacePanel(
-      key: const Key('run-priority-coach'),
-      padding: const EdgeInsetsDirectional.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.priorityExplainer, style: Imoved.quiet.copyWith(fontSize: 14)),
-          const SizedBox(height: 14),
-          if (rankingBusy)
-            Text(l10n.rankingFromMailbox, style: Imoved.label)
-          else ...[
-            if (mailboxConnected && onRank != null)
-              OutlinedButton(
-                onPressed: () => onRank!(),
-                child: Text(l10n.rankWithMailbox),
-              )
-            else if (onOpenMailbox != null)
-              OutlinedButton(
-                onPressed: onOpenMailbox,
-                child: Text(l10n.connectMailboxToRank),
-              ),
-            if (onRankFromOutlook != null) ...[
-              if (mailboxConnected || onOpenMailbox != null)
-                const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => onRankFromOutlook!(),
-                child: Text(l10n.rankWithOutlookDesktop),
-              ),
-            ],
-          ],
-          if (rankingNote != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              rankingNote!,
-              style: Imoved.label.copyWith(
-                color: rankingNote == l10n.rankFailed
-                    ? Imoved.warn
-                    : Imoved.muted,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 class _VaultExportCoach extends StatelessWidget {
   const _VaultExportCoach({
     super.key,
@@ -735,6 +1404,8 @@ class _VaultExportCoach extends StatelessWidget {
     this.onCreateImport,
     this.onExportChecklist,
     this.note,
+    this.workProgress,
+    this.lastCompleted,
   });
 
   final int count;
@@ -749,6 +1420,8 @@ class _VaultExportCoach extends StatelessWidget {
   final Future<void> Function()? onCreateImport;
   final Future<void> Function()? onExportChecklist;
   final String? note;
+  final WorkTick? workProgress;
+  final DateTime? lastCompleted;
 
   @override
   Widget build(BuildContext context) {
@@ -780,6 +1453,8 @@ class _VaultExportCoach extends StatelessWidget {
       onInstallVaultCli: onInstallVaultCli,
       onUnlockVaultHelp: onUnlockVaultHelp,
       busy: busy,
+      workProgress: workProgress,
+      lastCompleted: lastCompleted,
       title: pendingUpdates ? l10n.vaultUpdateTitle : l10n.vaultConnectTitle,
       body: pendingUpdates ? l10n.vaultUpdateBody : l10n.vaultConnectBody,
       footer: Column(
@@ -789,24 +1464,9 @@ class _VaultExportCoach extends StatelessWidget {
             Text(l10n.vaultUpdateRecommended, style: Imoved.label),
             const SizedBox(height: 8),
             if (busy)
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Imoved.ink,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.vaultUpdateDirectBusy(keeperTitle),
-                      style: Imoved.body,
-                    ),
-                  ),
-                ],
+              Text(
+                l10n.vaultUpdateDirectBusy(keeperTitle),
+                style: Imoved.body,
               )
             else
               Align(
@@ -855,15 +1515,24 @@ class _VaultExportCoach extends StatelessWidget {
 class _NextStepPanel extends StatelessWidget {
   const _NextStepPanel({
     required this.next,
+    required this.websiteNext,
+    required this.pendingProviders,
     required this.onContinue,
+    required this.onContinueSites,
   });
 
   final AccountItem? next;
+  final AccountItem? websiteNext;
+  final int pendingProviders;
   final VoidCallback? onContinue;
+  final VoidCallback? onContinueSites;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final preferProvider = pendingProviders > 0 &&
+        next != null &&
+        next!.changeChannel == ChangeChannel.email;
     return SurfacePanel(
       key: const Key('run-next-step'),
       accent: const Color(0xFF3A3226),
@@ -892,7 +1561,11 @@ class _NextStepPanel extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            next == null ? l10n.allCaughtUp : l10n.whatNextBody,
+            next == null
+                ? l10n.allCaughtUp
+                : preferProvider
+                    ? l10n.whatNextProviderBody
+                    : l10n.whatNextBody,
             style: Imoved.quiet.copyWith(fontSize: 14),
           ),
           if (next != null && onContinue != null) ...[
@@ -902,6 +1575,18 @@ class _NextStepPanel extends StatelessWidget {
               onPressed: onContinue,
               child: Text(l10n.continueWithAccount(next!.name)),
             ),
+          ],
+          if (preferProvider &&
+              websiteNext != null &&
+              onContinueSites != null) ...[
+            const SizedBox(height: 10),
+            OutlinedButton(
+              key: const Key('continue-website-account'),
+              onPressed: onContinueSites,
+              child: Text(l10n.continueWithSites),
+            ),
+          ],
+          if (next != null) ...[
             const SizedBox(height: 12),
             Text(l10n.tapRowToOpen, style: Imoved.label),
           ],
@@ -911,75 +1596,280 @@ class _NextStepPanel extends StatelessWidget {
   }
 }
 
-class _CollapsedImport extends StatefulWidget {
-  const _CollapsedImport({
-    required this.onImport,
-    this.onPickFile,
-    this.onPullFromVault,
-    this.vaultPullBusy = false,
-    this.selectedKeeper,
-    this.keepers = const [],
+class _ProviderAskPanel extends StatefulWidget {
+  const _ProviderAskPanel({
+    required this.accounts,
+    required this.oldEmail,
+    required this.newEmail,
+    required this.busy,
+    required this.note,
+    required this.canSend,
+    required this.aiConfigured,
+    required this.onFind,
+    required this.onDraft,
+    required this.onSend,
+    required     this.onOpen,
+    this.workProgress,
+    this.lastFind,
+    this.lastSend,
   });
 
-  final Future<void> Function(String csv) onImport;
-  final Future<void> Function()? onPickFile;
-  final Future<void> Function()? onPullFromVault;
-  final bool vaultPullBusy;
-  final VaultConnectorId? selectedKeeper;
-  final List<VaultKeeperChoice> keepers;
+  final List<AccountItem> accounts;
+  final String oldEmail;
+  final String newEmail;
+  final bool busy;
+  final String? note;
+  final bool canSend;
+  final bool aiConfigured;
+  final Future<void> Function()? onFind;
+  final Future<void> Function(List<AccountItem> selected)? onDraft;
+  final Future<void> Function(List<AccountItem> selected)? onSend;
+  final ValueChanged<AccountItem> onOpen;
+  final WorkTick? workProgress;
+  final DateTime? lastFind;
+  final DateTime? lastSend;
 
   @override
-  State<_CollapsedImport> createState() => _CollapsedImportState();
+  State<_ProviderAskPanel> createState() => _ProviderAskPanelState();
 }
 
-class _CollapsedImportState extends State<_CollapsedImport> {
-  var _open = false;
+class _ProviderAskPanelState extends State<_ProviderAskPanel> {
+  final _selected = <String>{};
+  final _search = TextEditingController();
+  var _query = '';
+
+  List<AccountItem> get _pending => pendingProviderAccounts(widget.accounts);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _selected.addAll(_pending.map((account) => account.id));
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProviderAskPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final live = {for (final account in _pending) account.id};
+    _selected.removeWhere((id) => !live.contains(id));
+    if (_selected.isEmpty && live.isNotEmpty) {
+      _selected.addAll(live);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (_open) {
-      return ImportPanel(
-        onImport: widget.onImport,
-        error: null,
-        note: null,
-        compact: true,
-        onPickFile: widget.onPickFile,
-      );
-    }
-    VaultKeeperChoice? selected;
-    for (final keeper in widget.keepers) {
-      if (keeper.id == widget.selectedKeeper) {
-        selected = keeper;
-        break;
-      }
-    }
-    selected ??= widget.keepers.isEmpty ? null : widget.keepers.first;
-    final canPull = selected != null &&
-        selected.canPullInventory &&
-        widget.onPullFromVault != null;
-    final keeperTitle = selected == null
-        ? ''
-        : l10n.vaultKeeperTitle(selected.titleKey);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (canPull)
-          FilledButton(
-            key: const Key('refresh-from-vault'),
-            onPressed: widget.vaultPullBusy ? null : widget.onPullFromVault,
-            child: Text(
-              widget.vaultPullBusy
-                  ? l10n.vaultBringInFromBusy(keeperTitle)
-                  : l10n.vaultBringInFrom(keeperTitle),
-            ),
+    final pending = _pending;
+    final query = _query.trim().toLowerCase();
+    final visible = [
+      for (final account in pending)
+        if (query.isEmpty ||
+            account.name.toLowerCase().contains(query) ||
+            account.host.toLowerCase().contains(query) ||
+            resolvedSupportEmail(
+              account,
+              oldEmail: widget.oldEmail,
+              newEmail: widget.newEmail,
+            ).toLowerCase().contains(query))
+          account,
+    ];
+    final chosen = [
+      for (final account in pending)
+        if (_selected.contains(account.id)) account,
+    ];
+    return SurfacePanel(
+      key: const Key('run-provider-ask'),
+      padding: const EdgeInsetsDirectional.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.providerAskTitle, style: Imoved.title.copyWith(fontSize: 20)),
+          const SizedBox(height: 8),
+          Text(l10n.providerAskBody, style: Imoved.quiet.copyWith(fontSize: 13)),
+          const SizedBox(height: 12),
+          CardWorkProgress(
+            progress: widget.workProgress,
+            phases: const {
+              WorkPhase.playbookLookup,
+              WorkPhase.researchingProviders,
+              WorkPhase.sending,
+            },
           ),
-        if (canPull) const SizedBox(height: 8),
-        QuietButton(
-          label: l10n.addAnotherExport,
-          onPressed: () => setState(() => _open = true),
-        ),
-      ],
+          LastCompletedLine(
+            when: widget.lastFind,
+            busy: widget.busy,
+            label: l10n.providerAskFind,
+          ),
+          LastCompletedLine(
+            when: widget.lastSend,
+            busy: widget.busy,
+            label: l10n.providerAskSend,
+          ),
+          if (widget.busy && widget.workProgress == null)
+            Text(l10n.providerAskFinding, style: Imoved.label)
+          else if (!widget.busy && widget.onFind != null)
+            OutlinedButton(
+              key: const Key('provider-ask-find'),
+              onPressed: widget.onFind,
+              child: Text(l10n.providerAskFind),
+            ),
+          if (!widget.aiConfigured) ...[
+            const SizedBox(height: 8),
+            Text(l10n.providerAskNeedAi, style: Imoved.label),
+          ],
+          if (pending.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(l10n.providerAskFound(pending.length), style: Imoved.label),
+            const SizedBox(height: 6),
+            Text(
+              l10n.providerAskChecked(chosen.length, pending.length),
+              key: const Key('provider-ask-checked'),
+              style: Imoved.label,
+            ),
+            const SizedBox(height: 8),
+            SearchField(
+              key: const Key('provider-ask-search'),
+              controller: _search,
+              hint: l10n.searchProviders,
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const Key('provider-ask-toggle-all'),
+                onPressed: visible.isEmpty
+                    ? null
+                    : () {
+                        final allSelected = visible.every(
+                          (account) => _selected.contains(account.id),
+                        );
+                        setState(() {
+                          if (allSelected) {
+                            for (final account in visible) {
+                              _selected.remove(account.id);
+                            }
+                          } else {
+                            for (final account in visible) {
+                              _selected.add(account.id);
+                            }
+                          }
+                        });
+                      },
+                child: Text(
+                  visible.isNotEmpty &&
+                          visible.every(
+                            (account) => _selected.contains(account.id),
+                          )
+                      ? l10n.providerAskDeselectAll
+                      : l10n.providerAskAll,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (visible.isEmpty)
+              Text(l10n.searchNoMatches, style: Imoved.label)
+            else
+              CardScroll(
+                key: const Key('provider-ask-list'),
+                child: Column(
+                  children: [
+                    for (final account in visible)
+                      Padding(
+                        key: Key('provider-ask-${account.id}'),
+                        padding: const EdgeInsetsDirectional.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            Checkbox(
+                              value: _selected.contains(account.id),
+                              onChanged: (on) {
+                                setState(() {
+                                  if (on == true) {
+                                    _selected.add(account.id);
+                                  } else {
+                                    _selected.remove(account.id);
+                                  }
+                                });
+                              },
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => widget.onOpen(account),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      account.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Imoved.body,
+                                    ),
+                                    Text(
+                                      resolvedSupportEmail(
+                                        account,
+                                        oldEmail: widget.oldEmail,
+                                        newEmail: widget.newEmail,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Imoved.label,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton(
+                  key: const Key('provider-ask-draft'),
+                  onPressed: widget.onDraft == null || chosen.isEmpty
+                      ? null
+                      : () => widget.onDraft!(chosen),
+                  child: Text(l10n.providerAskDraft),
+                ),
+                FilledButton(
+                  key: const Key('provider-ask-send'),
+                  onPressed: widget.onSend == null ||
+                          chosen.isEmpty ||
+                          !widget.canSend
+                      ? null
+                      : () => widget.onSend!(chosen),
+                  child: Text(l10n.providerAskSend),
+                ),
+              ],
+            ),
+            if (!widget.canSend) ...[
+              const SizedBox(height: 8),
+              Text(l10n.providerAskNeedMailbox, style: Imoved.label),
+            ],
+          ] else if (widget.accounts.any(
+            (account) => account.changeChannel != ChangeChannel.unknown,
+          )) ...[
+            const SizedBox(height: 8),
+            Text(l10n.providerAskNone, style: Imoved.label),
+          ],
+          if (widget.note != null) ...[
+            const SizedBox(height: 8),
+            Text(widget.note!, style: Imoved.label),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -989,10 +1879,14 @@ class _AccountRow extends StatefulWidget {
     required this.account,
     required this.showUsername,
     required this.onTap,
+    this.showBand = false,
+    this.oldEmail = '',
   });
 
   final AccountItem account;
   final bool showUsername;
+  final bool showBand;
+  final String oldEmail;
   final VoidCallback onTap;
 
   @override
@@ -1011,9 +1905,15 @@ class _AccountRowState extends State<_AccountRow> {
         ? '${widget.account.host}  ·  ${widget.account.username}'
         : widget.account.host;
     final hints = <String>[];
+    if (widget.account.changeChannel == ChangeChannel.email) {
+      hints.add(l10n.providerAskBadge);
+    }
     if (widget.account.mailHits > 0) hints.add(l10n.mailHitLabel);
     if (widget.account.lastUsed != null) {
       hints.add(l10n.lastUsedLabel(formatDay(widget.account.lastUsed!, locale)));
+    }
+    if (widget.showBand && widget.oldEmail.isNotEmpty) {
+      hints.add(l10n.bandTitle(priorityBand(widget.account, widget.oldEmail)));
     }
     final chevron = Directionality.of(context) == TextDirection.rtl
         ? Icons.chevron_left_rounded
@@ -1112,6 +2012,9 @@ class ImportPanel extends StatefulWidget {
     this.vaultBusy = false,
     this.onPullFromVault,
     this.onOpenSettings,
+    this.workProgress,
+    this.lastImported,
+    this.lastVaultPull,
   });
 
   final Future<void> Function(String csv) onImport;
@@ -1128,6 +2031,9 @@ class ImportPanel extends StatefulWidget {
   final bool vaultBusy;
   final Future<void> Function()? onPullFromVault;
   final VoidCallback? onOpenSettings;
+  final WorkTick? workProgress;
+  final DateTime? lastImported;
+  final DateTime? lastVaultPull;
 
   @override
   State<ImportPanel> createState() => _ImportPanelState();
@@ -1274,6 +2180,18 @@ class _ImportPanelState extends State<ImportPanel> {
             const SizedBox(height: 10),
             Text(l10n.bringInLoginsBody, style: Imoved.quiet),
           ],
+          if (_busy) ...[
+            const SizedBox(height: 12),
+            CardWorkProgress(
+              progress: widget.workProgress ??
+                  const WorkTick(phase: WorkPhase.importing),
+              phases: const {WorkPhase.importing},
+            ),
+          ] else
+            LastCompletedLine(
+              when: widget.lastImported,
+              busy: _busy || widget.vaultBusy,
+            ),
           if (!widget.compact && widget.vaultKeepers.isNotEmpty) ...[
             const SizedBox(height: 16),
             VaultConnectionPanel(
@@ -1284,20 +2202,24 @@ class _ImportPanelState extends State<ImportPanel> {
               onInstallVaultCli: widget.onInstallVaultCli,
               onUnlockVaultHelp: widget.onUnlockVaultHelp,
               busy: widget.vaultBusy || _busy,
+              workProgress: widget.workProgress,
+              lastCompleted: widget.lastVaultPull,
               footer: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (canPull)
+                  if (widget.vaultBusy && widget.workProgress == null) ...[
+                    Text(
+                      l10n.vaultBringInFromBusy(keeperTitle),
+                      style: Imoved.label,
+                    ),
+                    const SizedBox(height: 8),
+                  ] else if (canPull && !widget.vaultBusy)
                     FilledButton(
                       key: const Key('pull-from-vault'),
                       onPressed: widget.vaultBusy || _busy
                           ? null
                           : () => widget.onPullFromVault!(),
-                      child: Text(
-                        widget.vaultBusy
-                            ? l10n.vaultBringInFromBusy(keeperTitle)
-                            : l10n.vaultBringInFrom(keeperTitle),
-                      ),
+                      child: Text(l10n.vaultBringInFrom(keeperTitle)),
                     ),
                   if (widget.onOpenSettings != null) ...[
                     const SizedBox(height: 8),

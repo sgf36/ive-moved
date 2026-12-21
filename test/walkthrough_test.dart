@@ -82,6 +82,57 @@ void main() {
     expect(steps[4].current, isTrue);
   });
 
+  test('setup walkthrough waits on one mail pass', () {
+    final empty = buildSetupWalkthrough(
+      l10n: l10n,
+      hasAccounts: false,
+      bothInboxesConnected: false,
+      mailRead: false,
+    );
+    expect(empty, hasLength(3));
+    expect(empty[0].current, isTrue);
+    expect(empty[0].title, 'Bring in logins');
+    expect(empty[1].title, 'Connect both inboxes');
+
+    final connected = buildSetupWalkthrough(
+      l10n: l10n,
+      hasAccounts: true,
+      bothInboxesConnected: true,
+      mailRead: false,
+    );
+    expect(connected[0].done, isTrue);
+    expect(connected[2].current, isTrue);
+
+    final done = buildSetupWalkthrough(
+      l10n: l10n,
+      hasAccounts: true,
+      bothInboxesConnected: true,
+      mailRead: true,
+    );
+    expect(done[2].done, isTrue);
+    expect(done.where((step) => step.current), isEmpty);
+  });
+
+  test('people walkthrough is separate from login steps', () {
+    final empty = buildPeopleWalkthrough(
+      l10n: l10n,
+      hasPeople: false,
+      hasNotified: false,
+    );
+    expect(empty, hasLength(3));
+    expect(empty[0].current, isTrue);
+    expect(empty[0].title, 'Review the list');
+
+    final ready = buildPeopleWalkthrough(
+      l10n: l10n,
+      hasPeople: true,
+      hasNotified: false,
+    );
+    expect(ready[0].done, isTrue);
+    expect(ready[1].current, isTrue);
+    expect(ready.map((step) => step.title), isNot(contains('Change each important login')));
+  });
+
   test('login walkthrough completes when outcome is recorded', () {
     final open = buildLoginWalkthrough(
       l10n: l10n,
@@ -123,5 +174,21 @@ void main() {
     expect(steps.where((step) => step.current), hasLength(1));
     expect(steps[0].current, isFalse);
     expect(steps[1].current, isTrue);
+  });
+
+  test('login walkthrough starts on asking the provider when channel is email', () {
+    final steps = buildLoginWalkthrough(
+      l10n: l10n,
+      account: const AccountItem(
+        id: '1',
+        name: 'Cornell',
+        host: 'cornell.edu',
+        username: 'a@b.com',
+        changeChannel: ChangeChannel.email,
+      ),
+    );
+    expect(steps.first.title, 'Ask this provider');
+    expect(steps.first.current, isTrue);
+    expect(steps[1].current, isFalse);
   });
 }

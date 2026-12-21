@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Upload an I've Moved App Bundle to a Google Play testing track.
+"""Upload an I've Moved App Bundle to a Google Play track.
 
 Same lane as Easy-Post Mobile Companion (`tool/play_upload.py`) and Wren
 (`store/play_upload.py`). One Play developer account, one service account.
 
     py packaging/play/play_upload.py --check
     py packaging/play/play_upload.py --aab build/app/outputs/bundle/release/app-release.aab --draft
+    py packaging/play/play_upload.py --aab ... --track production
 
-Default track is `internal`. Production is refused. `--draft` uploads and
-attaches without rolling out. App content declarations stay Console-only.
+Default track is `internal`. `--draft` uploads and attaches without rolling
+out. Production is allowed after Spencer greens a store cycle. App content
+declarations stay Console-only.
 
 Credentials: PLAY_SERVICE_ACCOUNT_JSON, or `%LOCALAPPDATA%\\easypost\\play-ci.json`.
 """
@@ -29,7 +31,7 @@ BASE = "https://androidpublisher.googleapis.com/androidpublisher/v3"
 UPLOAD = "https://androidpublisher.googleapis.com/upload/androidpublisher/v3"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
-TRACKS = ("internal", "alpha", "beta")
+TRACKS = ("internal", "alpha", "beta", "production")
 DEFAULT_AAB = os.path.join(
     "build", "app", "outputs", "bundle", "release", "app-release.aab"
 )

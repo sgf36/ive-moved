@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/login/change_channel.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/pages/account_page.dart';
 import 'package:ive_moved/vault/connector.dart';
@@ -28,6 +29,7 @@ AccountPage _page({
   required AccountItem account,
   VoidCallback? onOpenChangePage,
   Future<bool> Function()? onOpenVaultCredentials,
+  Future<void> Function()? onLookForVerification,
 }) {
   return AccountPage(
     account: account,
@@ -35,8 +37,10 @@ AccountPage _page({
     onBack: () {},
     onChanged: (_) {},
     newEmail: 'new@example.com',
+    oldEmail: 'old@example.com',
     onOpenChangePage: onOpenChangePage ?? () {},
     onOpenVaultCredentials: onOpenVaultCredentials ?? () async => true,
+    onLookForVerification: onLookForVerification,
   );
 }
 
@@ -92,10 +96,50 @@ void main() {
     expect(openY, lessThan(happenedY));
     expect(credsY, lessThan(happenedY));
     expect(find.text('Switch to your new address'), findsWidgets);
+    expect(find.text('Verification mail'), findsOneWidget);
     expect(find.byKey(const Key('open-change-page')), findsOneWidget);
+    expect(find.byKey(const Key('look-verification-mail')), findsNothing);
     expect(find.text('Help the next person'), findsNothing);
     expect(find.text('Change-of-address notice'), findsNothing);
     expect(find.text('Shared playbook'), findsNothing);
+  });
+
+  testWidgets('provider-email logins show a draft to the provider', (tester) async {
+    tester.view.physicalSize = const Size(1240, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var drafted = false;
+    await tester.pumpWidget(
+      _wrap(
+        AccountPage(
+          account: const AccountItem(
+            id: '1',
+            name: 'Cornell',
+            host: 'cornell.edu',
+            username: 'old@example.com',
+            changeChannel: ChangeChannel.email,
+            supportEmail: 'support@cornell.edu',
+            changeChannelSource: changeChannelSourceCatalog,
+          ),
+          editable: true,
+          onBack: () {},
+          onChanged: (_) {},
+          newEmail: 'new@example.com',
+          oldEmail: 'old@example.com',
+          onOpenChangePage: () {},
+          onDraftProvider: () async => drafted = true,
+          canSendProvider: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ask this provider'), findsWidgets);
+    expect(find.byKey(const Key('provider-draft-one')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('provider-draft-one')));
+    await tester.pumpAndSettle();
+    expect(drafted, isTrue);
   });
 
   testWidgets('saved on-site steps appear before What happened', (tester) async {
@@ -254,5 +298,35 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byKey(const Key('vault-write-direct')), findsNothing);
     expect(find.text('Write the new email in 1Password'), findsNothing);
+  });
+
+  testWidgets('looks in connected inboxes for verification mail', (tester) async {
+    var looked = false;
+    tester.view.physicalSize = const Size(1240, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        _page(
+          account: const AccountItem(
+            id: '1',
+            name: 'GitHub',
+            host: 'github.com',
+            username: 'old@example.com',
+          ),
+          onLookForVerification: () async {
+            looked = true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Verification mail'), findsOneWidget);
+    expect(find.textContaining('Leaving  old@example.com'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('look-verification-mail')));
+    await tester.pumpAndSettle();
+    expect(looked, isTrue);
   });
 }

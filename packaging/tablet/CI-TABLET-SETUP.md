@@ -26,6 +26,17 @@ chat.
 Team `7WA4F8P743`. Devices: **iPad only** (`TARGETED_DEVICE_FAMILY = 2`). Not iPhone.
 OAuth callback: `com.ivemoved.app://oauth/callback`.
 
+### Next binary after 1.0 — April 2027 App Store rules (mail 21 Dec 2026)
+
+Build **34** uploaded successfully. Apple still wants these fixed on a **later** delivery, and they become hard gates in **April 2027**. Do not change 1.0 / build 34 for them.
+
+| Warning | Today | Next iOS binary (or any upload from April 2027) |
+|---|---|---|
+| **ITMS-90725** SDK | iOS **26.5** SDK (current Xcode on the CI Mac) | **iOS 27 SDK**, Xcode **27** or later |
+| **ITMS-90068** deployment target | `IPHONEOS_DEPLOYMENT_TARGET = 13.0` in `ios/Runner.xcodeproj/project.pbxproj` | **15.0** or later |
+
+When bumping: change all three pbxproj configs, keep iPad-only, then a new IPA. CI `ios` must pick Xcode 27 once GitHub’s `macos-latest` has it. Mac 10.15 is not in this mail.
+
 ### Portal state (19 Dec 2026)
 
 | Item | Value |

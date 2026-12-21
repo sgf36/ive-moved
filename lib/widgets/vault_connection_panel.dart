@@ -4,6 +4,7 @@ import 'package:ive_moved/theme.dart';
 import 'package:ive_moved/vault/connector.dart';
 import 'package:ive_moved/vault/setup.dart';
 import 'package:ive_moved/widgets.dart';
+import 'package:ive_moved/work_progress.dart';
 
 class VaultKeeperChoice {
   const VaultKeeperChoice({
@@ -45,6 +46,8 @@ class VaultConnectionPanel extends StatelessWidget {
     this.body,
     this.accent,
     this.footer,
+    this.workProgress,
+    this.lastCompleted,
   });
 
   final List<VaultKeeperChoice> keepers;
@@ -58,6 +61,8 @@ class VaultConnectionPanel extends StatelessWidget {
   final String? body;
   final Color? accent;
   final Widget? footer;
+  final WorkTick? workProgress;
+  final DateTime? lastCompleted;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +92,16 @@ class VaultConnectionPanel extends StatelessWidget {
             body ?? l10n.vaultConnectBody,
             style: Imoved.quiet.copyWith(fontSize: 14),
           ),
+          const SizedBox(height: 12),
+          CardWorkProgress(
+            progress: workProgress,
+            phases: const {
+              WorkPhase.vaultSetup,
+              WorkPhase.vaultPull,
+              WorkPhase.vaultUpdate,
+            },
+          ),
+          LastCompletedLine(when: lastCompleted, busy: busy),
           if (keepers.isNotEmpty && onSelectKeeper != null) ...[
             const SizedBox(height: 12),
             Text(l10n.vaultKeeperLabel, style: Imoved.label),

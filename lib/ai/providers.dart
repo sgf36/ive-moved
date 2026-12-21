@@ -98,7 +98,7 @@ const aiProviders = <AiProvider>[
     id: 'perplexity',
     label: 'Perplexity',
     kind: AiProviderKind.openaiCompatible,
-    defaultBaseUrl: 'https://api.perplexity.ai',
+    defaultBaseUrl: 'https://api.perplexity.ai/orchestrator/v1',
     defaultModel: 'sonar',
   ),
   AiProvider(

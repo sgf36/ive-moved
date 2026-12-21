@@ -23,6 +23,10 @@ on:
         description: Render 2732×2048 iPad APP_IPAD_PRO_3GEN_129 screenshots on macos-latest (artifact only)
         type: boolean
         default: false
+      render_play_screenshots:
+        description: Render Play phone / 7-inch / 10-inch screenshots (artifact only)
+        type: boolean
+        default: false
       screenshots_only:
         description: Skip tests and MAS upload so a screenshot run does not mint a build number
         type: boolean
@@ -51,7 +55,7 @@ on:
 # Keep screenshot / iPad dispatches out of the MAS group. A shared group
 # cancelled the graphic-only upload when a later push arrived (run 50523243944).
 concurrency:
-  group: build-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.inputs.upload_mas || '0' }}-${{ github.event.inputs.render_screenshots || '0' }}-${{ github.event.inputs.render_ipad_screenshots || '0' }}-${{ github.event.inputs.upload_ios || '0' }}
+  group: build-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.event.inputs.upload_mas || '0' }}-${{ github.event.inputs.render_screenshots || '0' }}-${{ github.event.inputs.render_ipad_screenshots || '0' }}-${{ github.event.inputs.render_play_screenshots || '0' }}-${{ github.event.inputs.upload_ios || '0' }}
   cancel-in-progress: true
 
 jobs:
@@ -73,7 +77,7 @@ jobs:
   # EasyPost split: one macos-latest job per UI pack. A single job of every
   # pack times out; Windows fonts must not go to App Store Connect.
   locales:
-    if: github.event_name == 'workflow_dispatch' && (inputs.render_screenshots || inputs.render_ipad_screenshots)
+    if: github.event_name == 'workflow_dispatch' && (inputs.render_screenshots || inputs.render_ipad_screenshots || inputs.render_play_screenshots)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -160,6 +164,51 @@ jobs:
         with:
           name: ipad-screenshots-${{ matrix.locale }}
           path: packaging/tablet/screenshots/${{ matrix.locale }}
+          if-no-files-found: error
+
+  # Play listing shots. Phone is portrait; tablets are landscape. No physical
+  # Android tablet is required — the same in-process painter as Mac/iPad.
+  play_screenshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.render_play_screenshots
+    needs: [locales]
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(needs.locales.outputs.list) }}
+        device:
+          - name: phone
+            size: 1080x1920
+            dpr: "3"
+          - name: seven-inch
+            size: 1920x1080
+            dpr: "1.5"
+          - name: ten-inch
+            size: 2560x1440
+            dpr: "2"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install fonts for Play screenshot paint
+        run: sudo apt-get update && sudo apt-get install -y fonts-liberation
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.8"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Render Play ${{ matrix.device.name }} screenshots (${{ matrix.locale }})
+        env:
+          IM_SCREENSHOT_OUT: packaging/play/screenshots/${{ matrix.device.name }}
+          IM_SCREENSHOT_SIZE: ${{ matrix.device.size }}
+          IM_SCREENSHOT_DPR: ${{ matrix.device.dpr }}
+          IM_SCREENSHOT_PLATFORM: android
+          IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
+        run: flutter test test/render_store_screenshots_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-screenshots-${{ matrix.device.name }}-${{ matrix.locale }}
+          path: packaging/play/screenshots/${{ matrix.device.name }}/${{ matrix.locale }}
           if-no-files-found: error
 
   mas:

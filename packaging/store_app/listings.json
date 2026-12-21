@@ -6,8 +6,8 @@
   "listings": {
     "en-us": {
       "title": "I've Moved",
-      "shortDescription": "Guided migration off an old email: inventory logins, open change pages, draft notices you approve.",
-      "description": "I've Moved coaches you through leaving an old email address. Connect a mailbox or paste a password-manager CSV to see the scale, then unlock a guided 90-day run for that address: open change-email pages, track outcomes, and draft notices you approve before anything is sent. Mail and passwords stay on your computer. This is a guided migration utility — not an unattended login changer and not a bank autofill tool.",
+      "shortDescription": "Guided migration off an old email: setup, logins, tell people.",
+      "description": "I've Moved coaches you through leaving an old email address. Set up both inboxes, import a password-manager CSV, and read mail once. Then unlock a guided 90-day run for that address: open change-email pages, track outcomes, draft provider requests, and tell people the new address after you approve each message. Mail and passwords stay on your computer. This is a guided migration utility — not an unattended login changer and not a bank autofill tool.",
       "keywords": [
         "email",
         "migration",

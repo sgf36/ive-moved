@@ -26,7 +26,7 @@ from pathlib import Path
 VERSION = "6b86d15e-5551-43cf-afc1-e21d69828b8b"
 DISPLAY_TYPE = "APP_DESKTOP"
 EXPECTED = (1440, 900)
-ORDER = ["start", "mailbox", "account", "run", "purchase"]
+ORDER = ["start", "setup", "mailbox", "run", "people", "account", "purchase"]
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "screenshots"
 LISTINGS = HERE / "listings.json"

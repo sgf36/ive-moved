@@ -10,6 +10,79 @@ const englishStrings = <String, String>{
   'whereShouldMailGoBody':
       'Enter the address you are leaving, and the one that should replace it.',
   'howAMoveWorks': 'How an email move works',
+  'howTellPeopleWorks': 'How telling people works',
+  'howSetupWorks': 'How setup works',
+  'setupSurfaceTitle': 'Setup',
+  'setupSurfaceBody':
+      'Do this in order: bring in saved logins, connect both inboxes, then read mail once. Ranking and Tell people fill from that pass. Sites often send a verification email to each inbox while you change a login.',
+  'setupReadMail': 'Read mail',
+  'setupReadMailForwarded': 'Read forwarded-mail headers',
+  'setupReadOutlook': 'Read Outlook Desktop',
+  'setupReadOutlookForwarded': 'Read forwarded Outlook headers',
+  'setupReading': 'Reading mail once…',
+  'setupMailDone':
+      'Mail has been read. Logins and Tell people are filled from that pass.',
+  'setupMailDoneHint':
+      'Need a fresh pass? Read again here — not on Logins or Tell people.',
+  'setupMailRereading':
+      'This pass is still running. The last result stays until it finishes.',
+  'setupNeedMailbox':
+      'Connect the old inbox and the new one, then read mail once. Logins and Tell people fill from that pass. Verification messages for login changes can land in either inbox.',
+  'setupConnectBoth': 'Connect old and new inboxes',
+  'setupConnectBothBody':
+      'Connect both the address you are leaving and the new one. When you change a login, the site often sends a verification email to each inbox. I’ve Moved can then look in both for that message.',
+  'setupOldInbox': 'Leaving  {email}',
+  'setupNewInbox': 'Arriving  {email}',
+  'setupInboxConnected': 'Connected',
+  'setupInboxMissing': 'Not connected yet',
+  'setupNeedBothInboxes':
+      'Connect both inboxes so verification mail for login changes can be found in either.',
+  'verifyMailTitle': 'Verification mail',
+  'verifyMailBody':
+      'Sites often send a code or a confirm link to your old address, your new address, or both. Look in the connected inboxes — the messages stay on this device and are not saved in the move.',
+  'verifyMailLook': 'Look in connected inboxes',
+  'verifyMailLooking': 'Looking in connected inboxes…',
+  'verifyMailNone':
+      'No recent verification mail for this site in the connected inboxes.',
+  'verifyMailNeedInbox':
+      'Connect the missing inbox in Setup to look there too.',
+  'verifyMailIn': 'In {email}',
+  'verifyMailCopyCode': 'Copy code',
+  'verifyMailCopyLink': 'Copy link',
+  'verifyMailFailed':
+      'Could not read verification mail. Try again from this login.',
+  'setupGoLogins': 'Continue to logins',
+  'setupGoPeople': 'Continue to Tell people',
+  'setupStepLoginsDone': '{count} saved logins imported.',
+  'setupReadMailNeedLogins':
+      'Bring in saved logins first so Read mail can rank them. Tell people still fills from that pass.',
+  'backToSetup': 'Back to Setup',
+  'restartSetup': 'Restart setup from clean',
+  'restartSetupTitle': 'Restart setup from clean?',
+  'restartSetupBody':
+      'This move keeps the old and new addresses. Logins, Tell people, aliases, the forwarding answer, and the mail pass are cleared so you can set it up again. Connected inboxes stay signed in.',
+  'restartSetupConfirm': 'Restart',
+  'loginsNeedSetup': 'Bring in saved logins in Setup first.',
+  'peopleNeedSetup':
+      'Read mail in Setup first. Tell people fills from that pass.',
+  'guideSetupStep1Title': 'Bring in logins',
+  'guideSetupStep1Body':
+      'Connect a password manager (or drop a CSV if there is no live connection). That fills the Logins tab.',
+  'guideSetupStep2Title': 'Connect both inboxes',
+  'guideSetupStep2Body':
+      'Connect the address you are leaving and the new one. Sites often send a verification email to each while you change a login. On Windows you can use classic Outlook Desktop if work or school blocks OAuth.',
+  'guideSetupStep3Title': 'Read mail once',
+  'guideSetupStep3Body':
+      'One pass ranks logins and fills Tell people. Those tabs then work from that result. They do not read the mailbox again.',
+  'guidePeopleStep1Title': 'Review the list',
+  'guidePeopleStep1Body':
+      'Setup already read the mailbox. This list keeps people who would change how they write, not mailing lists or no-reply senders.',
+  'guidePeopleStep2Title': 'Check the list',
+  'guidePeopleStep2Body':
+      'The panel names the mailbox Setup read. High means they wrote recently or often.',
+  'guidePeopleStep3Title': 'Send one notice',
+  'guidePeopleStep3Body':
+      'Notify opens a draft from your connected mailbox. Approve that person before anything is sent.',
   'howThisLoginWorks': 'How to finish this login',
   'guideStep1Title': 'Name the move',
   'guideStep1Body':
@@ -19,10 +92,13 @@ const englishStrings = <String, String>{
       'Connect a supported password manager in Settings (or here). When it is unlocked, I’ve Moved fills the login list from that connection — no CSV. A CSV export is only for keepers without a live connection. Passwords are discarded; only sites and usernames are kept.',
   'guideStep3Title': 'Optionally rank by recent mail',
   'guideStep3Body':
-      'Connect the old mailbox (or import from Outlook Desktop on Windows) so tabs can put logins you still hear from near the top. You can skip this and work the list as-is.',
+      'In Setup, connect the old mailbox (or Outlook Desktop on Windows) and read it once so tabs can put logins you still hear from near the top. You can skip this and work the list as-is.',
   'guideStep4Title': 'Change each important login',
   'guideStep4Body':
-      'Start with Essential. Open a row, change the email on that website to your new address, then come back and record what happened. Repeat until the list feels done.',
+      'Start with Essential. Email providers who need a support request, then open each remaining site and change the login email there. Come back and record what happened.',
+  'guideLoginProviderTitle': 'Ask this provider',
+  'guideLoginProviderBody':
+      'This login is usually changed by emailing the provider, not in account settings. Review the draft, then copy or send it from your connected mailbox.',
   'guideStep5Title': 'Update your password manager',
   'guideStep5Body':
       'When a password manager is connected, I’ve Moved writes the new email back to that login after you record the change on the site. If you are not connected, create an import-ready CSV from a full vault export (usernames rewritten, passwords kept — not stored in the app). The no-password checklist is a fallback only and must never be imported.',
@@ -31,7 +107,7 @@ const englishStrings = <String, String>{
       'Use “Open change-email page” if shown, or sign in on the website yourself.',
   'guideLoginStep2Title': 'Switch to your new address',
   'guideLoginStep2Body':
-      'In that site’s account or email settings, replace the old address with your new one. Confirm any messages they send.',
+      'In that site’s account or email settings, replace the old address with your new one. Confirm any messages they send — they often go to both inboxes. Use Verification mail below to look in the connected accounts.',
   'guideLoginStep3Title': 'Record the result here',
   'guideLoginStep3Body':
       'Pick what happened below (changed, both inboxes, needs support, or cannot change). That keeps your progress on this device.',
@@ -101,7 +177,8 @@ const englishStrings = <String, String>{
   'newEmailCopied': 'New email copied',
   'oldToNewCopied': 'Old and new copied',
   'exportVaultUpdates': 'Export checklist (do not import)',
-  'vaultExportSaved': 'Saved checklist. Do not import it into your password manager.',
+  'vaultExportSaved':
+      'Saved checklist. Do not import it into your password manager.',
   'vaultImportSaved':
       'Saved import-ready CSV ({updated} usernames updated). Import with merge/update — do not empty your vault first.',
   'vaultExportEmpty': 'Record a Changed (or Both inboxes) login first.',
@@ -129,8 +206,7 @@ const englishStrings = <String, String>{
       'Could not open the password manager. Unlock it and try again, or search for this site there yourself.',
   'vaultCredentialsRevealFailed':
       'Could not reveal this login. Unlock the CLI, or use “Open in password manager”.',
-  'vaultCredentialsRevealMissing':
-      'No matching login found in the vault CLI.',
+  'vaultCredentialsRevealMissing': 'No matching login found in the vault CLI.',
   'vaultCredentialsRef': 'Ref: {ref}',
   'vaultLinkInstallCli': 'Install CLI…',
   'vaultLinkUnlock': 'Open unlock / sign-in…',
@@ -197,9 +273,13 @@ const englishStrings = <String, String>{
   'otherSavedLogins': 'Other saved logins',
   'whatNextTitle': 'What to do next',
   'whatNextBody':
-      'Step 4: open a login, change the email on that website to your new address, then come back and record what happened. Work Essential first when you can.',
+      'Step 4: first email the providers who cannot change a login in settings. Then open each remaining site, change the email there, and record what happened. Work Essential first when you can.',
+  'whatNextProviderBody':
+      'These logins typically need a message to the provider, not a settings page. Draft or send those requests first — then change the rest on the websites.',
   'continueWithAccount': 'Continue with {name}',
-  'tapRowToOpen': 'Each row opens that login’s walkthrough and outcome choices.',
+  'continueWithSites': 'Continue with website changes',
+  'tapRowToOpen':
+      'Each row opens that login’s walkthrough and outcome choices.',
   'allCaughtUp': 'Every login in this list has an outcome recorded.',
   'priorityExplainer':
       'Most saved logins do not need a move. Optional step 3: rank by recent mail (Mailbox or Outlook Desktop). Tabs then put likely keepers first.',
@@ -208,6 +288,10 @@ const englishStrings = <String, String>{
   'connectMailboxToRank': 'Connect a mailbox to rank by recent mail',
   'rankedBoosted':
       '{boosted} of {total} logins matched recent mail. Tabs update from that sample.',
+  'rankNeedLogins':
+      'Mail was read, but no saved logins were imported yet. Bring in the vault, then ranking uses that same mail pass.',
+  'rankAgainAfterLogins':
+      'These logins are not ranked from mail yet. Read mail again in Setup.',
   'rankFailed': 'Could not read recent mail for ranking. Try Mailbox again.',
   'bandEssential': 'Essential',
   'bandImportant': 'Important',
@@ -270,8 +354,7 @@ const englishStrings = <String, String>{
       'Working through the accounts on {domain} is one purchase for this address.',
   'guidedOpenThrough':
       'The list stays available. Guided steps stay open through {date}.',
-  'storePurchaseLater':
-      'The store purchase will be added before release.',
+  'storePurchaseLater': 'The store purchase will be added before release.',
   'outcomeUnset': 'Not started',
   'outcomeChanged': 'Changed',
   'outcomeBothInboxes': 'Both inboxes',
@@ -285,11 +368,9 @@ const englishStrings = <String, String>{
   'outcomeBothInboxesDetail':
       'The provider writes to the old address and the new one.',
   'outcomeSupportDetail': 'Only the provider can make this change.',
-  'outcomeImpossibleDetail':
-      'This provider does not allow a new address.',
+  'outcomeImpossibleDetail': 'This provider does not allow a new address.',
   'csvEmpty': 'That file had no website logins.',
-  'csvUnreadable':
-      'That file could not be read as a CSV of saved logins.',
+  'csvUnreadable': 'That file could not be read as a CSV of saved logins.',
   'csvNoWebsiteColumn':
       'That CSV has no website column. Export logins as CSV from your password manager or browser (for Dashlane, use credentials.csv from the ZIP).',
   'loginsAdded': '{added} logins added.',
@@ -302,7 +383,23 @@ const englishStrings = <String, String>{
   'forgetKey': 'Forget key',
   'baseUrlOptional': 'Base URL (optional)',
   'modelOptional': 'Model (optional)',
+  'aiModel': 'Model',
+  'aiFindModels': 'Find models',
+  'aiFindingModels': 'Asking {provider} which models this connection can use…',
+  'aiModelsFound': '{provider} offers these models. Choose one.',
+  'aiPickModel':
+      'Choose a model from this connection. I’ve Moved does not pick one for you.',
+  'aiNeedModel': 'Choose a model first.',
+  'aiNoModels': 'This connection returned no models.',
+  'aiSearchModels': 'Search models',
+  'aiModelSelected': 'Using {model}',
   'saveAiSettings': 'Save',
+  'aiTestConnection': 'Test connection',
+  'aiTesting': 'Testing the connection…',
+  'aiTestOk':
+      'Connection works. I’ve Moved can suggest login steps and research how a site changes its login email.',
+  'aiTestNeedKey': 'Paste an API key first.',
+  'aiTestFailed': 'Could not use this connection. {detail}',
   'aiKeyKeptNote':
       'Your key stays on this device. Ordinary API keys are often kept by the provider for abuse monitoring, commonly about 30 days, unless that customer has zero-retention.',
   'noAiKeyEnrollTitle': 'Don’t have a key yet?',
@@ -315,13 +412,14 @@ const englishStrings = <String, String>{
   'approveSuggestion': 'Use this suggestion',
   'discardSuggestion': 'Discard',
   'suggestionPending': 'Suggestion ready. Nothing is saved until you approve.',
-  'aiNotConfigured': 'Add an API key in Settings to get suggestions.',
+  'aiNotConfigured':
+      'Add an API key and choose a model in Settings to get suggestions.',
   'backToApp': 'Back',
   'connectMailbox': 'Connect a mailbox',
   'connectMailboxBody':
-      'This is optional step 3. Connect the address you are leaving so I’ve Moved can inventory recent senders and, with your consent, set an auto-reply. Prefer Outlook Desktop import when work/school Microsoft blocks OAuth. Mail stays on this device.',
+      'Connect both the address you are leaving and the new one. Ranking and Tell people read mail once from those inboxes. Login changes often send a verification email to each address — I’ve Moved can look in both. Prefer Outlook Desktop import when work/school Microsoft blocks OAuth. Mail stays on this device.',
   'multipleMailboxesNote':
-      'You can link more than one inbox — including several on the same provider or domain.',
+      'Link the old inbox and the new one. You can add more than one mailbox on the same provider if needed.',
   'addAnotherMailbox': 'Add another',
   'microsoftMailbox': 'Microsoft (Outlook / Microsoft 365)',
   'googleMailbox': 'Google (Gmail)',
@@ -341,7 +439,7 @@ const englishStrings = <String, String>{
   'appPassword': 'App-specific password',
   'imapHost': 'IMAP server',
   'imapAppPasswordHelp':
-      'Create an app-specific password in the account settings, then connect here. Inventory only — sending and auto-reply stay on the provider’s own site.',
+      'Create an app-specific password in the account settings, then connect here. I’ve Moved uses that password only on this device, over TLS, to read recent mail and to send a notice you approve. Auto-reply and forwarding stay on the provider’s site.',
   'oauthPreferredNote':
       'Sign in with Microsoft or Google when you can. That uses OAuth and never asks for a mailbox password.',
   'enterpriseOauthNote':
@@ -355,8 +453,33 @@ const englishStrings = <String, String>{
   'justificationCopied': 'Copied — paste it into the Microsoft approval form.',
   'useCsvInstead': 'Back — I’ll use CSV instead',
   'importFromOutlookDesktop': 'Import from Outlook Desktop',
+  'outlookDesktopConnected': 'Connected via Outlook Desktop: {email}',
+  'searchLogins': 'Search logins',
+  'searchPeople': 'Search people',
+  'searchProviders': 'Search providers',
+  'searchNoMatches': 'No matches.',
+  'clearSearch': 'Clear search',
+  'progressWorking': 'Working…',
+  'progressCount': '{done} of {total}',
+  'progressMailboxCount': 'Mailbox {index} of {total}',
+  'progressReadingMail': 'Reading {mailbox}…',
+  'progressReadingHeaders': 'Reading forwarded-mail headers in {mailbox}…',
+  'progressReadingOutlook': 'Reading Outlook Desktop {mailbox}…',
+  'progressPlaybook': 'Looking up how logins are changed…',
+  'progressResearch': 'Researching how {host} changes a login…',
+  'progressSending': 'Sending {done} of {total}…',
+  'progressVaultPull': 'Bringing in saved logins…',
+  'progressVaultUpdate': 'Updating the password manager…',
+  'progressConnecting': 'Connecting the mailbox…',
+  'progressVerification': 'Looking in connected inboxes…',
+  'progressImport': 'Importing logins…',
+  'progressNotify': 'Preparing the notice…',
+  'progressVaultSetup': 'Checking the password manager…',
+  'progressMailboxAction': 'Updating mailbox settings…',
+  'progressSuggesting': 'Asking the AI assistant for steps…',
+  'lastCompletedAt': 'Last completed {when}',
   'outlookDesktopHelp':
-      'Reads recent Inbox senders from classic Outlook already signed in on this PC, and can send an approved notice from that profile. Works when work/school OAuth needs IT approval. Requires classic Outlook (not the Store-only new Outlook). Mail stays on this device.',
+      'This is classic Outlook already signed in on this PC (not a Microsoft sign-in in the app). It reads recent Inbox senders from that profile and can send an approved notice. Use it when work/school OAuth needs IT approval. Requires classic Outlook, not the Store-only new Outlook. Mail stays on this device.',
   'outlookDesktopNotWindows':
       'Outlook Desktop import is available on Windows only.',
   'outlookDesktopMissing':
@@ -384,8 +507,7 @@ const englishStrings = <String, String>{
   'buyGuided': 'Buy guided changes',
   'purchaseNotConnected':
       'The store purchase is not connected yet. Development builds can open guided steps without a charge.',
-  'purchaseViaStore':
-      'Payment goes through the store account on this device.',
+  'purchaseViaStore': 'Payment goes through the store account on this device.',
   'purchaseFailed': 'Purchase did not complete.',
   'openChangePage': 'Open change-email page',
   'draftNotice': 'Draft a notice',
@@ -397,35 +519,154 @@ const englishStrings = <String, String>{
   'draftNoticeTemplate':
       'Hello,\n\nI am moving from {old} to {new}.\nPlease use the new address from now on.\n\nThank you,',
   'draftNoticeCopy': 'Copy draft',
+  'draftMailSubjectLabel': 'Subject',
+  'draftMailCopySelected': 'Copy this draft',
+  'draftMailCopyAll': 'Copy all drafts',
+  'draftMailCount': '{count} drafts',
+  'draftMailSendSelected': 'Send this draft',
+  'draftMailSendAll': 'Send all drafts',
+  'draftMailReplyTo': 'Reply-To',
+  'draftMailChangeFrom': 'Change sending address',
+  'draftWordingTitle': 'How should these emails be written?',
+  'draftWordingBody':
+      'Edit the subject and message. Each draft fills in {host}, {old}, {new}, and {username} for that login.',
+  'draftWordingMessage': 'Message',
+  'draftWordingContinue': 'Continue',
   'draftNoticeCopied': 'Draft copied',
   'draftNoticeSend': 'Send this notice',
   'draftNoticeSendConfirmTitle': 'Send this notice?',
   'draftNoticeSendConfirmBody':
-      'This sends one email from Microsoft, Google, or classic Outlook Desktop on this PC to this recipient. Nothing else is mailed.',
+      'This sends one email from your connected mailbox, or classic Outlook Desktop on this PC, to this recipient. Nothing else is mailed.',
   'draftNoticeSendConfirm': 'Send',
   'draftNoticeCancel': 'Cancel',
   'draftNoticeNeedMailbox':
       'Connect the old mailbox first if you want I’ve Moved to send this for you. You can still copy the draft.',
   'draftNoticeSent': 'Notice sent.',
   'draftNoticeSendFailed': 'Could not send the notice.',
+  'providerAskTitle': 'Ask providers',
+  'providerAskBody':
+      'Some sites will not let you change the login email yourself. I’ve Moved uses the shared playbook, a known-host list, and optional research to find those, then drafts a request to each provider. This is the Logins work — not Tell people.',
+  'providerAskFind': 'Find which logins need a provider email',
+  'providerAskFinding': 'Looking up how each login is changed…',
+  'providerAskFound':
+      '{count} logins typically need a provider email, not a settings page.',
+  'providerAskChecked': '{checked} of {total} checked',
+  'providerAskNone':
+      'None of the ranked logins look like they need a provider email. Change the rest on each website.',
+  'providerAskDraft': 'Draft selected',
+  'providerAskSend': 'Send selected',
+  'providerAskSending': 'Sending provider requests…',
+  'providerAskNeedMailbox':
+      'Connect a mailbox in Setup if you want I’ve Moved to send these. You can still copy the drafts.',
+  'providerAskNeedAi':
+      'Add an AI key in Settings to research hosts that are not already in the playbook or known-host list.',
+  'providerAskBadge': 'Ask provider',
+  'providerAskAll': 'Select all pending',
+  'providerAskDeselectAll': 'Deselect all',
+  'providerAskNoneSelected': 'Select at least one login.',
+  'providerAskDraftTitle': 'Provider requests',
+  'providerAskSendTitle': 'Send these provider requests?',
+  'providerAskSendBody':
+      'This sends one separate email per selected login, from your connected mailbox, to that provider. Nothing is BCC’d. Uncheck any you do not want in the list first.',
+  'providerAskSendConfirm': 'Send these requests',
+  'providerAskSent': 'Provider request sent.',
+  'providerAskSentCount': '{sent} of {total} provider requests sent.',
+  'providerAskSendFailed': 'Could not send a provider request.',
+  'providerAskSubject': 'Request to update the login email for {host}',
+  'providerAskTemplate':
+      'Hello,\n\nPlease update the login email on my {host} account from {old} to {new}.\nThe current username is {username}.\n\nI can verify both addresses. Please let me know if you need anything else to complete this change.\n\nThank you,',
+  'providerAskToHint': 'Provider email',
+  'channelEmailLabel': 'Change by emailing the provider',
+  'channelWebLabel': 'Change on the website',
   'peopleWorkTitle': 'Logins',
   'peopleSurfaceTitle': 'Tell people',
   'peopleSurfaceBody':
-      'People who wrote to this address — not website logins. Ranked by how often and how recently they emailed. Each notice sends only after you approve that person.',
+      'People who would update an address book after a change-of-address email — not mailing lists, shops, or no-reply senders. Filled once in Setup from the same mail pass that ranks logins. Each notice sends only after you approve that person.',
   'peopleFind': 'Find people from recent mail',
   'peopleFromOutlook': 'Find people from Outlook Desktop',
   'peopleFinding': 'Reading recent mail for people…',
   'peopleFound': '{count} people from recent mail.',
   'peopleNone':
-      'No people to notify in this mail sample. Automated senders and website logins are left on the logins side.',
+      'No people to notify in this mail sample. Mailing lists, shops, and no-reply senders are omitted. Website logins stay on the Logins side. To try a fresh sample, read mail again in Setup.',
   'peopleNeedMailbox':
-      'Connect Microsoft or Google mail, or use classic Outlook Desktop on this PC, to find people and send notices.',
+      'Connect a mailbox in Setup to send notices. You can still review this list.',
   'peopleHigh': 'High',
   'peopleNotify': 'Notify',
   'peopleNotified': 'Notified',
   'peopleCannotSend':
-      'I’ve Moved can send this from Microsoft, Google, or classic Outlook Desktop on this PC. IMAP cannot send.',
+      'I’ve Moved can send this from a connected mailbox or classic Outlook Desktop on this PC.',
   'peoplePreviewTo': '{name}  ·  {email}',
+  'peopleSendFrom': 'Sends from {email}.',
+  'peopleSendReplyTo': 'Replies go to {email}.',
+  'peopleSourceFrom': 'Read from {email}.',
+  'peopleSourceFromMany': 'Read from {emails}.',
+  'peoplePreparingSend': 'Preparing to send…',
+  'forwardedMailHint':
+      'If the old inbox already forwards to the new one, connect that new mailbox too. I’ve Moved reads message headers on this device to find mail originally sent to the old address, then uses those senders for ranking and Tell people.',
+  'alreadyForwardsTitle': 'Already forwarding?',
+  'alreadyForwardsBody':
+      'Does the old inbox already forward incoming mail to the new address?',
+  'alreadyForwardsYes': 'Yes, it already forwards',
+  'alreadyForwardsNo': 'No, not yet',
+  'alreadyForwardsChosenYes':
+      'You already said mail forwards to the new address.',
+  'alreadyForwardsChosenNo': 'You already said mail does not forward yet.',
+  'alreadyForwardsChange': 'Change',
+  'mailboxAliasTitle': 'Is this an alias?',
+  'mailboxAliasBody':
+      '{connected} is connected, but it is not the leaving or arriving address you typed. Is it an alias of one of those?',
+  'mailboxAliasHintSameDomain': '{connected} is on the same domain as {email}.',
+  'mailboxAliasLeaving': 'Alias of the old address  {email}',
+  'mailboxAliasArriving': 'Alias of the new address  {email}',
+  'mailboxAliasNeither': 'Neither — a different mailbox',
+  'mailboxAliasChosenLeaving': '{connected} is an alias of the old address.',
+  'mailboxAliasChosenArriving': '{connected} is an alias of the new address.',
+  'mailboxAliasChosenNeither':
+      '{connected} is a different mailbox, not an alias.',
+  'mailboxAliasNeedAnswer':
+      'Say whether the connected mailbox is an alias of the old or new address, then read mail.',
+  'alreadyForwardsNeedAnswer':
+      'Choose whether mail already forwards to the new address.',
+  'forwardedMailWorking':
+      'Because forwarding is already on, Read mail looks at message headers in the new mailbox on this device. It finds mail originally sent to the old address that was then forwarded here, and uses those senders to fill Logins ranking and Tell people — once. Those tabs do not read the mailbox again.',
+  'forwardedMailOff':
+      'Read mail uses recent From: senders in the connected mailbox, once, to fill Logins ranking and Tell people. Header scanning of forwarded mail stays off.',
+  'peopleFindForwarded': 'Find people from forwarded headers',
+  'peopleFromOutlookForwarded': 'Find people from forwarded Outlook headers',
+  'peopleFindingForwarded': 'Reading forwarded-mail headers for people…',
+  'rankWithMailboxForwarded': 'Rank logins from forwarded headers',
+  'rankWithOutlookForwarded': 'Rank logins from forwarded Outlook headers',
+  'rankingFromForwarded': 'Reading forwarded-mail headers…',
+  'pickSendAccountTitle': 'Which address should send?',
+  'pickSendAccountBody':
+      'More than one mailbox could send this notice. Pick the address it should come from.',
+  'pickInboxAccountTitle': 'Which Outlook inbox?',
+  'pickInboxAccountBody':
+      'Classic Outlook has more than one account on this PC. Pick the inbox I’ve Moved should read.',
+  'outlookDesktopNoAccount':
+      'That Outlook account was not found in classic Outlook on this PC.',
+  'forwardMailTitle': 'Forward new mail (Microsoft)',
+  'forwardMailBody':
+      'With your consent, I’ve Moved can create a Microsoft inbox rule that forwards new mail to your new address. IT often blocks forwarding outside the organisation. Gmail cannot create forwarding through this app — use Gmail settings. This is optional catch-up, not a substitute for telling people.',
+  'forwardMailEnable': 'Forward new mail to the new address',
+  'forwardMailConfirmTitle': 'Create a forward rule?',
+  'forwardMailConfirm':
+      'Create a Microsoft inbox rule on {email} that forwards new mail to {new}? Your organisation may refuse this.',
+  'forwardMailDone': 'Forward rule created.',
+  'forwardMailFailed':
+      'Could not create a forward rule. Your organisation may block external forwarding.',
+  'mailboxErrorImapNoSend':
+      'Could not send from this mailbox. Connect Microsoft, Google, or an IMAP mailbox with an app password, or use classic Outlook Desktop.',
+  'mailboxErrorGmailForward':
+      'Gmail cannot create a forward rule through I’ve Moved. Set forwarding in Gmail settings.',
+  'mailboxErrorSmtpFailed':
+      'Could not send over SMTP. Check the app-specific password, or try again later.',
+  'mailboxErrorSmtpInsecure':
+      'The mail server did not offer TLS, so I’ve Moved did not send.',
+  'mailboxErrorSmtpHost':
+      'Could not determine a safe SMTP server for this mailbox.',
+  'mailboxErrorSmtpAuth':
+      'SMTP sign-in failed. Check the address and app-specific password.',
   'setAutoReply': 'Set auto-reply (needs consent)',
   'autoReplyTitle': 'Mailbox auto-reply',
   'autoReplyBody':

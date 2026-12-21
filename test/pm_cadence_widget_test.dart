@@ -116,6 +116,7 @@ void main() {
       oldEmail: 'old@example.com',
       newEmail: 'new@example.com',
       startedOn: DateTime.utc(2026, 12, 1),
+      mailRead: true,
       accounts: accounts,
     );
   }
@@ -169,11 +170,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final rankY = tester.getTopLeft(find.byKey(const Key('run-priority-coach'))).dy;
+    expect(find.byKey(const Key('run-priority-coach')), findsNothing);
+    expect(find.byKey(const Key('run-setup-surface')), findsNothing);
     final nextY = tester.getTopLeft(find.byKey(const Key('run-next-step'))).dy;
     final listY = tester.getTopLeft(find.text('GitHub')).dy;
     final vaultY = tester.getTopLeft(find.byKey(const Key('run-vault-coach'))).dy;
-    expect(rankY, lessThan(nextY));
     expect(nextY, lessThan(listY));
     expect(listY, lessThan(vaultY));
     expect(find.text('Change each important login'), findsOneWidget);
@@ -244,6 +245,49 @@ void main() {
       final outlookY =
           tester.getTopLeft(find.byKey(const Key('mailbox-outlook'))).dy;
       expect(imapY, lessThan(outlookY));
+    }
+  });
+
+  testWidgets('Outlook Desktop import shows which account is connected',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        MailboxPage(
+          oauthConfigured: (_) => true,
+          connectedAccounts: const [],
+          onConnectOauth: (_) async {},
+          onConnectImap: ({
+            required provider,
+            required email,
+            required appPassword,
+            imapHost,
+          }) async {},
+          onDisconnect: ({required provider, required email}) async {},
+          onBack: () {},
+          onImportOutlookDesktop: () async {},
+          extraCoveredEmails: const ['sgf36@cornell.edu'],
+          leavingEmail: 'sgf36@cornell.edu',
+          newAddress: 'sgf36@spencerfields.com',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Back to Setup'), findsOneWidget);
+    if (outlookDesktopSupported()) {
+      expect(
+        find.byKey(const Key('outlook-desktop-connected-sgf36@cornell.edu')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Connected via Outlook Desktop: sgf36@cornell.edu'),
+        findsOneWidget,
+      );
     }
   });
 }

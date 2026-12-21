@@ -1,7 +1,29 @@
 import 'dart:convert';
 
+import 'package:ive_moved/mail/forward_headers.dart';
 import 'package:ive_moved/mail/http_client.dart';
 import 'package:ive_moved/mail/inventory.dart';
+import 'package:ive_moved/mail/verification_mail.dart';
+import 'package:ive_moved/models.dart';
+import 'package:ive_moved/work_progress.dart';
+
+const _gmailForwardMetaHeaders = [
+  'From',
+  'To',
+  'Cc',
+  'Delivered-To',
+  'X-Forwarded-To',
+  'X-Forwarded-For',
+  'X-Original-To',
+  'Resent-To',
+  'Resent-From',
+  'Envelope-To',
+  'X-Envelope-To',
+  'Apparently-To',
+  'X-Apparently-To',
+  'X-Gmail-Original-To',
+  'Received',
+];
 
 class GmailClient {
   GmailClient({required this.http, required this.accessToken});
@@ -10,12 +32,104 @@ class GmailClient {
   final String accessToken;
 
   Map<String, String> get _headers => {
-        'Authorization': 'Bearer $accessToken',
-        'Content-Type': 'application/json',
-      };
+    'Authorization': 'Bearer $accessToken',
+    'Content-Type': 'application/json',
+  };
 
+  /// Mailbox-wide: no `labelIds=INBOX`, so Archive and custom labels are included.
+  /// Spam and Trash stay out unless `includeSpamTrash` is set.
   Future<List<MailCorrespondent>> listRecentCorrespondents({
-    int maxResults = 100,
+    int maxResults = 400,
+    String? originallyTo,
+    String? deliveredTo,
+    String? mailbox,
+    WorkProgressCallback? onProgress,
+  }) async {
+    final leaving = originallyTo?.trim() ?? '';
+    final arriving = deliveredTo?.trim() ?? '';
+    final filterForwarded = leaving.isNotEmpty && arriving.isNotEmpty;
+    final cap = filterForwarded ? 1200 : maxResults;
+    const pageSize = 100;
+    final tally = CorrespondentAccumulator();
+    final pattern = ForwardHeaderPattern();
+    var seen = 0;
+    String? pageToken;
+    while (seen < cap) {
+      final token = pageToken == null || pageToken.isEmpty
+          ? ''
+          : '&pageToken=${Uri.encodeQueryComponent(pageToken)}';
+      final list = await http.send(
+        MailHttpRequest(
+          method: 'GET',
+          url:
+              'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=$pageSize$token',
+          headers: _headers,
+        ),
+      );
+      if (list.statusCode < 200 || list.statusCode >= 300) {
+        throw GmailException('list_failed', '${list.statusCode}');
+      }
+      final decoded = jsonDecode(list.body) as Map<String, Object?>;
+      final messages = decoded['messages'];
+      if (messages is! List || messages.isEmpty) break;
+      for (final item in messages) {
+        if (seen >= cap) break;
+        seen += 1;
+        onProgress?.call(
+          WorkTick(
+            phase: filterForwarded
+                ? WorkPhase.readingHeaders
+                : WorkPhase.readingMail,
+            mailbox: mailbox,
+            done: seen,
+            total: cap,
+          ),
+        );
+        if (item is! Map) continue;
+        final id = item['id'] as String?;
+        if (id == null) continue;
+        final meta = await http.send(
+          MailHttpRequest(
+            method: 'GET',
+            url: _gmailMetaUrl(id, forwarded: filterForwarded),
+            headers: _headers,
+          ),
+        );
+        if (meta.statusCode < 200 || meta.statusCode >= 300) continue;
+        final payload = jsonDecode(meta.body) as Map<String, Object?>;
+        final bag = _headerBagFromGmail(payload);
+        final from = bag.fromMailbox();
+        if (from == null) continue;
+        if (filterForwarded &&
+            !pattern.matches(
+              headers: bag,
+              leavingEmail: leaving,
+              arrivingEmail: arriving,
+            )) {
+          continue;
+        }
+        final internal = payload['internalDate'];
+        final ms = internal is String
+            ? int.tryParse(internal)
+            : internal is int
+            ? internal
+            : null;
+        final when = ms == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toLocal();
+        tally.add(email: from.$1, displayName: from.$2, lastSeen: when);
+      }
+      final next = decoded['nextPageToken'];
+      if (next is! String || next.isEmpty) break;
+      pageToken = next;
+    }
+    return tally.ranked();
+  }
+
+  /// Mailbox-wide verification lookup, not Inbox alone.
+  Future<List<RecentMail>> listRecentMail({
+    required String mailboxEmail,
+    int maxResults = 40,
   }) async {
     final list = await http.send(
       MailHttpRequest(
@@ -31,10 +145,7 @@ class GmailClient {
     final decoded = jsonDecode(list.body) as Map<String, Object?>;
     final messages = decoded['messages'];
     if (messages is! List) return const [];
-
-    final counts = <String, int>{};
-    final names = <String, String>{};
-    final lastSeen = <String, DateTime>{};
+    final rows = <RecentMail>[];
     for (final item in messages.take(maxResults)) {
       if (item is! Map) continue;
       final id = item['id'] as String?;
@@ -42,45 +153,71 @@ class GmailClient {
       final meta = await http.send(
         MailHttpRequest(
           method: 'GET',
-          url:
-              'https://gmail.googleapis.com/gmail/v1/users/me/messages/$id?format=metadata&metadataHeaders=From',
+          url: _gmailMetaUrl(
+            id,
+            forwarded: false,
+            extraHeaders: const ['Subject'],
+          ),
           headers: _headers,
         ),
       );
       if (meta.statusCode < 200 || meta.statusCode >= 300) continue;
       final payload = jsonDecode(meta.body) as Map<String, Object?>;
-      final from = _fromHeader(payload);
+      final bag = _headerBagFromGmail(payload);
+      final from = bag.fromMailbox();
       if (from == null) continue;
-      final address = from.$1;
-      if (address.contains('noreply') || address.contains('no-reply')) continue;
-      counts[address] = (counts[address] ?? 0) + 1;
-      names[address] = from.$2;
-      final internal = payload['internalDate'];
-      final ms = internal is String
-          ? int.tryParse(internal)
-          : internal is int
-              ? internal
-              : null;
-      if (ms != null) {
-        final when =
-            DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toLocal();
-        final existing = lastSeen[address];
-        if (existing == null || when.isAfter(existing)) {
-          lastSeen[address] = when;
+      final internal = payload['internalDate'] as String?;
+      DateTime? when;
+      if (internal != null) {
+        final millis = int.tryParse(internal);
+        if (millis != null) {
+          when = DateTime.fromMillisecondsSinceEpoch(millis).toLocal();
         }
       }
-    }
-    final ranked = counts.keys.toList()
-      ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
-    return [
-      for (final address in ranked)
-        MailCorrespondent(
-          email: address,
-          displayName: names[address] ?? address,
-          messageCount: counts[address] ?? 0,
-          lastSeen: lastSeen[address],
+      rows.add(
+        RecentMail(
+          mailboxEmail: mailboxEmail,
+          from: from.$1,
+          subject: bag.values('subject').join(' '),
+          preview: payload['snippet'] as String? ?? '',
+          received: when,
         ),
+      );
+    }
+    return rows;
+  }
+
+  String _gmailMetaUrl(
+    String id, {
+    required bool forwarded,
+    List<String> extraHeaders = const [],
+  }) {
+    final names = [
+      ...(forwarded ? _gmailForwardMetaHeaders : const ['From']),
+      ...extraHeaders,
     ];
+    final extra = [
+      for (final name in names)
+        'metadataHeaders=${Uri.encodeQueryComponent(name)}',
+    ].join('&');
+    return 'https://gmail.googleapis.com/gmail/v1/users/me/messages/'
+        '$id?format=metadata&$extra';
+  }
+
+  HeaderBag _headerBagFromGmail(Map<String, Object?> payload) {
+    final bag = HeaderBag();
+    final payloadMap = payload['payload'];
+    if (payloadMap is! Map) return bag;
+    final headers = payloadMap['headers'];
+    if (headers is! List) return bag;
+    for (final header in headers) {
+      if (header is! Map) continue;
+      bag.add(
+        header['name'] as String? ?? '',
+        header['value'] as String? ?? '',
+      );
+    }
+    return bag;
   }
 
   /// Consumer OAuth can set vacation; it cannot create forwarding addresses.
@@ -112,10 +249,13 @@ class GmailClient {
     required String subject,
     required String bodyText,
     required String from,
+    String replyTo = '',
   }) async {
+    final reply = safeReplyToAddress(replyTo);
     final raw = [
       'To: $to',
       'From: $from',
+      if (reply != null) 'Reply-To: $reply',
       'Subject: $subject',
       'Content-Type: text/plain; charset=utf-8',
       '',
@@ -133,25 +273,6 @@ class GmailClient {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw GmailException('send_failed', '${response.statusCode}');
     }
-  }
-
-  (String, String)? _fromHeader(Map<String, Object?> payload) {
-    final payloadMap = payload['payload'];
-    if (payloadMap is! Map) return null;
-    final headers = payloadMap['headers'];
-    if (headers is! List) return null;
-    for (final header in headers) {
-      if (header is! Map) continue;
-      if ((header['name'] as String?)?.toLowerCase() != 'from') continue;
-      final value = header['value'] as String? ?? '';
-      final match = RegExp(r'(?:"?([^"]*)"?\s)?<?([^>]+@[^>]+)>?').firstMatch(value);
-      if (match == null) return null;
-      final email = (match.group(2) ?? '').trim().toLowerCase();
-      final name = (match.group(1) ?? email).trim();
-      if (email.isEmpty) return null;
-      return (email, name);
-    }
-    return null;
   }
 }
 

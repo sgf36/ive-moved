@@ -50,6 +50,19 @@ void main() {
     );
   });
 
+  test('setForwardRule requires approval', () async {
+    final agent = ConsentAgent(mailbox: _mailbox());
+    await expectLater(
+      agent.setForwardRule(
+        provider: MailProvider.microsoft,
+        mailboxEmail: 'old@school.edu',
+        newAddress: 'new@example.com',
+        userApproved: false,
+      ),
+      throwsA(isA<AgentException>()),
+    );
+  });
+
   test('setAutoReply requires approval', () async {
     final agent = ConsentAgent(mailbox: _mailbox());
     await expectLater(

@@ -106,6 +106,63 @@ List<WalkthroughStep> buildMoveWalkthrough({
   ];
 }
 
+/// How-to panel for the Setup surface — vault, mailbox, one mail pass.
+List<WalkthroughStep> buildSetupWalkthrough({
+  required AppLocalizations l10n,
+  required bool hasAccounts,
+  required bool bothInboxesConnected,
+  required bool mailRead,
+}) {
+  return [
+    WalkthroughStep(
+      title: l10n.guideSetupStep1Title,
+      body: l10n.guideSetupStep1Body,
+      done: hasAccounts,
+      current: !hasAccounts,
+    ),
+    WalkthroughStep(
+      title: l10n.guideSetupStep2Title,
+      body: l10n.guideSetupStep2Body,
+      done: bothInboxesConnected,
+      current: hasAccounts && !bothInboxesConnected,
+    ),
+    WalkthroughStep(
+      title: l10n.guideSetupStep3Title,
+      body: l10n.guideSetupStep3Body,
+      done: mailRead && hasAccounts && bothInboxesConnected,
+      current: hasAccounts && bothInboxesConnected && !mailRead,
+    ),
+  ];
+}
+
+/// How-to panel for the Tell people surface — not the login walkthrough.
+List<WalkthroughStep> buildPeopleWalkthrough({
+  required AppLocalizations l10n,
+  required bool hasPeople,
+  required bool hasNotified,
+}) {
+  return [
+    WalkthroughStep(
+      title: l10n.guidePeopleStep1Title,
+      body: l10n.guidePeopleStep1Body,
+      done: hasPeople,
+      current: !hasPeople,
+    ),
+    WalkthroughStep(
+      title: l10n.guidePeopleStep2Title,
+      body: l10n.guidePeopleStep2Body,
+      done: hasPeople && hasNotified,
+      current: hasPeople && !hasNotified,
+    ),
+    WalkthroughStep(
+      title: l10n.guidePeopleStep3Title,
+      body: l10n.guidePeopleStep3Body,
+      done: hasNotified,
+      current: hasPeople && hasNotified,
+    ),
+  ];
+}
+
 /// Short checklist on a single login screen.
 List<WalkthroughStep> buildLoginWalkthrough({
   required AppLocalizations l10n,
@@ -114,12 +171,20 @@ List<WalkthroughStep> buildLoginWalkthrough({
   final recorded = account.outcome != Outcome.unset;
   final needsVault = outcomeNeedsVaultUpdate(account.outcome);
   final hasSteps = account.steps.isNotEmpty;
+  final byEmail = account.changeChannel == ChangeChannel.email;
   return [
+    if (byEmail)
+      WalkthroughStep(
+        title: l10n.guideLoginProviderTitle,
+        body: l10n.guideLoginProviderBody,
+        done: account.providerNotified || recorded,
+        current: !recorded && !account.providerNotified,
+      ),
     WalkthroughStep(
       title: l10n.guideLoginStep1Title,
       body: l10n.guideLoginStep1Body,
       done: recorded,
-      current: !recorded && !hasSteps,
+      current: !byEmail && !recorded && !hasSteps,
     ),
     WalkthroughStep(
       title: l10n.guideLoginStep2Title,

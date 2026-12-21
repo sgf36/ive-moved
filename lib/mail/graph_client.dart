@@ -1,7 +1,11 @@
 import 'dart:convert';
 
+import 'package:ive_moved/mail/forward_headers.dart';
 import 'package:ive_moved/mail/http_client.dart';
 import 'package:ive_moved/mail/inventory.dart';
+import 'package:ive_moved/mail/verification_mail.dart';
+import 'package:ive_moved/models.dart';
+import 'package:ive_moved/work_progress.dart';
 
 class GraphClient {
   GraphClient({required this.http, required this.accessToken});
@@ -10,18 +14,131 @@ class GraphClient {
   final String accessToken;
 
   Map<String, String> get _headers => {
-        'Authorization': 'Bearer $accessToken',
-        'Content-Type': 'application/json',
-      };
+    'Authorization': 'Bearer $accessToken',
+    'Content-Type': 'application/json',
+  };
 
+  /// Mailbox-wide: `/me/messages` covers every folder, not Inbox alone.
+  /// Pages recent mail and, for forwards, fetches full headers when needed.
   Future<List<MailCorrespondent>> listRecentCorrespondents({
-    int top = 120,
+    int top = 600,
+    String? originallyTo,
+    String? deliveredTo,
+    String? mailbox,
+    WorkProgressCallback? onProgress,
+  }) async {
+    final leaving = originallyTo?.trim() ?? '';
+    final arriving = deliveredTo?.trim() ?? '';
+    final filterForwarded = leaving.isNotEmpty && arriving.isNotEmpty;
+    final select = filterForwarded
+        ? 'id,from,toRecipients,ccRecipients,internetMessageHeaders,receivedDateTime'
+        : 'from,subject,receivedDateTime';
+    final cap = filterForwarded ? 1500 : top;
+    const pageSize = 100;
+    final tally = CorrespondentAccumulator();
+    final pattern = ForwardHeaderPattern();
+    var seen = 0;
+    var url =
+        'https://graph.microsoft.com/v1.0/me/messages?\$select=$select&\$top=$pageSize&\$orderby=receivedDateTime%20desc';
+    while (url.isNotEmpty && seen < cap) {
+      final response = await http.send(
+        MailHttpRequest(method: 'GET', url: url, headers: _headers),
+      );
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw GraphException('list_failed', '${response.statusCode}');
+      }
+      final json = jsonDecode(response.body) as Map<String, Object?>;
+      final values = json['value'];
+      if (values is! List) break;
+      for (final item in values) {
+        if (seen >= cap) break;
+        seen += 1;
+        onProgress?.call(
+          WorkTick(
+            phase: filterForwarded
+                ? WorkPhase.readingHeaders
+                : WorkPhase.readingMail,
+            mailbox: mailbox,
+            done: seen,
+            total: cap,
+          ),
+        );
+        if (item is! Map) continue;
+        final from = item['from'];
+        if (from is! Map) continue;
+        final emailAddress = from['emailAddress'];
+        if (emailAddress is! Map) continue;
+        final address = (emailAddress['address'] as String? ?? '')
+            .trim()
+            .toLowerCase();
+        if (address.isEmpty) continue;
+        var payload = item;
+        if (filterForwarded) {
+          var bag = _headerBagFromGraph(payload);
+          var matched = pattern.matches(
+            headers: bag,
+            leavingEmail: leaving,
+            arrivingEmail: arriving,
+          );
+          if (!matched) {
+            final detailed = await _graphMessageHeaders(
+              payload['id'] as String? ?? '',
+            );
+            if (detailed == null) continue;
+            payload = detailed;
+            bag = _headerBagFromGraph(payload);
+            matched = pattern.matches(
+              headers: bag,
+              leavingEmail: leaving,
+              arrivingEmail: arriving,
+            );
+          }
+          if (!matched) continue;
+        }
+        final received = DateTime.tryParse(
+          payload['receivedDateTime'] as String? ??
+              item['receivedDateTime'] as String? ??
+              '',
+        );
+        tally.add(
+          email: address,
+          displayName: emailAddress['name'] as String? ?? address,
+          lastSeen: received?.toLocal(),
+        );
+      }
+      final next = json['@odata.nextLink'];
+      url = next is String ? next : '';
+    }
+    return tally.ranked();
+  }
+
+  /// Graph list calls omit internetMessageHeaders. Fetch them per message.
+  Future<Map<dynamic, dynamic>?> _graphMessageHeaders(String id) async {
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) return null;
+    final response = await http.send(
+      MailHttpRequest(
+        method: 'GET',
+        url:
+            'https://graph.microsoft.com/v1.0/me/messages/${Uri.encodeComponent(trimmed)}?\$select=from,toRecipients,ccRecipients,internetMessageHeaders,receivedDateTime',
+        headers: _headers,
+      ),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) return null;
+    final decoded = jsonDecode(response.body);
+    return decoded is Map ? decoded : null;
+  }
+
+  /// Mailbox-wide verification lookup, not Inbox alone.
+  Future<List<RecentMail>> listRecentMail({
+    required String mailboxEmail,
+    int top = 40,
   }) async {
     final response = await http.send(
       MailHttpRequest(
         method: 'GET',
         url:
-            'https://graph.microsoft.com/v1.0/me/messages?\$select=from,subject,receivedDateTime&\$top=$top&\$orderby=receivedDateTime%20desc',
+            'https://graph.microsoft.com/v1.0/me/messages?\$select=from,subject,bodyPreview,receivedDateTime&\$top=$top&\$orderby=receivedDateTime%20desc',
         headers: _headers,
       ),
     );
@@ -31,45 +148,73 @@ class GraphClient {
     final json = jsonDecode(response.body) as Map<String, Object?>;
     final values = json['value'];
     if (values is! List) return const [];
-    final counts = <String, int>{};
-    final names = <String, String>{};
-    final lastSeen = <String, DateTime>{};
+    final rows = <RecentMail>[];
     for (final item in values) {
       if (item is! Map) continue;
       final from = item['from'];
-      if (from is! Map) continue;
-      final emailAddress = from['emailAddress'];
-      if (emailAddress is! Map) continue;
-      final address =
-          (emailAddress['address'] as String? ?? '').trim().toLowerCase();
-      if (address.isEmpty ||
-          address.contains('noreply') ||
-          address.contains('no-reply')) {
-        continue;
+      var address = '';
+      if (from is Map) {
+        final emailAddress = from['emailAddress'];
+        if (emailAddress is Map) {
+          address = (emailAddress['address'] as String? ?? '')
+              .trim()
+              .toLowerCase();
+        }
       }
-      counts[address] = (counts[address] ?? 0) + 1;
-      names[address] = emailAddress['name'] as String? ?? address;
+      if (address.isEmpty) continue;
       final received = DateTime.tryParse(
         item['receivedDateTime'] as String? ?? '',
       );
-      if (received != null) {
-        final existing = lastSeen[address];
-        if (existing == null || received.isAfter(existing)) {
-          lastSeen[address] = received.toLocal();
+      rows.add(
+        RecentMail(
+          mailboxEmail: mailboxEmail,
+          from: address,
+          subject: item['subject'] as String? ?? '',
+          preview: item['bodyPreview'] as String? ?? '',
+          received: received?.toLocal(),
+        ),
+      );
+    }
+    return rows;
+  }
+
+  HeaderBag _headerBagFromGraph(Map<dynamic, dynamic> item) {
+    final bag = HeaderBag();
+    void addRecipients(String field, String headerName) {
+      final rows = item[field];
+      if (rows is! List) return;
+      for (final row in rows) {
+        if (row is! Map) continue;
+        final emailAddress = row['emailAddress'];
+        if (emailAddress is! Map) continue;
+        bag.add(headerName, emailAddress['address'] as String? ?? '');
+      }
+    }
+
+    addRecipients('toRecipients', 'to');
+    addRecipients('ccRecipients', 'cc');
+    final from = item['from'];
+    if (from is Map) {
+      final emailAddress = from['emailAddress'];
+      if (emailAddress is Map) {
+        final address = emailAddress['address'] as String? ?? '';
+        final name = emailAddress['name'] as String? ?? '';
+        if (address.isNotEmpty) {
+          bag.add('from', name.trim().isEmpty ? address : '$name <$address>');
         }
       }
     }
-    final ranked = counts.keys.toList()
-      ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
-    return [
-      for (final address in ranked)
-        MailCorrespondent(
-          email: address,
-          displayName: names[address] ?? address,
-          messageCount: counts[address] ?? 0,
-          lastSeen: lastSeen[address],
-        ),
-    ];
+    final headers = item['internetMessageHeaders'];
+    if (headers is List) {
+      for (final header in headers) {
+        if (header is! Map) continue;
+        bag.add(
+          header['name'] as String? ?? '',
+          header['value'] as String? ?? '',
+        );
+      }
+    }
+    return bag;
   }
 
   Future<void> setAutomaticReply({
@@ -106,9 +251,7 @@ class GraphClient {
       'displayName': "I've Moved forward",
       'sequence': 1,
       'isEnabled': true,
-      'conditions': {
-        'sentToMe': true,
-      },
+      'conditions': {'sentToMe': true},
       'actions': {
         'forwardTo': [
           {
@@ -135,7 +278,11 @@ class GraphClient {
     required String to,
     required String subject,
     required String bodyText,
+    String from = '',
+    String replyTo = '',
   }) async {
+    final reply = safeReplyToAddress(replyTo);
+    final fromBox = from.trim();
     final body = {
       'message': {
         'subject': subject,
@@ -145,6 +292,16 @@ class GraphClient {
             'emailAddress': {'address': to},
           },
         ],
+        if (fromBox.contains('@'))
+          'from': {
+            'emailAddress': {'address': fromBox},
+          },
+        if (reply != null)
+          'replyTo': [
+            {
+              'emailAddress': {'address': reply},
+            },
+          ],
       },
       'saveToSentItems': true,
     };

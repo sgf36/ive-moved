@@ -19,6 +19,11 @@ class AiSettings {
 
   bool get hasKey => apiKey.trim().isNotEmpty;
 
+  bool get hasModel => model.trim().isNotEmpty;
+
+  /// Key and a user-chosen model. The app never substitutes a default model.
+  bool get isReady => hasKey && hasModel;
+
   AiSettings copyWith({
     String? providerId,
     String? apiKey,
@@ -35,11 +40,11 @@ class AiSettings {
   }
 
   Map<String, Object?> toJson() => {
-        'providerId': providerId,
-        'apiKey': apiKey,
-        'baseUrl': baseUrl,
-        'model': model,
-      };
+    'providerId': providerId,
+    'apiKey': apiKey,
+    'baseUrl': baseUrl,
+    'model': model,
+  };
 
   factory AiSettings.fromJson(Map<String, Object?> json) {
     return AiSettings(
@@ -72,7 +77,7 @@ class MemoryAiKeyStore implements AiKeyStore {
 
 class FileAiKeyStore implements AiKeyStore {
   FileAiKeyStore({Directory? directory})
-      : _directory = directory; // ignore: prefer_initializing_formals
+    : _directory = directory; // ignore: prefer_initializing_formals
 
   final Directory? _directory;
 

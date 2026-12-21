@@ -1,3 +1,4 @@
+import 'package:enough_mail/enough_mail.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ive_moved/mail/imap_client.dart';
 import 'package:ive_moved/mail/providers.dart';
@@ -55,5 +56,42 @@ void main() {
     expect(oauthProviders.every((s) => s.usesOAuth), isTrue);
     expect(imapProviders.every((s) => s.usesImap), isTrue);
     expect(oauthProviders.first.id, MailProvider.microsoft);
+  });
+
+  test('IMAP scans archive and custom folders, not trash or junk', () {
+    Mailbox box(String name, List<MailboxFlag> flags) => Mailbox(
+          encodedName: name,
+          encodedPath: name,
+          flags: flags,
+          pathSeparator: '/',
+        );
+    expect(
+      imapFolderShouldScan(box('INBOX', [MailboxFlag.inbox])),
+      isTrue,
+    );
+    expect(
+      imapFolderShouldScan(box('Archive', [MailboxFlag.archive])),
+      isTrue,
+    );
+    expect(
+      imapFolderShouldScan(box('Career & Networking', [MailboxFlag.select])),
+      isTrue,
+    );
+    expect(
+      imapFolderShouldScan(box('Sent Messages', [MailboxFlag.sent])),
+      isTrue,
+    );
+    expect(
+      imapFolderShouldScan(box('Trash', [MailboxFlag.trash])),
+      isFalse,
+    );
+    expect(
+      imapFolderShouldScan(box('Junk', [MailboxFlag.junk])),
+      isFalse,
+    );
+    expect(
+      imapFolderShouldScan(box('Deleted Messages', [MailboxFlag.select])),
+      isFalse,
+    );
   });
 }

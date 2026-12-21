@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ive_moved/ai/suggestion.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/login/change_channel.dart';
+import 'package:ive_moved/mail/verification_mail.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/widgets/vault_connection_panel.dart';
 import 'package:ive_moved/price.dart';
@@ -12,6 +14,7 @@ import 'package:ive_moved/vault/setup.dart';
 import 'package:ive_moved/vault_update.dart';
 import 'package:ive_moved/walkthrough.dart';
 import 'package:ive_moved/widgets.dart';
+import 'package:ive_moved/work_progress.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({
@@ -44,6 +47,20 @@ class AccountPage extends StatefulWidget {
     this.onCreateVaultImport,
     this.onExportVaultUpdates,
     this.vaultNote,
+    this.oldEmail,
+    this.connectedMailboxEmails = const [],
+    this.mailboxAliases = const {},
+    this.onLookForVerification,
+    this.verificationMails = const [],
+    this.verificationBusy = false,
+    this.workProgress,
+    this.verificationNote,
+    this.onOpenMailbox,
+    this.onDraftProvider,
+    this.onSendProvider,
+    this.canSendProvider = false,
+    this.jobCompletedAt = const {},
+    this.vaultSetupAt,
   });
 
   final AccountItem account;
@@ -51,6 +68,20 @@ class AccountPage extends StatefulWidget {
   final VoidCallback onBack;
   final ValueChanged<AccountItem> onChanged;
   final String newEmail;
+  final String? oldEmail;
+  final List<String> connectedMailboxEmails;
+  final Map<String, String> mailboxAliases;
+  final Future<void> Function()? onLookForVerification;
+  final List<RecentMail> verificationMails;
+  final bool verificationBusy;
+  final WorkTick? workProgress;
+  final String? verificationNote;
+  final VoidCallback? onOpenMailbox;
+  final Future<void> Function()? onDraftProvider;
+  final Future<void> Function()? onSendProvider;
+  final bool canSendProvider;
+  final Map<String, DateTime> jobCompletedAt;
+  final DateTime? vaultSetupAt;
   final AiSuggestion? pendingSuggestion;
   final VoidCallback? onSuggest;
   final VoidCallback? onApproveSuggestion;
@@ -87,6 +118,7 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   late final TextEditingController _path;
   late final TextEditingController _step;
+  late final TextEditingController _support;
   var _copiedKind = '';
 
   @override
@@ -94,6 +126,7 @@ class _AccountPageState extends State<AccountPage> {
     super.initState();
     _path = TextEditingController(text: widget.account.path);
     _step = TextEditingController();
+    _support = TextEditingController(text: widget.account.supportEmail);
     _path.addListener(() {
       if (!widget.editable) return;
       final value = _path.text.trim();
@@ -108,9 +141,13 @@ class _AccountPageState extends State<AccountPage> {
     if (oldWidget.account.id != widget.account.id) {
       _path.text = widget.account.path;
       _step.clear();
+      _support.text = widget.account.supportEmail;
     } else if (oldWidget.account.path != widget.account.path &&
         _path.text.trim() != widget.account.path.trim()) {
       _path.text = widget.account.path;
+    } else if (oldWidget.account.supportEmail != widget.account.supportEmail &&
+        _support.text.trim() != widget.account.supportEmail.trim()) {
+      _support.text = widget.account.supportEmail;
     }
   }
 
@@ -118,7 +155,25 @@ class _AccountPageState extends State<AccountPage> {
   void dispose() {
     _path.dispose();
     _step.dispose();
+    _support.dispose();
     super.dispose();
+  }
+
+  void _commitSupportEmail() {
+    if (!widget.editable) return;
+    final value = _support.text.trim().toLowerCase();
+    if (value == widget.account.supportEmail.trim().toLowerCase() &&
+        widget.account.changeChannel == ChangeChannel.email) {
+      return;
+    }
+    widget.onChanged(
+      widget.account.copyWith(
+        supportEmail: value,
+        changeChannel: ChangeChannel.email,
+        changeChannelSource: changeChannelSourceUser,
+        clearSaved: true,
+      ),
+    );
   }
 
   void _addStep() {
@@ -186,6 +241,66 @@ class _AccountPageState extends State<AccountPage> {
               Text(accountPageMetaLine(account), style: Imoved.quiet),
             ],
             const SizedBox(height: 24),
+            if (account.changeChannel == ChangeChannel.email) ...[
+              SurfacePanel(
+                padding: const EdgeInsetsDirectional.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _AccountSectionTitle(l10n.guideLoginProviderTitle),
+                    const SizedBox(height: 8),
+                    Text(l10n.guideLoginProviderBody, style: Imoved.quiet),
+                    const SizedBox(height: 12),
+                    CardWorkProgress(
+                      progress: widget.workProgress,
+                      phases: const {WorkPhase.sending},
+                    ),
+                    LastCompletedLine(
+                      when: widget.jobCompletedAt['providerSend'],
+                    ),
+                    LabeledField(
+                      label: l10n.providerAskToHint,
+                      hint: guessedSupportEmail(account.host),
+                      controller: _support,
+                      readOnly: !widget.editable,
+                      action: TextInputAction.done,
+                      onSubmitted: (_) => _commitSupportEmail(),
+                    ),
+                    if (widget.editable) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          FilledButton(
+                            key: const Key('provider-draft-one'),
+                            onPressed: widget.onDraftProvider == null
+                                ? null
+                                : () {
+                                    _commitSupportEmail();
+                                    widget.onDraftProvider!();
+                                  },
+                            child: Text(l10n.providerAskDraft),
+                          ),
+                          OutlinedButton(
+                            key: const Key('provider-send-one'),
+                            onPressed: widget.onSendProvider == null ||
+                                    !widget.canSendProvider
+                                ? null
+                                : () {
+                                    _commitSupportEmail();
+                                    widget.onSendProvider!();
+                                  },
+                            child: Text(l10n.providerAskSend),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+            ],
             if (widget.editable &&
                 (widget.onOpenChangePage != null ||
                     widget.onOpenVaultCredentials != null ||
@@ -213,22 +328,46 @@ class _AccountPageState extends State<AccountPage> {
               ),
               const SizedBox(height: 28),
             ],
+            if (widget.editable) ...[
+              _VerificationMailPanel(
+                oldEmail: widget.oldEmail ?? '',
+                newEmail: widget.newEmail,
+                connectedEmails: widget.connectedMailboxEmails,
+                mailboxAliases: widget.mailboxAliases,
+                busy: widget.verificationBusy,
+                workProgress: widget.workProgress,
+                lastLook: widget.jobCompletedAt['verificationLook'],
+                note: widget.verificationNote,
+                mails: widget.verificationMails,
+                onLook: widget.onLookForVerification,
+                onOpenMailbox: widget.onOpenMailbox,
+              ),
+              const SizedBox(height: 28),
+            ],
             if (widget.editable || account.steps.isNotEmpty) ...[
               _AccountSectionTitle(l10n.guideLoginStep2Title),
               const SizedBox(height: 8),
               Text(l10n.guideLoginStep2Body, style: Imoved.quiet),
               const SizedBox(height: 12),
-              for (var index = 0; index < account.steps.length; index++)
-                _StepRow(
-                  index: index,
-                  label: account.steps[index],
-                  editable: widget.editable,
-                  onRemove: () {
-                    final steps = [...account.steps]..removeAt(index);
-                    widget.onChanged(
-                      account.copyWith(steps: steps, clearSaved: true),
-                    );
-                  },
+              if (account.steps.isNotEmpty)
+                CardScroll(
+                  key: const Key('login-steps-list'),
+                  child: Column(
+                    children: [
+                      for (var index = 0; index < account.steps.length; index++)
+                        _StepRow(
+                          index: index,
+                          label: account.steps[index],
+                          editable: widget.editable,
+                          onRemove: () {
+                            final steps = [...account.steps]..removeAt(index);
+                            widget.onChanged(
+                              account.copyWith(steps: steps, clearSaved: true),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
                 ),
               if (widget.editable && account.steps.length < 12) ...[
                 LabeledField(
@@ -242,40 +381,55 @@ class _AccountPageState extends State<AccountPage> {
               ],
               if (widget.editable) ...[
                 const SizedBox(height: 8),
-                if (widget.pendingSuggestion != null) ...[
-                  Text(l10n.suggestionPending, style: Imoved.quiet),
-                  const SizedBox(height: 8),
-                  Text(
-                    widget.pendingSuggestion!.path.isEmpty
-                        ? l10n.none
-                        : widget.pendingSuggestion!.path,
-                    style: Imoved.body,
-                  ),
-                  for (final step in widget.pendingSuggestion!.steps)
-                    Text('· $step', style: Imoved.quiet),
-                  const SizedBox(height: 8),
-                  Row(
+                SurfacePanel(
+                  padding: const EdgeInsetsDirectional.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: widget.onApproveSuggestion,
-                          child: Text(l10n.approveSuggestion),
+                      CardWorkProgress(
+                        progress: widget.workProgress,
+                        phases: const {WorkPhase.suggesting},
+                      ),
+                      LastCompletedLine(
+                        when: widget.jobCompletedAt['suggesting'],
+                      ),
+                      if (widget.pendingSuggestion != null) ...[
+                        Text(l10n.suggestionPending, style: Imoved.quiet),
+                        const SizedBox(height: 8),
+                        Text(
+                          widget.pendingSuggestion!.path.isEmpty
+                              ? l10n.none
+                              : widget.pendingSuggestion!.path,
+                          style: Imoved.body,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      QuietButton(
-                        label: l10n.discardSuggestion,
-                        onPressed: widget.onDiscardSuggestion ?? () {},
-                      ),
+                        for (final step in widget.pendingSuggestion!.steps)
+                          Text('· $step', style: Imoved.quiet),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: widget.onApproveSuggestion,
+                                child: Text(l10n.approveSuggestion),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            QuietButton(
+                              label: l10n.discardSuggestion,
+                              onPressed: widget.onDiscardSuggestion ?? () {},
+                            ),
+                          ],
+                        ),
+                      ] else if (widget.aiConfigured)
+                        QuietButton(
+                          label: l10n.suggestWithAi,
+                          onPressed: widget.onSuggest ?? () {},
+                        )
+                      else
+                        Text(l10n.aiNotConfigured, style: Imoved.label),
                     ],
                   ),
-                ] else if (widget.aiConfigured)
-                  QuietButton(
-                    label: l10n.suggestWithAi,
-                    onPressed: widget.onSuggest ?? () {},
-                  )
-                else
-                  Text(l10n.aiNotConfigured, style: Imoved.label),
+                ),
               ],
               const SizedBox(height: 28),
             ],
@@ -329,6 +483,9 @@ class _AccountPageState extends State<AccountPage> {
                 onCreateImport: widget.onCreateVaultImport,
                 onExportChecklist: widget.onExportVaultUpdates,
                 note: widget.vaultNote,
+                workProgress: widget.workProgress,
+                lastUpdate: widget.jobCompletedAt['vaultUpdate'],
+                lastSetup: widget.vaultSetupAt,
               ),
             ],
             if (account.outcome != Outcome.unset) ...[
@@ -445,6 +602,9 @@ class _VaultUpdateCard extends StatelessWidget {
     this.onExportChecklist,
     this.writing = false,
     this.note,
+    this.workProgress,
+    this.lastUpdate,
+    this.lastSetup,
   });
 
   final AccountItem account;
@@ -464,6 +624,9 @@ class _VaultUpdateCard extends StatelessWidget {
   final Future<void> Function()? onExportChecklist;
   final bool writing;
   final String? note;
+  final WorkTick? workProgress;
+  final DateTime? lastUpdate;
+  final DateTime? lastSetup;
 
   @override
   Widget build(BuildContext context) {
@@ -496,6 +659,12 @@ class _VaultUpdateCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(l10n.vaultUpdateBody, style: Imoved.quiet),
           const SizedBox(height: 10),
+          CardWorkProgress(
+            progress: workProgress,
+            phases: const {WorkPhase.vaultUpdate, WorkPhase.vaultSetup},
+          ),
+          LastCompletedLine(when: lastUpdate, busy: vaultBusy, label: l10n.vaultUpdateTitle),
+          LastCompletedLine(when: lastSetup, busy: vaultBusy),
           Text(
             '$find  →  $target',
             style: Imoved.body.copyWith(fontWeight: FontWeight.w600),
@@ -1059,6 +1228,177 @@ class _CredentialsDialogState extends State<_CredentialsDialog> {
           child: Text(l10n.vaultCredentialsClose),
         ),
       ],
+    );
+  }
+}
+
+class _VerificationMailPanel extends StatelessWidget {
+  const _VerificationMailPanel({
+    required this.oldEmail,
+    required this.newEmail,
+    required this.connectedEmails,
+    this.mailboxAliases = const {},
+    required this.busy,
+    this.workProgress,
+    this.lastLook,
+    required this.note,
+    required this.mails,
+    required this.onLook,
+    required this.onOpenMailbox,
+  });
+
+  final String oldEmail;
+  final String newEmail;
+  final List<String> connectedEmails;
+  final Map<String, String> mailboxAliases;
+  final bool busy;
+  final WorkTick? workProgress;
+  final DateTime? lastLook;
+  final String? note;
+  final List<RecentMail> mails;
+  final Future<void> Function()? onLook;
+  final VoidCallback? onOpenMailbox;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final oldOn = mailboxCoversTarget(
+      connectedEmails,
+      oldEmail,
+      oldEmail: oldEmail,
+      newEmail: newEmail,
+      aliases: mailboxAliases,
+    );
+    final newOn = mailboxCoversTarget(
+      connectedEmails,
+      newEmail,
+      oldEmail: oldEmail,
+      newEmail: newEmail,
+      aliases: mailboxAliases,
+    );
+    return SurfacePanel(
+      padding: const EdgeInsetsDirectional.all(18),
+      child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _AccountSectionTitle(l10n.verifyMailTitle),
+        const SizedBox(height: 8),
+        Text(l10n.verifyMailBody, style: Imoved.quiet),
+        const SizedBox(height: 10),
+        if (oldEmail.isNotEmpty)
+          Text(
+            '${l10n.setupOldInbox(oldEmail)}  ·  ${oldOn ? l10n.setupInboxConnected : l10n.setupInboxMissing}',
+            style: Imoved.label,
+          ),
+        Text(
+          '${l10n.setupNewInbox(newEmail)}  ·  ${newOn ? l10n.setupInboxConnected : l10n.setupInboxMissing}',
+          style: Imoved.label,
+        ),
+        const SizedBox(height: 12),
+        if (busy)
+          workProgress != null
+              ? CardWorkProgress(
+                  progress: workProgress,
+                  phases: const {WorkPhase.verificationLook},
+                )
+              : Text(l10n.verifyMailLooking, style: Imoved.label)
+        else ...[
+          LastCompletedLine(when: lastLook, busy: busy),
+          if (onLook != null)
+            FilledButton(
+              key: const Key('look-verification-mail'),
+              onPressed: () => onLook!(),
+              child: Text(l10n.verifyMailLook),
+            ),
+          if ((!oldOn || !newOn) && onOpenMailbox != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: onOpenMailbox,
+              child: Text(l10n.setupConnectBoth),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.verifyMailNeedInbox, style: Imoved.label),
+          ],
+        ],
+        if (note == 'none') ...[
+          const SizedBox(height: 10),
+          Text(l10n.verifyMailNone, style: Imoved.label),
+        ],
+        if (note == 'need_inbox') ...[
+          const SizedBox(height: 10),
+          Text(l10n.verifyMailNeedInbox, style: Imoved.label),
+        ],
+        if (note == 'failed') ...[
+          const SizedBox(height: 10),
+          Text(l10n.verifyMailFailed, style: Imoved.label.copyWith(color: Imoved.warn)),
+        ],
+        if (mails.isNotEmpty)
+          CardScroll(
+            key: const Key('verify-mail-list'),
+            child: Column(
+              children: [
+                for (final mail in mails) _VerificationMailRow(mail: mail),
+              ],
+            ),
+          ),
+      ],
+    ),
+    );
+  }
+}
+
+class _VerificationMailRow extends StatelessWidget {
+  const _VerificationMailRow({required this.mail});
+
+  final RecentMail mail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final blob = '${mail.subject}\n${mail.preview}';
+    final code = extractVerifyCode(blob);
+    final link = extractFirstHttps(blob);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 12),
+      child: SurfacePanel(
+        padding: const EdgeInsetsDirectional.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.verifyMailIn(mail.mailboxEmail), style: Imoved.label),
+            const SizedBox(height: 4),
+            Text(mail.subject, style: Imoved.body.copyWith(fontSize: 15)),
+            if (mail.preview.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                mail.preview,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: Imoved.quiet.copyWith(fontSize: 13),
+              ),
+            ],
+            if (code != null || link != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (code != null)
+                    OutlinedButton(
+                      onPressed: () => Clipboard.setData(ClipboardData(text: code)),
+                      child: Text(l10n.verifyMailCopyCode),
+                    ),
+                  if (link != null)
+                    OutlinedButton(
+                      onPressed: () => Clipboard.setData(ClipboardData(text: link)),
+                      child: Text(l10n.verifyMailCopyLink),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

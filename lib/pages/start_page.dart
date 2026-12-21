@@ -14,7 +14,11 @@ class StartPage extends StatefulWidget {
     this.hero = false,
   });
 
-  final void Function(String oldEmail, String newEmail) onStart;
+  final void Function(
+    String oldEmail,
+    String newEmail, {
+    required bool alreadyForwards,
+  }) onStart;
   final PriceSource priceSource;
 
   /// Empty home: slightly larger title. Chrome (rail / compact bar) already
@@ -28,6 +32,7 @@ class StartPage extends StatefulWidget {
 class _StartPageState extends State<StartPage> {
   final _old = TextEditingController();
   final _new = TextEditingController();
+  bool? _alreadyForwards;
   String? _reason;
 
   @override
@@ -73,7 +78,15 @@ class _StartPageState extends State<StartPage> {
       setState(() {});
       return;
     }
-    widget.onStart(_old.text.trim(), _new.text.trim());
+    if (_alreadyForwards == null) {
+      setState(() => _reason = AppLocalizations.of(context).alreadyForwardsNeedAnswer);
+      return;
+    }
+    widget.onStart(
+      _old.text.trim(),
+      _new.text.trim(),
+      alreadyForwards: _alreadyForwards!,
+    );
   }
 
   @override
@@ -82,7 +95,8 @@ class _StartPageState extends State<StartPage> {
     final ready = _reason == null &&
         isEmail(_old.text) &&
         isEmail(_new.text) &&
-        !sameAddress(_old.text, _new.text);
+        !sameAddress(_old.text, _new.text) &&
+        _alreadyForwards != null;
 
     final intro = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,6 +142,14 @@ class _StartPageState extends State<StartPage> {
           action: TextInputAction.done,
           fieldKey: const Key('new-address'),
           onSubmitted: (_) => _submit(),
+        ),
+        const SizedBox(height: 22),
+        AlreadyForwardsAsk(
+          value: _alreadyForwards,
+          onChanged: (value) => setState(() {
+            _alreadyForwards = value;
+            _explain();
+          }),
         ),
         const SizedBox(height: 28),
         SizedBox(

@@ -104,4 +104,37 @@ void main() {
     expect(result.ok, isTrue);
     expect(result.accounts.single.lastUsed, isNotNull);
   });
+
+  test('saved mail activity re-ranks logins imported after the mail pass', () {
+    final stamps = stampsFromActivity({
+      'github.com': const HostActivity(messageCount: 4),
+    });
+    final run = MigrationRun(
+      id: 'run-1',
+      oldEmail: oldEmail,
+      newEmail: 'sgf36@spencerfields.com',
+      startedOn: DateTime.utc(2026, 12, 1),
+      mailRead: true,
+      mailActivity: stamps,
+    );
+    final restored = MigrationRun.fromJson(run.toJson());
+    expect(restored.mailActivity['github.com']?.messageCount, 4);
+
+    final ranked = applyMailActivity(
+      [
+        account(id: 'gh', host: 'github.com'),
+        account(id: 'bbc', host: 'bbc.com'),
+      ],
+      activityFromMailStamps(restored.mailActivity),
+    );
+    expect(ranked.firstWhere((item) => item.host == 'github.com').mailHits, 4);
+    expect(
+      priorityBand(
+        ranked.firstWhere((item) => item.host == 'github.com'),
+        oldEmail,
+        activity: activityFromMailStamps(restored.mailActivity),
+      ),
+      PriorityBand.essential,
+    );
+  });
 }

@@ -216,6 +216,30 @@ List<AccountItem> sortByPriority(
   return copy;
 }
 
+Map<String, HostActivity> activityFromMailStamps(
+  Map<String, MailHostActivity> stamps,
+) {
+  return {
+    for (final entry in stamps.entries)
+      entry.key: HostActivity(
+        messageCount: entry.value.messageCount,
+        lastSeen: entry.value.lastSeen,
+      ),
+  };
+}
+
+Map<String, MailHostActivity> stampsFromActivity(
+  Map<String, HostActivity> activity,
+) {
+  return {
+    for (final entry in activity.entries)
+      entry.key: MailHostActivity(
+        messageCount: entry.value.messageCount,
+        lastSeen: entry.value.lastSeen,
+      ),
+  };
+}
+
 /// Stamp mail hit counts onto accounts (persisted so ranking survives relaunch).
 List<AccountItem> applyMailActivity(
   List<AccountItem> accounts,

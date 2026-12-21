@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:ive_moved/l10n/app_localizations.dart';
+import 'package:ive_moved/mail/verification_mail.dart';
 import 'package:ive_moved/models.dart';
 import 'package:ive_moved/theme.dart';
 import 'package:ive_moved/walkthrough.dart';
+import 'package:ive_moved/work_progress.dart';
 
 class LabeledField extends StatelessWidget {
   const LabeledField({
@@ -71,6 +73,7 @@ class MoveRail extends StatelessWidget {
     required this.onSelect,
     required this.onSettings,
     required this.onMailbox,
+    required this.onRemove,
     this.width,
   });
 
@@ -82,6 +85,7 @@ class MoveRail extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onSettings;
   final VoidCallback onMailbox;
+  final ValueChanged<String> onRemove;
   final double? width;
 
   @override
@@ -114,19 +118,12 @@ class MoveRail extends StatelessWidget {
                   child: Text(l10n.yourMoves, style: Imoved.label),
                 ),
                 Expanded(
-                  child: ListView.separated(
-                    itemCount: runs.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 2),
-                    itemBuilder: (context, index) {
-                      final run = runs[index];
-                      return _MoveTile(
-                        run: run,
-                        today: today,
-                        selected: run.id == selectedId,
-                        onTap: () => onSelect(run.id),
-                      );
-                    },
+                  child: _RailMovesList(
+                    runs: runs,
+                    selectedId: selectedId,
+                    today: today,
+                    onSelect: onSelect,
+                    onRemove: onRemove,
                   ),
                 ),
               ] else
@@ -226,12 +223,14 @@ class _MoveTile extends StatefulWidget {
     required this.today,
     required this.selected,
     required this.onTap,
+    required this.onRemove,
   });
 
   final MigrationRun run;
   final DateTime today;
   final bool selected;
   final VoidCallback onTap;
+  final VoidCallback onRemove;
 
   @override
   State<_MoveTile> createState() => _MoveTileState();
@@ -288,21 +287,32 @@ class _MoveTileState extends State<_MoveTile> {
                   horizontal: 12,
                   vertical: 12,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      widget.run.oldEmail,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: widget.selected ? Imoved.ink : Imoved.ink,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.run.oldEmail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: widget.selected ? Imoved.ink : Imoved.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(subtitle, style: Imoved.label),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: Imoved.label),
+                    _RemoveMoveButton(
+                      runId: widget.run.id,
+                      tooltip: l10n.removeThisMove,
+                      onPressed: widget.onRemove,
+                    ),
                   ],
                 ),
                 ),
@@ -311,6 +321,525 @@ class _MoveTileState extends State<_MoveTile> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RemoveMoveButton extends StatelessWidget {
+  const _RemoveMoveButton({
+    required this.runId,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String runId;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  static const _red = Color(0xFFE53935);
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      key: Key('remove-move-$runId'),
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: const Icon(Icons.remove_circle_rounded),
+      color: _red,
+      iconSize: 22,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(
+        foregroundColor: _red,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    );
+  }
+}
+
+/// Yes / No: does the old inbox already forward to the new address?
+class AlreadyForwardsAsk extends StatefulWidget {
+  const AlreadyForwardsAsk({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.compact = false,
+    this.hideWhenAnswered = false,
+  });
+
+  final bool? value;
+  final ValueChanged<bool> onChanged;
+  final bool compact;
+  final bool hideWhenAnswered;
+
+  @override
+  State<AlreadyForwardsAsk> createState() => _AlreadyForwardsAskState();
+}
+
+class _AlreadyForwardsAskState extends State<AlreadyForwardsAsk> {
+  var _editing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (widget.hideWhenAnswered && widget.value != null && !_editing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.value == true
+                ? l10n.alreadyForwardsChosenYes
+                : l10n.alreadyForwardsChosenNo,
+            style: Imoved.quiet.copyWith(fontSize: widget.compact ? 13 : 14),
+          ),
+          QuietButton(
+            key: const Key('already-forwards-change'),
+            label: l10n.alreadyForwardsChange,
+            onPressed: () => setState(() => _editing = true),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.alreadyForwardsTitle, style: Imoved.label),
+        const SizedBox(height: 6),
+        Text(
+          l10n.alreadyForwardsBody,
+          style: Imoved.quiet.copyWith(fontSize: widget.compact ? 13 : 14),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Choice(
+              key: const Key('already-forwards-yes'),
+              label: l10n.alreadyForwardsYes,
+              selected: widget.value == true,
+              onTap: () => widget.onChanged(true),
+            ),
+            _Choice(
+              key: const Key('already-forwards-no'),
+              label: l10n.alreadyForwardsNo,
+              selected: widget.value == false,
+              onTap: () => widget.onChanged(false),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class MailboxAliasAsk extends StatefulWidget {
+  const MailboxAliasAsk({
+    super.key,
+    required this.connectedEmail,
+    required this.oldEmail,
+    required this.newEmail,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String connectedEmail;
+  final String oldEmail;
+  final String newEmail;
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<MailboxAliasAsk> createState() => _MailboxAliasAskState();
+}
+
+class _MailboxAliasAskState extends State<MailboxAliasAsk> {
+  var _editing = false;
+
+  void _pick(String role) {
+    widget.onChanged(role);
+    if (_editing) setState(() => _editing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final connected = widget.connectedEmail.trim();
+    if (widget.value != null && !_editing) {
+      final chosen = switch (widget.value) {
+        'leaving' => l10n.mailboxAliasChosenLeaving(connected),
+        'arriving' => l10n.mailboxAliasChosenArriving(connected),
+        _ => l10n.mailboxAliasChosenNeither(connected),
+      };
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(chosen, style: Imoved.quiet.copyWith(fontSize: 13)),
+          QuietButton(
+            key: Key('mailbox-alias-change-$connected'),
+            label: l10n.alreadyForwardsChange,
+            onPressed: () => setState(() => _editing = true),
+          ),
+        ],
+      );
+    }
+    final hintEmail = sameMailboxDomain(connected, widget.newEmail)
+        ? widget.newEmail
+        : sameMailboxDomain(connected, widget.oldEmail)
+            ? widget.oldEmail
+            : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.mailboxAliasTitle, style: Imoved.label),
+        const SizedBox(height: 6),
+        Text(
+          l10n.mailboxAliasBody(connected),
+          style: Imoved.quiet.copyWith(fontSize: 13),
+        ),
+        if (hintEmail != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.mailboxAliasHintSameDomain(connected, hintEmail),
+            style: Imoved.label,
+          ),
+        ],
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Choice(
+              key: Key('mailbox-alias-leaving-$connected'),
+              label: l10n.mailboxAliasLeaving(widget.oldEmail),
+              selected: widget.value == 'leaving',
+              onTap: () => _pick('leaving'),
+            ),
+            _Choice(
+              key: Key('mailbox-alias-arriving-$connected'),
+              label: l10n.mailboxAliasArriving(widget.newEmail),
+              selected: widget.value == 'arriving',
+              onTap: () => _pick('arriving'),
+            ),
+            _Choice(
+              key: Key('mailbox-alias-none-$connected'),
+              label: l10n.mailboxAliasNeither,
+              selected: widget.value == 'none',
+              onTap: () => _pick('none'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = Text(label);
+    if (selected) {
+      return FilledButton(
+        onPressed: onTap,
+        child: child,
+      );
+    }
+    return OutlinedButton(
+      onPressed: onTap,
+      child: child,
+    );
+  }
+}
+
+/// Caps a card’s list at a usable height and scrolls inside the card.
+class CardScroll extends StatefulWidget {
+  const CardScroll({
+    super.key,
+    required this.child,
+    this.maxHeight,
+  });
+
+  final Widget child;
+  final double? maxHeight;
+
+  /// About five to seven rows on a desktop window; shorter on a small pane.
+  static double heightFor(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    return (height * 0.38).clamp(220.0, 400.0);
+  }
+
+  @override
+  State<CardScroll> createState() => _CardScrollState();
+}
+
+class _CardScrollState extends State<CardScroll> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = widget.maxHeight ?? CardScroll.heightFor(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Scrollbar(
+        controller: _controller,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _controller,
+          primary: false,
+          padding: const EdgeInsetsDirectional.only(end: 12),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+class _RailMovesList extends StatefulWidget {
+  const _RailMovesList({
+    required this.runs,
+    required this.selectedId,
+    required this.today,
+    required this.onSelect,
+    required this.onRemove,
+  });
+
+  final List<MigrationRun> runs;
+  final String? selectedId;
+  final DateTime today;
+  final ValueChanged<String> onSelect;
+  final ValueChanged<String> onRemove;
+
+  @override
+  State<_RailMovesList> createState() => _RailMovesListState();
+}
+
+class _RailMovesListState extends State<_RailMovesList> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _controller,
+      thumbVisibility: true,
+      child: ListView.separated(
+        controller: _controller,
+        primary: false,
+        itemCount: widget.runs.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 2),
+        itemBuilder: (context, index) {
+          final run = widget.runs[index];
+          return _MoveTile(
+            run: run,
+            today: widget.today,
+            selected: run.id == widget.selectedId,
+            onTap: () => widget.onSelect(run.id),
+            onRemove: () => widget.onRemove(run.id),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class SearchField extends StatefulWidget {
+  const SearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onText);
+  }
+
+  @override
+  void didUpdateWidget(covariant SearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onText);
+      widget.controller.addListener(_onText);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onText);
+    super.dispose();
+  }
+
+  void _onText() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hasText = widget.controller.text.isNotEmpty;
+    return TextField(
+      controller: widget.controller,
+      onChanged: widget.onChanged,
+      autocorrect: false,
+      enableSuggestions: false,
+      cursorColor: Imoved.ink,
+      style: Imoved.body,
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        suffixIcon: hasText
+            ? IconButton(
+                key: const Key('search-clear'),
+                tooltip: l10n.clearSearch,
+                onPressed: () {
+                  widget.controller.clear();
+                  widget.onChanged('');
+                },
+                icon: const Icon(Icons.close_rounded, size: 18),
+              )
+            : null,
+        isDense: true,
+      ),
+    );
+  }
+}
+
+/// Date and time a card's background job last finished.
+class LastCompletedLine extends StatelessWidget {
+  const LastCompletedLine({
+    super.key,
+    required this.when,
+    this.busy = false,
+    this.label,
+  });
+
+  final DateTime? when;
+  final bool busy;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final stamp = when;
+    if (stamp == null || busy) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final whenText = l10n.lastCompletedAt(formatDayTime(stamp, locale));
+    final job = label?.trim();
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 8),
+      child: Text(
+        job == null || job.isEmpty ? whenText : '$job · $whenText',
+        key: const Key('last-completed'),
+        style: Imoved.quiet.copyWith(fontSize: 13),
+      ),
+    );
+  }
+}
+
+/// Live bar for one card. Hidden unless [progress] belongs to [phases].
+class CardWorkProgress extends StatelessWidget {
+  const CardWorkProgress({
+    super.key,
+    required this.progress,
+    required this.phases,
+    this.detail,
+    this.mailbox,
+  });
+
+  final WorkTick? progress;
+  final Set<WorkPhase> phases;
+  final String? detail;
+  final String? mailbox;
+
+  @override
+  Widget build(BuildContext context) {
+    final tick = progress;
+    if (tick == null ||
+        !tick.showsOn(phases, detail: detail, mailbox: mailbox)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 12),
+      child: WorkProgressBar(progress: tick),
+    );
+  }
+}
+
+class WorkProgressBar extends StatelessWidget {
+  const WorkProgressBar({super.key, required this.progress});
+
+  final WorkTick progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      key: const Key('work-progress'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.workProgressLabel(progress), style: Imoved.label),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: progress.value,
+            minHeight: 8,
+            color: Imoved.recorded,
+            backgroundColor: Imoved.line,
+          ),
+        ),
+        if (progress.total > 0) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.progressCount(progress.done, progress.total),
+            style: Imoved.quiet.copyWith(fontSize: 13),
+          ),
+        ],
+        if (progress.mailboxTotal > 1) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.progressMailboxCount(
+              progress.mailboxIndex,
+              progress.mailboxTotal,
+            ),
+            style: Imoved.quiet.copyWith(fontSize: 13),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -331,7 +860,12 @@ class QuietButton extends StatelessWidget {
         minimumSize: const Size(Imoved.minTap, Imoved.minTap),
         tapTargetSize: MaterialTapTargetSize.padded,
         alignment: AlignmentDirectional.centerStart,
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        textStyle: TextStyle(
+          fontFamily: Imoved.uiFamilyForPlatform,
+          fontFamilyFallback: Imoved.uiFallback,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       child: Text(label),
     );
@@ -625,10 +1159,22 @@ class WalkthroughPanel extends StatelessWidget {
             ),
           ),
           SizedBox(height: compact ? 12 : 16),
-          for (var i = 0; i < steps.length; i++) ...[
-            if (i > 0) SizedBox(height: compact ? 10 : 14),
-            _WalkthroughRow(index: i + 1, step: steps[i], compact: compact),
-          ],
+          CardScroll(
+            maxHeight: CardScroll.heightFor(context) + 80,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < steps.length; i++) ...[
+                  if (i > 0) SizedBox(height: compact ? 10 : 14),
+                  _WalkthroughRow(
+                    index: i + 1,
+                    step: steps[i],
+                    compact: compact,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );

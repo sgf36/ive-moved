@@ -18,18 +18,19 @@ class DraftNotice {
     required this.to,
     required this.subject,
     required this.body,
+    this.replyTo = '',
   });
 
   final String to;
   final String subject;
   final String body;
+
+  /// New address replies should go to. Empty means no Reply-To header.
+  final String replyTo;
 }
 
 class ConsentAgent {
-  ConsentAgent({
-    required this.mailbox,
-    this.openUrl = openExternalUrl,
-  });
+  ConsentAgent({required this.mailbox, this.openUrl = openExternalUrl});
 
   final MailboxService mailbox;
   final Future<void> Function(Uri url) openUrl;
@@ -55,11 +56,13 @@ class ConsentAgent {
     required String recipientEmail,
     required String subject,
     required String body,
+    String replyTo = '',
   }) {
     return DraftNotice(
       to: recipientEmail.trim(),
       subject: subject.trim(),
       body: body.trim(),
+      replyTo: safeReplyToAddress(replyTo) ?? '',
     );
   }
 
@@ -76,6 +79,7 @@ class ConsentAgent {
       to: draft.to,
       subject: draft.subject,
       bodyText: draft.body,
+      replyTo: draft.replyTo,
     );
   }
 
