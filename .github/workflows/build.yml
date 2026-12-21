@@ -121,7 +121,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Extract CJK screenshot fonts
-        run: python3 -m pip install fonttools && python3 scripts/extract_screenshot_fonts.py
+        run: python3 -m pip install --break-system-packages fonttools && python3 scripts/extract_screenshot_fonts.py
       - name: Render 1440×900 Mac screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/mas/screenshots
@@ -153,7 +153,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Extract CJK screenshot fonts
-        run: python3 -m pip install fonttools && python3 scripts/extract_screenshot_fonts.py
+        run: python3 -m pip install --break-system-packages fonttools && python3 scripts/extract_screenshot_fonts.py
       - name: Render 2732×2048 iPad screenshots (${{ matrix.locale }})
         env:
           IM_SCREENSHOT_OUT: packaging/tablet/screenshots
