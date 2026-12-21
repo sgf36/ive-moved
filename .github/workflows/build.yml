@@ -221,7 +221,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.upload_mas && github.ref == 'refs/heads/main'
     needs: [test]
     environment: app-store
-    runs-on: macos-latest
+    # macos-latest is the arm64 pool that cancelled build 55 with no machine.
+    # macos-26-intel is the current Xcode image on the Intel pool. Flutter's
+    # release build is universal, so the package still contains arm64.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build, sign and wrap the Mac App Store edition of I've Moved.
-# Runs on macOS only (GitHub macos-latest). Modelled on EasyPost's
+# Runs on macOS only. Modelled on EasyPost's
 # packaging/mas/build_mas.sh: Flutter produces the .app, this script
 # embeds the profile, signs inside-out (no --deep), then productbuild.
 #
@@ -40,6 +40,13 @@ mkdir -p "$dist"
 "$flutter_bin" build macos --release --build-number "${BUILD_NUMBER:-1}"
 built="$root/build/macos/Build/Products/Release/$app_name"
 [ -d "$built" ] || { echo "::error::$built was not produced"; exit 1; }
+# Release builds are universal. Refuse an Intel-only binary before signing.
+main_bin_built="$built/Contents/MacOS/IveMoved"
+echo "==> architecture: $(lipo -info "$main_bin_built")"
+lipo -info "$main_bin_built" | grep -q arm64 || {
+  echo "::error::Mac App Store build is missing arm64"
+  exit 1
+}
 cp -R "$built" "$app_path"
 
 echo "==> [2/6] Merge MAS Info.plist keys + embed provisioning profile"
