@@ -9,7 +9,7 @@ const reviewPromptCooldown = Duration(days: 90);
 const reviewPromptDelay = Duration(seconds: 2);
 
 /// Marketing version used to ask at most once per release.
-const iveMovedVersionName = '1.0.0';
+const iveMovedVersionName = '2.0.0';
 
 class ReviewPromptRecord {
   const ReviewPromptRecord({

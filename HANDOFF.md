@@ -16,7 +16,9 @@ Spencer greened the store cycle at 19:39, then required dummy-only screenshots, 
 
 **Verify this pass:** `flutter analyze --fatal-infos` clean; `flutter test` 282 passed; Windows debug built with the review plugin.
 
-**Still before submit:** commit/push this source; recapture Mac/iPad/Play screenshots; mint new binaries; then developer-reject pending Mac/iOS 1.0 and resubmit. Do not attach morning build 37. Do not Submit the Microsoft add-on until the parent is Published. MAS/iOS GitHub uploads need Spencer’s `app-store` environment approval.
+**Version 2.0 (Spencer, 21 Dec night):** Apple has approved iOS 1.0. This update is marketing version **2.0.0** (`pubspec.yaml` `2.0.0+2`, Microsoft package `2.0.0.0`, review prompt `iveMovedVersionName`). Do not attach the new binary to the approved iOS 1.0, and do not developer-reject that version. Create App Store version 2.0 for the new iOS binary. Mac 1.0, if it is still waiting, does not get this binary either. Store build numbers stay the GitHub run number (already above 1.0’s builds 34 and 37). Do not bump the iOS 26.5 SDK or deployment target 13.0 for this release; those April 2027 warnings stay deferred.
+
+**Still before submit:** recapture Mac/iPad/Play screenshots; mint 2.0 binaries; then create version 2.0 and submit. Do not attach morning build 37. Do not Submit the Microsoft add-on until the parent is Published. MAS/iOS GitHub uploads need Spencer’s `app-store` environment approval.
 
 ## 20 Dec 2026 — iPad launch crash (source fixed; shipped build 32 is not)
 
@@ -74,7 +76,7 @@ The same path would break Mac **IN_REVIEW** build 32 and any Android build of th
 
 **Store screenshots (Spencer, 21 Dec 17:54):** Before any new store submission, recapture listing screenshots in **every listing language**, as before. The Setup / Logins / Tell people layout and functions have changed enough that the current shots are stale. Spencer does **not** own an Android tablet. Play phone, 7-inch, and 10-inch shots must be produced without a physical Android tablet: the same in-process painter as Mac/iPad (`test/render_store_screenshots_test.dart`, `IM_SCREENSHOT_PLATFORM=android`), preferably a GitHub `workflow_dispatch` job like `screenshots` / `ipad_screenshots`. Do not ask him to photograph a tablet. Current Play files under `packaging/play/screenshots/` are English only and show the old layout. Mac, iPad, and Play all have all-locale GitHub render jobs (`render_screenshots`, `render_ipad_screenshots`, `render_play_screenshots`, with `screenshots_only=true`). Recapture from the green UI before upload.
 
-**Next iOS binary (not this 1.0 cycle):** Apple accepted iOS **1.0.0 (34)** with two ITMS warnings (mail 21 Dec 2026). They are not a rejection. Do not bump SDK or deployment target to unblock Mac Resolution Center or iOS 2.1.
+**iOS SDK (not part of version 2.0):** Apple accepted iOS **1.0.0 (34)** with two ITMS warnings (mail 21 Dec 2026). They are not a rejection. Version 2.0 is the marketing version only. Do not bump SDK or deployment target to unblock Mac Resolution Center.
 
 - **ITMS-90725:** built with the **iOS 26.5 SDK**. From **April 2027**, uploads and App Store submissions need the **iOS 27 SDK** (Xcode 27 or later). CI job `ios` must then use that Xcode on the GitHub runner; do not pin Xcode 27 until it exists on `macos-latest`.
 - **ITMS-90068:** `IPHONEOS_DEPLOYMENT_TARGET` is **13.0** (`ios/Runner.xcodeproj/project.pbxproj`, all three configs). From **April 2027**, the target must be **15.0** or later. Bump it on the first iOS upload after 1.0 ships (or any upload that would land after that date). iPad-only (`TARGETED_DEVICE_FAMILY = 2`) stays. Mac `MACOSX_DEPLOYMENT_TARGET` 10.15 is a separate question — this mail was iOS only.
@@ -85,7 +87,7 @@ The same path would break Mac **IN_REVIEW** build 32 and any Android build of th
 
 A Windows and Mac desktop app, Mac App Store and Microsoft Partner Center, that coaches someone through changing logins off an old email and pointing senders at a new one. It is a guided one-time migration, not an unattended login changer.
 
-Name: **I've Moved**. Package `ive_moved`. Bundle ID and SKU `com.ivemoved.app`. Apple Team ID `7WA4F8P743` (not `7WA4FB743` — that was a typo). Version `1.0.0+2`. `publish_to: none`. Flutter 3.44.8 / Dart 3.12.2 at `C:\src\flutter`. Org `com.ivemoved`. Platforms `windows`, `macos`, `ios` (**iPad only**, not iPhone), `android` (phones + tablets). Windows tablets are `Windows.Desktop` (already in the Microsoft listing). iPad is App Store iOS, not MAS.
+Name: **I've Moved**. Package `ive_moved`. Bundle ID and SKU `com.ivemoved.app`. Apple Team ID `7WA4F8P743` (not `7WA4FB743` — that was a typo). Version `2.0.0+2` (iOS 1.0 is the approved release; this update is 2.0). Microsoft package `2.0.0.0`. `publish_to: none`. Flutter 3.44.8 / Dart 3.12.2 at `C:\src\flutter`. Org `com.ivemoved`. Platforms `windows`, `macos`, `ios` (**iPad only**, not iPhone), `android` (phones + tablets). Windows tablets are `Windows.Desktop` (already in the Microsoft listing). iPad is App Store iOS, not MAS.
 
 The name is reserved on both stores. PRODUCT_NAME on macOS stays `IveMoved` (no apostrophe in the xcconfig). Display name and window title are `I've Moved`. The Windows exe stays `ive_moved.exe`.
 
