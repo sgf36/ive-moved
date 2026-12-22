@@ -1,6 +1,8 @@
 # I've Moved — tests, Mac screenshot render, Mac App Store .pkg upload.
 #
 # Modelled on sgf36/EasyPost and sgf36/Dawnlist.
+# GitHub Actions JS runtime is Node 24 (upload-artifact@v6, setup-java@v5).
+# Do not pin actions that still declare runs.using: node20.
 # All Mac jobs use macos-26-intel. macos-latest (arm64) sits queued with no
 # machines; the Intel pool assigned the 2.1.0 MAS upload in minutes. Flutter
 # macos release is universal, so the package still contains arm64.
@@ -130,7 +132,7 @@ jobs:
           IM_SCREENSHOT_OUT: packaging/mas/screenshots
           IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
         run: flutter test test/render_store_screenshots_test.dart
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: mas-screenshots-${{ matrix.locale }}
           path: packaging/mas/screenshots/${{ matrix.locale }}
@@ -167,7 +169,7 @@ jobs:
           IM_SCREENSHOT_PLATFORM: ios
           IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
         run: flutter test test/render_store_screenshots_test.dart
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ipad-screenshots-${{ matrix.locale }}
           path: packaging/tablet/screenshots/${{ matrix.locale }}
@@ -214,7 +216,7 @@ jobs:
           IM_SCREENSHOT_PLATFORM: android
           IM_SCREENSHOT_PACKS: ${{ matrix.locale }}
         run: flutter test test/render_store_screenshots_test.dart
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: play-screenshots-${{ matrix.device.name }}-${{ matrix.locale }}
           path: packaging/play/screenshots/${{ matrix.device.name }}/${{ matrix.locale }}
@@ -287,7 +289,7 @@ jobs:
 
           xcrun altool --upload-app -f dist_mas/IveMoved.pkg -t macos \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: success()
         with:
           name: IveMoved-mas-pkg
@@ -396,7 +398,7 @@ jobs:
       - name: Compile check (no signing secrets)
         if: steps.signing.outputs.ready != 'true'
         run: flutter build ios --release --no-codesign
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: success()
         with:
           name: IveMoved-ios-ipa
@@ -416,7 +418,7 @@ jobs:
           flutter-version: "3.44.8"
           channel: stable
           cache: true
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -452,7 +454,7 @@ jobs:
         if: inputs.upload_android
         run: |
           echo "::notice::Play upload is not wired. Download the AAB artifact and use Play Console (internal track). Never production until Spencer says so."
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: success()
         with:
           name: IveMoved-android
