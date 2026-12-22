@@ -88,13 +88,22 @@
   if (choice === "granted") { enableAnalytics(); return; }
   if (choice === "denied") { return; }
 
+  /* Locale pages put their translated banner text on this script's tag as
+   * data-cookie-text / -policy / -accept / -decline / -label. English is the
+   * fallback, so a page without them shows exactly what it always did. */
+  var TAG = document.currentScript || document.querySelector('script[src*="analytics.js"]');
+  function text(name, fallback) {
+    var v = TAG && TAG.getAttribute("data-cookie-" + name);
+    return v || fallback;
+  }
+
   function showBanner() {
     if (document.getElementById("ivemoved-cookie-bar")) return;
 
     var bar = document.createElement("div");
     bar.id = "ivemoved-cookie-bar";
     bar.setAttribute("role", "dialog");
-    bar.setAttribute("aria-label", "Cookie choice");
+    bar.setAttribute("aria-label", text("label", "Cookie choice"));
     bar.style.cssText =
       "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#161618;" +
       "color:#f3f0ea;padding:1rem 1.25rem;font:400 .92rem/1.5 'Segoe UI',ui-sans-serif,system-ui,sans-serif;" +
@@ -103,10 +112,15 @@
 
     var msg = document.createElement("span");
     msg.style.maxWidth = "46rem";
-    msg.innerHTML =
-      "This site uses Google Analytics to understand how it is used. " +
-      "Nothing loads unless you accept. See the " +
-      '<a href="/privacy.html" style="color:#c6a36a;text-decoration:underline">privacy policy</a>.';
+    var parts = text("text", "This site uses Google Analytics to understand how it is used. " +
+      "Nothing loads unless you accept. See the {policy}.").split("{policy}");
+    var link = document.createElement("a");
+    link.href = "/privacy.html";
+    link.style.cssText = "color:#c6a36a;text-decoration:underline";
+    link.textContent = text("policy", "privacy policy");
+    msg.appendChild(document.createTextNode(parts[0]));
+    msg.appendChild(link);
+    msg.appendChild(document.createTextNode(parts.slice(1).join("")));
 
     function button(label, primary) {
       var b = document.createElement("button");
@@ -120,8 +134,8 @@
       return b;
     }
 
-    var accept = button("Accept", true);
-    var decline = button("Decline", false);
+    var accept = button(text("accept", "Accept"), true);
+    var decline = button(text("decline", "Decline"), false);
 
     accept.addEventListener("click", function () {
       remember("granted");

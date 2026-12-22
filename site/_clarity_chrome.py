@@ -14,6 +14,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
 STRINGS = json.loads((SITE / "_clarity_strings.json").read_text(encoding="utf-8"))
+COOKIE = json.loads((SITE / "_clarity_cookie_strings.json").read_text(encoding="utf-8"))
 EN_PUB = "I&#x27;ve Moved, published by Spencer Fields, a sole trader established in the United Kingdom"
 
 
@@ -61,6 +62,14 @@ def apply(html: str, t: dict) -> str:
     return html
 
 
+def cookie_attrs(html: str, c: dict) -> str:
+    attrs = (f' data-cookie-text="{esc(c["t"])}" data-cookie-policy="{esc(c["p"])}"'
+             f' data-cookie-accept="{esc(c["a"])}" data-cookie-decline="{esc(c["d"])}"'
+             f' data-cookie-label="{esc(c["l"])}"')
+    return re.sub(r'<script src="([^"]*analytics\.js(?:\?v=\d+)?)"[^>]*></script>',
+                  lambda m: f'<script src="{m.group(1)}"{attrs} defer></script>', html, count=1)
+
+
 def main() -> int:
     for loc, t in STRINGS.items():
         if loc.startswith("_"):
@@ -68,6 +77,8 @@ def main() -> int:
         page = SITE / "index.html" if loc == "en" else SITE / loc / "index.html"
         html = page.read_text(encoding="utf-8")
         out = apply(html, t)
+        if loc in COOKIE:
+            out = cookie_attrs(out, COOKIE[loc])
         if out != html:
             page.write_text(out, encoding="utf-8", newline="\n")
             print("updated", loc)

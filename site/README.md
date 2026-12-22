@@ -23,7 +23,11 @@ Follow-on passes, all idempotent, run in this order after any locale rebuild:
   same fault and are not used.
 - `_clarity_chrome.py` — nav, footer, headings, store-status labels and the
   language offer from `_clarity_strings.json` (Claude-written, not reviewed by
-  native speakers).
+  native speakers). It also writes the cookie-banner text from
+  `_clarity_cookie_strings.json` onto each page's `analytics.js` script tag as
+  `data-cookie-*`; `analytics.js` falls back to English without them. The tag
+  is versioned (`analytics.js?v=20261222`) because the host sends no cache
+  headers: bump `v` on every page whenever `analytics.js` changes.
 - `_clarity_subpages.py` — contact / privacy / terms onto the same top bar and type.
 
 ## Deploy
