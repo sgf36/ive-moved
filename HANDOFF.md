@@ -1,6 +1,63 @@
 # I've Moved — handoff for a new agent
 
-Updated 21 Dec 2026 evening. Continue in a new agent whose workspace is this folder: `C:\Users\SpencerFields\ive-moved`.
+Updated 22 Dec 2026 (website fill). Continue in a new agent whose workspace is this folder: `C:\Users\SpencerFields\ive-moved`.
+
+## 22 Dec 2026 — product website fill (ivemoved.spencerfields.com)
+
+Live site source is `site/` on Bluehost (not `server/website/`). Deploy: `py site/build_site.py` then `py site/deploy.py --all` then `powershell -File site/indexnow-submit.ps1`.
+
+- **i18n:** 51 homepage locales from `listings.json` + `site/i18n/ui.json`; folders `/es/`, `/zh-hans/`, …; English at `/`. Soft language offer (no force-redirect). Privacy/terms stay English.
+- **Logo:** header uses shipped mark `mark-tile-1024.png` (laptop + envelope + quill), not the old gold-stroke envelope SVG. `build_site.py` refuses to emit the old sketch.
+- **Shots:** `site/shots/{start,setup,run,people}.png` from dummy listing images.
+- **Live status:** `store-status.php` aggregates Apple lookup, Mac (`kind=mac-software`), Microsoft displaycatalog, Play HTML scrape; ~12 min cache; fail closed. Does not show In review / certification.
+- **Badges + campaigns:** official badges under `site/badges/`; Apple `pt=129201947&ct=site-ivemoved-*`, Play UTM referrer, Microsoft `cid=site-ivemoved-*`. GA4 `store_click` includes Play + campaign.
+- **Deploy:** `--all` uploads nested locale/badge/shot paths; never publishes `deploy.py` / `i18n/` / README.
+
+## 22 Dec 2026 16:30 GMT — path URL, vault skip, row delete
+
+Uncommitted product fixes in debug (`build\windows\x64\runner\Debug\ive_moved.exe`). Do not commit unless Spencer asks. Do not retarget DEV to `submitted_dev`.
+
+- Help the next person accepts a same-site page URL such as `https://www.nytimes.com/account` and stores `/account`. Off-site URLs still error.
+- 1Password `updateUsernames` uses the list username/URL and only `op item get`s logins still on the old email. Items already on the new address are skipped. Checkbox **Already changed** on the login row and the login page marks `vaultAlreadyUpdated` so vault rewrite is not attempted.
+- Logins and Tell people rows use the same red minus-circle as deleting a move, with confirm. Hidden rows persist and are not put back by a later vault or mail pass.
+
+## 22 Dec 2026 15:20 GMT — WACK on the submitted package
+
+- Ran Windows App Certification Kit 10.0.26100.7705 against `packaging/store_app/IveMoved-2.0.0.msix` (SHA256 `34A6987571DD64D02316770F343DCF5A8D7D30644A1914333D4A342E997EC41A`). Overall **PASS**. App type Centennial / Desktop Bridge. Reports: `packaging/wack/IveMoved-2.0.0-wack.htm` and `.xml`.
+- Required tests all passed. Three **optional** Desktop Bridge tests failed and do not decide Store onboarding. Do not cancel certification for them. Do not rebuild or resubmit this 2.0.0 package for them.
+  - BadgeLogo is a lock-screen-only image, not the Store tile. `msix` copied the colour icon into it. Leave it for 2.0.0. Later: a white-on-transparent badge, or drop `LockScreen` from the manifest if lock-screen badges are unused.
+  - `data/flutter_assets/NOTICES.Z` is Flutter’s compressed licence file, not an executable. Known Flutter/msix false positive. Leave it.
+  - Blocked executables: `url_launcher` / `flutter_windows.dll` process-launch APIs, plus `app.so` string hits for `cmd`/`powershell`. Real product uses PowerShell for classic Outlook COM. Windows 10 S may restrict that path; full Windows 11 will not. Leave it.
+- Local DEV is the debug exe again. Start Menu and Desktop `I've Moved (dev).lnk` point at `build\windows\x64\runner\Debug\ive_moved.exe`. Guided steps stay open without a Store purchase (`!kReleaseMode`). The submitted release binary remains unpacked at `packaging/submitted_dev/ive_moved.exe` for sideload comparison; it still paywalls. Store-signed MSIX cannot be sideloaded.
+
+## 22 Dec 2026 13:00 GMT — Microsoft parent submitted
+
+- Parent `9MW1D42X75SR` submission `1152921505702790717` is **In certification**. Dashboard: Submission complete, Pre-processing in progress. API GET status `PreProcessing`. Package `IveMoved-2.0.0.msix` 2.0.0.0 x64, 51 languages. 51 listing locales. Publishing starts as soon as certification passes. Do not click Cancel certification. Do not delete the submission. Do not PUT or commit through the API. Do not retry `resubmit_parent.py` or `_replace_msix.py`.
+- Before submit, Japanese Feature2 was saved as `1 つの古いアドレスに対するガイド付き 90 日間の実行`. Russian description no longer contains `IVEVOVEDBRAND`. Russian Feature2 is `Управляемый 90-дневный запуск для одного старого адреса`. Live export `listingData-9MW1D42X75SR-1152921505702790717 (6).csv` confirmed those three fixes, 51 titles `I've Moved`, and no empty descriptions or DesktopScreenshot1 cells.
+- Add-on `9NFVH2355XNM` (`IveMovedInAppPurchase`) is still **Not submitted**. Do not submit it until the parent is Published.
+- `pubspec.yaml` `msix_config.languages` lists the 51 codes. That change and the Russian brand fix in `packaging/store_app/listings.json` are uncommitted.
+
+## 22 Dec 2026 12:35 GMT — Microsoft all languages
+
+- Parent `9MW1D42X75SR` submission `1152921505702790717` was **In draft** at 12:35. Certification had been cancelled so the English-only listing and package could be replaced. The 13:00 section above is the current status.
+- Package on the draft is `IveMoved-2.0.0.msix` 2.0.0.0 x64, Validated. Partner Center package details list all 51 languages. `pubspec.yaml` `msix_config.languages` now lists those 51 codes. Local copy: `packaging/store_app/IveMoved.msix` and `IveMoved-2.0.0.msix`.
+- Dashboard Store listings: all 51 languages Complete, and all 51 sit under Languages supported in packages. Descriptions, short descriptions, and keywords are localized. Feature bullets and screenshot captions were reimported localized after the first CSV left them in English.
+- API GET still works after Partner Center edits. Microsoft documents that after Partner Center changes an API-created submission, the API can no longer change or commit it. Dashboard is the source of truth.
+- Folder picker: Spencer does not need to choose a folder. CSV import and package upload were done without a folder.
+
+## 22 Dec 2026 02:01 GMT — store packages
+
+Spencer asked for packages uploaded in full to all stores by 03:00 GMT, then this PC shut down regardless of status. A Windows shutdown is scheduled for 03:00 GMT.
+
+Live facts at 02:01 GMT:
+
+- **Mac App Store:** version `6b86d15e-5551-43cf-afc1-e21d69828b8b` is **2.0.0 WAITING_FOR_REVIEW** with VALID build **60** (`6d94f1ad-b295-4bd4-8552-705a444f1881`, MAC_OS, marketing 2.0.0). Do not attach 34, 37, or 57. 34 locales, 5 APP_DESKTOP shots each. Review notes use the dummy path and current AI steps. What's New cannot be set: this is the first Mac version. IAP `com.ivemoved.app.run` is APPROVED. Review submission `79674daf-05f5-4063-9f11-e86ff3066619`.
+- **iOS:** 2.0.0 `07b09ac7-5ae1-4406-bc50-867192a8f901` is **READY_FOR_SALE** with build **53**. iOS 1.0 `3bb86d17-0c54-4bad-9d3d-513060eaf64b` is still **READY_FOR_SALE** with build **34**. Do not developer-reject, attach a binary to, or edit iOS 1.0. iPad shots: 171, 0 empty locales.
+- **Google Play:** production **2.0.0** version code **53** is **in review**, 178 countries/regions. Internal and alpha also have 2.0.0 (53). Default listing is en-GB with 7 phone / 7 seven-inch / 7 ten-inch shots. 49 further listing languages were committed from `packaging/store_app/listings.json`. Phone screenshots (7 each) are on all 50 listings. Extra languages still use the default en-GB tablet shots; Play shows default-language graphics when a translation has none. Do not start a new production release unless asked.
+- **Microsoft parent** `9MW1D42X75SR`: submission `1152921505702790717` is **In certification**, API status **PreProcessing**. Package `IveMoved-2.0.0-en2.msix` 2.0.0.0 Uploaded x64. Dashboard is the source of truth after the earlier dashboard edits. Do not click Cancel certification. Do not retry the API commit. Do not delete the submission.
+- **Microsoft add-on** `9NFVH2355XNM`: still PendingCommit. Do not submit until the parent is Published.
+
+Do not mint offer codes. Do not print the review key. Dummy path remains `alex@oldmail.example` → `alex@newmail.example`.
 
 Do not reopen the product decisions below. Do not launch the window until `flutter analyze` is clean and `flutter test` is green.
 

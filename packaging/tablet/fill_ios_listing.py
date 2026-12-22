@@ -22,7 +22,9 @@ from review_notes import ios_notes
 APP = "6848817079"
 # IOS platform version 2.1.0. Do not write listing fields onto 1.0 or 2.0.0.
 VERSION = "d5e2b866-0a4b-4820-a34c-162d48711f9e"
-APP_INFO = "1b33fa59-b340-4ffe-b905-2249269e7afe"
+# Editable appInfo for the in-flight 2.1.0 (DEVELOPER_REJECTED Mac / new iOS).
+# Do not PATCH the READY_FOR_SALE appInfo.
+APP_INFO = "2600f3d1-d758-45a6-8a0b-2d57e674f087"
 IAP = "6849589609"
 HERE = Path(__file__).resolve().parent
 LISTINGS = HERE.parent / "mas" / "listings.json"
@@ -271,6 +273,23 @@ def main() -> int:
             },
         )
     print(f"  -> {st} {errs(d) if st >= 400 else ''}")
+
+    global APP_INFO
+    st, infos_root = call("GET", f"apps/{APP}/appInfos")
+    if st == 200:
+        editable = [
+            row
+            for row in (infos_root.get("data") or [])
+            if (row.get("attributes") or {}).get("appStoreState")
+            not in ("READY_FOR_SALE",)
+        ]
+        if editable:
+            APP_INFO = editable[0]["id"]
+            print(
+                "appInfo",
+                APP_INFO,
+                (editable[0].get("attributes") or {}).get("appStoreState"),
+            )
 
     listings = json.loads(LISTINGS.read_text(encoding="utf-8"))["listings"]
     if "en-GB" not in listings and "en-US" in listings:
