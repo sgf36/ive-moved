@@ -1,32 +1,45 @@
 <?php
 /**
- * Same-origin store catalogue status for I've Moved.
+ * Same-origin store catalogue status for one app site.
  *
- * Public catalogues only — no ASC JWT, Partner Center, or Play service account.
- * Returns published version / listed-or-not. Does NOT show In review / In certification.
+ * Shared by ivemoved / easy-post / dawnlist / wren .spencerfields.com: the code
+ * below the CONFIG block is identical on every site; only CONFIG differs.
+ * Edit the copy in each site's repo and deploy with that site's deploy script.
  *
- * Cache: ~12 minutes on disk under the system temp directory.
+ * Public catalogues only (Apple lookup, Microsoft displaycatalog, the Google
+ * Play page) - no store credentials. Returns listed / not listed and the live
+ * version. It cannot see "in review" or "in certification".
  *
- * Source of truth is site/store-status.php in the repo; deploy it with
- * site/deploy.py. (Until 22 Dec 2026 it existed only on the host.)
- *
- * If a catalogue does not answer, that store keeps its last good result
- * (marked "stale") rather than flipping to "could not check", so a slow
- * Apple or Google endpoint never makes a live listing look missing.
+ * Cache: 12 minutes on disk. If a catalogue does not answer, that store keeps
+ * its last good result (marked "stale") instead of showing "could not check".
  */
+
+// ---- CONFIG (per site) -----------------------------------------------------
+$SITE_ORIGIN = 'https://ivemoved.spencerfields.com';
+$CACHE_KEY = 'ivemoved';
+// id: the data-store value on the page's store card.
+// type apple: kind 'software' (iPhone/iPad) or 'mac-software' (Mac App Store).
+$STORES = [
+    ['id' => 'apple', 'name' => 'App Store (iPad)', 'type' => 'apple', 'appId' => '6848817079', 'kind' => 'software'],
+    ['id' => 'mac', 'name' => 'Mac App Store', 'type' => 'apple', 'appId' => '6848817079', 'kind' => 'mac-software'],
+    ['id' => 'microsoft', 'name' => 'Microsoft Store', 'type' => 'microsoft', 'productId' => '9MW1D42X75SR'],
+    ['id' => 'play', 'name' => 'Google Play', 'type' => 'play', 'package' => 'com.ivemoved.app'],
+];
+// ---- END CONFIG -----------------------------------------------------------
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=300');
-header('Access-Control-Allow-Origin: https://ivemoved.spencerfields.com');
+header('Access-Control-Allow-Origin: ' . $SITE_ORIGIN);
 header('Access-Control-Allow-Methods: GET');
 header('Vary: Origin');
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
 
 $CACHE_TTL = 720; // seconds
-$cacheFile = sys_get_temp_dir() . '/ivemoved-store-status.json';
+$cacheFile = sys_get_temp_dir() . '/' . $CACHE_KEY . '-store-status.json';
 
 if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < $CACHE_TTL) {
     readfile($cacheFile);
@@ -44,20 +57,13 @@ if (is_file($cacheFile)) {
     }
 }
 
-$APPLE_ID = '6848817079';
-$MS_ID = '9MW1D42X75SR';
-$PLAY_ID = 'com.ivemoved.app';
-
-$now = gmdate('c');
-$stores = [];
-
 function http_get($url, $timeout = 12) {
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_TIMEOUT => $timeout,
-        CURLOPT_USERAGENT => 'IveMovedSiteStatus/1.0 (+https://ivemoved.spencerfields.com/)',
+        CURLOPT_USERAGENT => 'SpencerFieldsSiteStatus/1.0 (+https://software.spencerfields.com/)',
         CURLOPT_HTTPHEADER => ['Accept: application/json, text/html;q=0.9,*/*;q=0.8'],
     ]);
     $body = curl_exec($ch);
@@ -67,11 +73,10 @@ function http_get($url, $timeout = 12) {
     return [$code, $body, $err];
 }
 
-function apple_lookup($entity = null) {
-    global $APPLE_ID, $now;
-    $url = 'https://itunes.apple.com/lookup?id=' . rawurlencode($APPLE_ID);
-    if ($entity) {
-        $url .= '&entity=' . rawurlencode($entity);
+function apple_lookup($appId, $kind) {
+    $url = 'https://itunes.apple.com/lookup?id=' . rawurlencode($appId) . '&country=gb';
+    if ($kind === 'mac-software') {
+        $url .= '&entity=macSoftware';
     }
     [$code, $body, $err] = http_get($url);
     if ($code !== 200 || !$body) {
@@ -81,21 +86,19 @@ function apple_lookup($entity = null) {
     if (!is_array($json)) {
         return [false, null, 'bad json'];
     }
-    $wantKind = ($entity === 'macSoftware') ? 'mac-software' : 'software';
     foreach (($json['results'] ?? []) as $row) {
-        if (($row['kind'] ?? '') === $wantKind && !empty($row['version'])) {
+        if (($row['kind'] ?? '') === $kind && (string) ($row['trackId'] ?? '') === (string) $appId
+            && !empty($row['version'])) {
             return [true, (string) $row['version'], null];
         }
     }
-    // Fail closed: empty / wrong kind => not listed.
+    // Fail closed: no row of the wanted kind => not listed.
     return [false, null, null];
 }
 
-function microsoft_lookup() {
-    global $MS_ID;
+function microsoft_lookup($productId) {
     $url = 'https://displaycatalog.mp.microsoft.com/v7.0/products/'
-        . rawurlencode($MS_ID)
-        . '?market=GB&languages=en-GB&ms-cv=0';
+        . rawurlencode($productId) . '?market=GB&languages=en-GB&ms-cv=0';
     [$code, $body, $err] = http_get($url);
     if ($code === 404) {
         return [false, null, null];
@@ -104,45 +107,36 @@ function microsoft_lookup() {
         return [false, null, $err ?: ('HTTP ' . $code)];
     }
     $json = json_decode($body, true);
-    $product = $json['Product'] ?? (($json['Products'][0] ?? null));
+    $product = $json['Product'] ?? ($json['Products'][0] ?? null);
     if (!$product) {
         return [false, null, null];
     }
-    $lang = strtolower((string) (($product['LocalizedProperties'][0]['Language'] ?? '')));
+    $lang = strtolower((string) ($product['LocalizedProperties'][0]['Language'] ?? ''));
     // Neutral language means no localised listing copy is live.
     if ($lang === '' || $lang === 'neutral') {
         return [false, null, null];
     }
-    $version = null;
     foreach (($product['DisplaySkuAvailabilities'] ?? []) as $avail) {
-        $pkgs = $avail['Sku']['Properties']['Packages'] ?? [];
-        foreach ($pkgs as $pkg) {
+        foreach (($avail['Sku']['Properties']['Packages'] ?? []) as $pkg) {
             $raw = $pkg['Version'] ?? $pkg['PackageVersion'] ?? null;
             if ($raw === null || $raw === '') {
                 continue;
             }
+            // Packed 64-bit integer: four 16-bit fields.
             $v = (int) $raw;
-            $major = $v >> 48;
-            $minor = ($v >> 32) & 0xFFFF;
-            $build = ($v >> 16) & 0xFFFF;
-            $rev = $v & 0xFFFF;
-            $version = $major . '.' . $minor . '.' . $build;
-            if ($rev !== 0) {
-                $version .= '.' . $rev;
+            $version = ($v >> 48) . '.' . (($v >> 32) & 0xFFFF) . '.' . (($v >> 16) & 0xFFFF);
+            if (($v & 0xFFFF) !== 0) {
+                $version .= '.' . ($v & 0xFFFF);
             }
-            break 2;
+            return [true, $version, null];
         }
     }
-    if ($version === null) {
-        // Listed but version unreadable — still mark listed without inventing a version.
-        return [true, null, null];
-    }
-    return [true, $version, null];
+    // Listed but version unreadable: listed, without inventing a version.
+    return [true, null, null];
 }
 
-function play_lookup() {
-    global $PLAY_ID;
-    $url = 'https://play.google.com/store/apps/details?id=' . rawurlencode($PLAY_ID) . '&hl=en_GB';
+function play_lookup($package) {
+    $url = 'https://play.google.com/store/apps/details?id=' . rawurlencode($package) . '&hl=en_GB';
     [$code, $body, $err] = http_get($url, 18);
     if ($code === 404) {
         return [false, null, null];
@@ -152,75 +146,48 @@ function play_lookup() {
     }
     $version = null;
     // Google's page data keeps the version under key "141"; the looser
-    // patterns below are fallbacks if that key moves.
-    if (preg_match('/"141":\\[\\[\\["(\\d+(?:\\.\\d+){1,3})"\\]\\]/', $body, $m)) {
+    // patterns are fallbacks if that key moves.
+    if (preg_match('/"141":\[\[\["(\d+(?:\.\d+){1,3})"\]\]/', $body, $m)) {
         $version = $m[1];
-    } elseif (preg_match('/\\[\\[\\["(\\d+\\.\\d+(?:\\.\\d+)?)"\\]\\]/', $body, $m)) {
+    } elseif (preg_match('/\[\[\["(\d+\.\d+(?:\.\d+)?)"\]\]/', $body, $m)) {
         $version = $m[1];
-    } elseif (preg_match('/\\[\\["(\\d+\\.\\d+\\.\\d+)"\\]/', $body, $m)) {
+    } elseif (preg_match('/\[\["(\d+\.\d+\.\d+)"\]/', $body, $m)) {
         $version = $m[1];
     }
     return [true, $version, null];
 }
 
-// Apple iPad / iOS (shared Apple ID with Mac).
-[$listed, $ver, $err] = apple_lookup(null);
-$stores[] = [
-    'id' => 'apple',
-    'name' => 'App Store (iPad)',
-    'listed' => (bool) $listed,
-    'version' => $ver,
-    'url' => 'https://apps.apple.com/app/id' . $APPLE_ID,
-    'checkedAt' => $now,
-    'error' => $err,
-];
-
-// Mac App Store — require kind mac-software (iOS results must not count).
-[$listed, $ver, $err] = apple_lookup('macSoftware');
-$stores[] = [
-    'id' => 'mac',
-    'name' => 'Mac App Store',
-    'listed' => (bool) $listed,
-    'version' => $ver,
-    'url' => 'https://apps.apple.com/app/id' . $APPLE_ID,
-    'checkedAt' => $now,
-    'error' => $err,
-];
-
-[$listed, $ver, $err] = microsoft_lookup();
-$stores[] = [
-    'id' => 'microsoft',
-    'name' => 'Microsoft Store',
-    'listed' => (bool) $listed,
-    'version' => $ver,
-    'url' => 'https://apps.microsoft.com/detail/' . $MS_ID,
-    'checkedAt' => $now,
-    'error' => $err,
-];
-
-[$listed, $ver, $err] = play_lookup();
-$stores[] = [
-    'id' => 'play',
-    'name' => 'Google Play',
-    'listed' => (bool) $listed,
-    'version' => $ver,
-    'url' => 'https://play.google.com/store/apps/details?id=' . $PLAY_ID,
-    'checkedAt' => $now,
-    'error' => $err,
-];
-
-// Stale-on-error: a store whose lookup failed keeps its last good result.
-foreach ($stores as $i => $row) {
-    if (!empty($row['error']) && isset($previous[$row['id']])) {
-        $stores[$i] = $previous[$row['id']];
-        $stores[$i]['stale'] = true;
+$now = gmdate('c');
+$out = [];
+foreach ($STORES as $s) {
+    if ($s['type'] === 'apple') {
+        [$listed, $ver, $err] = apple_lookup($s['appId'], $s['kind']);
+        $url = 'https://apps.apple.com/app/id' . $s['appId'];
+    } elseif ($s['type'] === 'microsoft') {
+        [$listed, $ver, $err] = microsoft_lookup($s['productId']);
+        $url = 'https://apps.microsoft.com/detail/' . $s['productId'];
+    } else {
+        [$listed, $ver, $err] = play_lookup($s['package']);
+        $url = 'https://play.google.com/store/apps/details?id=' . $s['package'];
     }
+    $row = [
+        'id' => $s['id'],
+        'name' => $s['name'],
+        'listed' => (bool) $listed,
+        'version' => $ver,
+        'url' => $url,
+        'checkedAt' => $now,
+        'error' => $err,
+    ];
+    if (!empty($err) && isset($previous[$s['id']])) {
+        $row = $previous[$s['id']];
+        $row['stale'] = true;
+    }
+    $out[] = $row;
 }
 
-$payload = json_encode(
-    ['stores' => $stores, 'generatedAt' => $now],
-    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-);
+$payload = json_encode(['stores' => $out, 'generatedAt' => $now],
+    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 // Write then rename, so a reader never sees a half-written cache file.
 $tmp = $cacheFile . '.' . getmypid() . '.tmp';
