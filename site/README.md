@@ -76,3 +76,11 @@ property for `https://ivemoved.spencerfields.com/` (or a domain property for
 `spencerfields.com`), then submit the sitemap URL above under Sitemaps. The
 Search Console MCP here is read-only and cannot add properties or submit
 sitemaps.
+
+## Store status (`store-status.php`)
+
+`site.js` asks `/store-status.php` on each page view whether each store lists the app and which version.
+It reads only public catalogues (Apple lookup, Microsoft displaycatalog, the Google Play page), caches
+for 12 minutes, and keeps a store's last good answer if its catalogue fails (`"stale": true`). It cannot
+see "in review". This file is the source of truth: deploy with `py site/deploy.py store-status.php`.
+Before 22 Dec 2026 it existed only on the host.
