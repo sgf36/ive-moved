@@ -185,12 +185,34 @@ def footer_stores(html):
     return html
 
 
+APPS_SCRIPT = '<script src="https://software.spencerfields.com/apps-footer.php" defer></script>'
+OTHER_APPS = [("Easy-Post", "https://easy-post.spencerfields.com/"),
+              ("Wren", "https://wren.spencerfields.com/"),
+              ("Dawnlist", "https://dawnlist.spencerfields.com/")]
+
+
+def footer_apps(html):
+    """The "Also" column is the shared live list of the other apps, kept in
+    one place: software.spencerfields.com/apps-footer.php replaces it on load.
+    The links written here are the fallback if that script cannot load."""
+    tag = "?utm_source=ivemoved.spencerfields.com&amp;utm_medium=footer&amp;utm_campaign=sf-apps-footer"
+    items = "".join(f'<li><a href="{u}{tag}">{n}</a></li>' for n, u in OTHER_APPS)
+    pat = re.compile(r'(<nav class="foot-col" aria-label="[^"]*"><h2>[^<]*</h2>)<ul(?: data-sf-apps)?>'
+                     r'((?:(?!</ul>).)*easy-post\.spencerfields\.com(?:(?!</ul>).)*)</ul>', re.S)
+    html, n = pat.subn(lambda m: m.group(1) + "<ul data-sf-apps>" + items + "</ul>", html, count=1)
+    assert n == 1
+    if APPS_SCRIPT not in html:
+        html = html.replace("</body>", APPS_SCRIPT + "\n</body>", 1)
+    return html
+
+
 def apply(path, loc):
     html = path.read_text(encoding="utf-8")
     prefix = "/" if loc == "en" else "../"
     out = badges(html, loc, prefix)
     out = footer(out, prefix)
     out = footer_stores(out)
+    out = footer_apps(out)
     out = re.sub(r'<script src="([^"]*site\.js)(?:\?v=\w+)?"', rf'<script src="\1?v={VER}"', out, count=1)
     out = re.sub(r'<script src="([^"]*site\.js[^"]*)"(?: data-label-close="[^"]*")?',
                  lambda m: f'<script src="{m.group(1)}" data-label-close="{H.escape(CLOSE[loc])}"', out, count=1)
