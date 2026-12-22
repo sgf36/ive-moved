@@ -5,6 +5,27 @@ Public site for `https://ivemoved.spencerfields.com`.
 Same layout family as Dawnlist / Wren / Easy-Post / software.spencerfields.com
 (light-by-default tokens, Georgia headings, privacy / terms / contact).
 
+## Homepage layout
+
+Since 22 Dec 2026 the homepage uses the **clarity layout** from
+`_clarity_layout.py` (marker `<!-- layout:clarity -->` in every locale page):
+hero -> what it does -> numbered steps with full-width screenshots -> facts ->
+stores. Do not re-run `_io_layout.py` / `_io_polish.py` / `_io_hero_one.py`;
+they rebuild the superseded layout Spencer rejected.
+
+Follow-on passes, all idempotent, run in this order after any locale rebuild:
+
+- `_clarity_assets.py` — per-language screenshots in `shots/<locale>/*.webp`
+  from `packaging/store_app/screenshots/<locale>/`, step titles from the app's
+  own strings (`scripts/i18n`), captions and feature list from
+  `packaging/store_app/listings.json`. `people` is cropped to 680px to hide the
+  grey placeholder bars in the store capture; `mailbox` and `account` have the
+  same fault and are not used.
+- `_clarity_chrome.py` — nav, footer, headings, store-status labels and the
+  language offer from `_clarity_strings.json` (Claude-written, not reviewed by
+  native speakers).
+- `_clarity_subpages.py` — contact / privacy / terms onto the same top bar and type.
+
 ## Deploy
 
 ```
