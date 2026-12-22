@@ -1,4 +1,4 @@
-"""Attach a VALID Mac 2.0.0 build and submit that version plus the IAP.
+"""Attach a VALID Mac 2.1.0 build and submit that version plus the IAP.
 
 Does not mint offer codes.
 
@@ -79,8 +79,8 @@ def errs(d) -> str:
     return "; ".join(out) or json.dumps(d)[:400]
 
 
-# 2.0.0 is GitHub run 53. Do not attach 1.0 builds 34 or 37.
-MIN_BUILD = 53
+# 2.1.0 is GitHub run 61+. Do not attach 1.0 builds 34 or 37, or 2.0.0 53/60.
+MIN_BUILD = 61
 
 
 def latest_valid_build() -> dict:
@@ -98,7 +98,7 @@ def latest_valid_build() -> dict:
         if plat != "MAC_OS":
             continue
         # Build 57 uploaded as 1.0.0 because the Mac plist additions were stale.
-        if pre.get("version") != "2.0.0":
+        if pre.get("version") != "2.1.0":
             continue
         try:
             n = int(str(a.get("version") or "0"))
@@ -109,7 +109,7 @@ def latest_valid_build() -> dict:
     if not valid:
         raise SystemExit(
             f"no VALID macOS build >= {MIN_BUILD} yet — "
-            "wait for a VALID Mac 2.0.0 upload (do not attach 34, 37 or 57)"
+            "wait for a VALID Mac 2.1.0 upload (do not attach 34, 37, 53, 57 or 60)"
         )
     return valid[0]
 
@@ -247,7 +247,7 @@ def submit() -> int:
         sub_id = d["data"]["id"]
         print(f"created submission {sub_id}")
 
-    add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "version 2.0.0")
+    add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "version 2.1.0")
     add_item(
         sub_id,
         "inAppPurchaseVersion",

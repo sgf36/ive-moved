@@ -196,6 +196,33 @@ void main() {
     expect(happenedY, lessThan(helpY));
   });
 
+  testWidgets('same-site page URLs are accepted under Help the next person',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrap(
+        _page(
+          account: const AccountItem(
+            id: '1',
+            name: 'The New York Times',
+            host: 'nytimes.com',
+            username: 'sgf36@cornell.edu',
+            outcome: Outcome.changed,
+            path: 'https://www.nytimes.com/account',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('The path needs to start with /.'), findsNothing);
+    expect(find.textContaining('Fix the path before saving'), findsNothing);
+    expect(find.byKey(const Key('already-changed-1')), findsOneWidget);
+  });
+
   testWidgets('vault actions are labeled as recommended, copy, then last resort',
       (tester) async {
     tester.view.physicalSize = const Size(1240, 1600);

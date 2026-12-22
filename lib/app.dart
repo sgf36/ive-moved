@@ -1176,10 +1176,18 @@ class _IveMovedAppState extends State<IveMovedApp> {
       }
     }
     final seen = {
-      for (final account in accounts)
+      for (final account in accounts) ...[
         '${account.host}|${account.username.toLowerCase()}',
+        if ((account.previousUsername ?? '').trim().isNotEmpty)
+          '${account.host}|${account.previousUsername!.trim().toLowerCase()}',
+      ],
+    };
+    final hiddenHosts = {
+      for (final account in accounts)
+        if (account.hidden) account.host.toLowerCase(),
     };
     for (final draft in drafts) {
+      if (hiddenHosts.contains(draft.host.toLowerCase())) continue;
       final key = '${draft.host}|${draft.username.toLowerCase()}';
       if (!seen.add(key)) {
         final index = accounts.indexWhere(
@@ -2353,10 +2361,12 @@ class _IveMovedAppState extends State<IveMovedApp> {
     });
     _persist();
     final becameVaultUpdate =
+        !migrated.vaultAlreadyUpdated &&
         outcomeNeedsVaultUpdate(migrated.outcome) &&
         (previous == null ||
             previous.id != migrated.id ||
-            !outcomeNeedsVaultUpdate(previous.outcome));
+            !outcomeNeedsVaultUpdate(previous.outcome) ||
+            previous.vaultAlreadyUpdated);
     if (becameVaultUpdate) {
       Clipboard.setData(ClipboardData(text: run.newEmail.trim()));
       _writebackAccount(migrated);
@@ -2367,6 +2377,7 @@ class _IveMovedAppState extends State<IveMovedApp> {
   Future<void> _writebackAccount(AccountItem account) async {
     final run = _selected;
     if (run == null) return;
+    if (account.hidden || account.vaultAlreadyUpdated) return;
     final connector = _activeVaultConnector;
     if (connector.writeKind != VaultWriteKind.direct) return;
     setState(() {
@@ -2633,7 +2644,8 @@ class _IveMovedAppState extends State<IveMovedApp> {
     if (run == null || account == null || account.outcome == Outcome.unset) {
       return;
     }
-    if (account.noteContainsAddress || pathProblemCode(account.path) != null) {
+    if (account.noteContainsAddress ||
+        pathProblemCode(account.path, host: account.host) != null) {
       return;
     }
     final card = account.playbookCard();
@@ -2661,7 +2673,8 @@ class _IveMovedAppState extends State<IveMovedApp> {
 
   void _schedulePlaybookSave(AccountItem account) {
     if (account.outcome == Outcome.unset) return;
-    if (account.noteContainsAddress || pathProblemCode(account.path) != null) {
+    if (account.noteContainsAddress ||
+        pathProblemCode(account.path, host: account.host) != null) {
       return;
     }
     if (account.playbookCurrent) return;
@@ -3023,20 +3036,18 @@ class _IveMovedAppState extends State<IveMovedApp> {
     setState(_clearSuggestion);
   }
 
-  Future<void> _remove([String? runId]) async {
-    final id = runId ?? _selectedId;
-    if (id == null || !_runs.any((run) => run.id == id)) return;
+  Future<bool> _confirmRemove({
+    required String title,
+    required String body,
+  }) async {
     final host = _scaffoldKey.currentContext;
-    if (host == null || !host.mounted) return;
+    if (host == null || !host.mounted) return false;
     final l10n = AppLocalizations.of(host);
     final confirmed = await showDialog<bool>(
       context: host,
       builder: (context) => AlertDialog(
-        title: Text(
-          l10n.removeMoveTitle,
-          style: Imoved.title.copyWith(fontSize: 24),
-        ),
-        content: Text(l10n.removeMoveBody, style: Imoved.body),
+        title: Text(title, style: Imoved.title.copyWith(fontSize: 24)),
+        content: Text(body, style: Imoved.body),
         actions: [
           TextButton(
             autofocus: true,
@@ -3050,7 +3061,20 @@ class _IveMovedAppState extends State<IveMovedApp> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    return confirmed == true;
+  }
+
+  Future<void> _remove([String? runId]) async {
+    final id = runId ?? _selectedId;
+    if (id == null || !_runs.any((run) => run.id == id)) return;
+    final host = _scaffoldKey.currentContext;
+    if (host == null || !host.mounted) return;
+    final l10n = AppLocalizations.of(host);
+    final confirmed = await _confirmRemove(
+      title: l10n.removeMoveTitle,
+      body: l10n.removeMoveBody,
+    );
+    if (!confirmed) return;
     setState(() {
       final removingSelected = _selectedId == id;
       _runs = [
@@ -3067,6 +3091,64 @@ class _IveMovedAppState extends State<IveMovedApp> {
       }
       _importErrorCode = null;
       _importNote = null;
+    });
+    await _persist();
+  }
+
+  Future<void> _removeAccount(AccountItem account) async {
+    final run = _selected;
+    if (run == null || account.hidden) return;
+    final host = _scaffoldKey.currentContext;
+    if (host == null || !host.mounted) return;
+    final l10n = AppLocalizations.of(host);
+    final confirmed = await _confirmRemove(
+      title: l10n.removeLoginTitle,
+      body: l10n.removeLoginBody,
+    );
+    if (!confirmed) return;
+    setState(() {
+      _runs = [
+        for (final current in _runs)
+          if (current.id == run.id)
+            current.replaceAccount(account.copyWith(hidden: true))
+          else
+            current,
+      ];
+      if (_accountId == account.id) {
+        _accountId = null;
+        _clearSuggestion();
+      }
+    });
+    await _persist();
+  }
+
+  Future<void> _removePerson(HumanSender person) async {
+    final run = _selected;
+    if (run == null || person.hidden) return;
+    final host = _scaffoldKey.currentContext;
+    if (host == null || !host.mounted) return;
+    final l10n = AppLocalizations.of(host);
+    final confirmed = await _confirmRemove(
+      title: l10n.removePersonTitle,
+      body: l10n.removePersonBody,
+    );
+    if (!confirmed) return;
+    setState(() {
+      _runs = [
+        for (final current in _runs)
+          if (current.id == run.id)
+            current.copyWith(
+              people: [
+                for (final row in current.people)
+                  if (sameAddress(row.email, person.email))
+                    row.copyWith(hidden: true)
+                  else
+                    row,
+              ],
+            )
+          else
+            current,
+      ];
     });
     await _persist();
   }
@@ -3449,6 +3531,18 @@ class _IveMovedAppState extends State<IveMovedApp> {
               _offerPlaybookGuidance(item);
             },
             onRemove: _remove,
+            onRemoveAccount: _removeAccount,
+            onRemovePerson: _removePerson,
+            onMarkAlreadyChanged: (account, value) {
+              _changeAccount(
+                markAccountAlreadyChanged(
+                  account: account,
+                  oldEmail: run.oldEmail,
+                  newEmail: run.newEmail,
+                  value: value,
+                ),
+              );
+            },
             onRestartSetup: _restartSetup,
             mailboxConnected: _mailboxConnected,
             connectedMailboxEmails: _coveringEmails(run),

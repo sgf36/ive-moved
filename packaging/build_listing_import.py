@@ -46,9 +46,9 @@ CAPTIONS = {
 COPYRIGHT = "© Spencer Fields"
 DEV_STUDIO = "Spencer Fields"
 FEATURES = (
-    "Connect a mailbox or paste a password-manager CSV",
+    "Set up both inboxes, import a password-manager CSV, and read mail once",
     "Guided 90-day run for one old address",
-    "Open change-email pages one approved step at a time",
+    "Open change-email pages, draft provider requests, and tell people",
     "Mail and passwords stay on this computer",
 )
 

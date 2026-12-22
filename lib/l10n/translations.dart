@@ -253,6 +253,15 @@ const englishStrings = <String, String>{
   'keepIt': 'Keep it',
   'remove': 'Remove',
   'removeThisMove': 'Remove this move',
+  'removeThisLogin': 'Remove this login',
+  'removeLoginTitle': 'Remove this login?',
+  'removeLoginBody':
+      'This login is dropped from this move. It is not deleted from your password manager.',
+  'removeThisPerson': 'Remove this person',
+  'removePersonTitle': 'Remove this person?',
+  'removePersonBody':
+      'They will not appear on Tell people for this move. Nothing is sent.',
+  'alreadyChanged': 'Already changed',
   'leavingDomain': 'Leaving {domain}',
   'openThrough': 'Open through {date}.',
   'runEndedOn': 'This run ended on {date}.',
@@ -328,8 +337,10 @@ const englishStrings = <String, String>{
   'addStepHint': 'A button or heading on the page',
   'addStep': 'Add step',
   'pagePath': 'Page path',
+  'pagePathHint': '/account or the full page URL',
   'pathNeedsSlash': 'The path needs to start with /.',
   'pathNoQuery': 'Use only the path, with no query or address.',
+  'pathOffSite': 'It can only be the page on this site.',
   'playbookIntro':
       'When you record the result, this site is saved so other copies of I\'ve Moved can show how the change was done. Your email is not included.',
   'sharedPlaybook': 'Shared playbook',

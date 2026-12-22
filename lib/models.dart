@@ -199,25 +199,79 @@ String registrableHost(String host) {
   return tail;
 }
 
-String? pathProblemCode(String path) {
+/// True when [raw] is a page URL (scheme or dotted host), not a lone path.
+bool looksLikePageUrl(String raw) {
+  final value = raw.trim();
+  if (value.isEmpty || value.startsWith('/')) return false;
+  if (value.contains('://')) return true;
+  final slash = value.indexOf('/');
+  final hostPart = slash < 0 ? value : value.substring(0, slash);
+  return hostPart.contains('.');
+}
+
+Uri? tryParsePageUri(String raw) {
+  final value = raw.trim();
+  if (!looksLikePageUrl(value)) return null;
+  final withScheme = value.contains('://') ? value : 'https://$value';
+  final uri = Uri.tryParse(withScheme);
+  if (uri == null) return null;
+  if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+  if (uri.host.trim().isEmpty) return null;
+  return uri;
+}
+
+bool playbookHostsAlign(String left, String right) {
+  final a = registrableHost(left.trim().toLowerCase());
+  final b = registrableHost(right.trim().toLowerCase());
+  return a.isNotEmpty && a == b;
+}
+
+/// Path stored on a playbook card. Same-site page URLs become `/account`.
+String playbookPathOf(String raw, {String host = ''}) {
+  final value = raw.trim();
+  if (value.isEmpty) return '';
+  if (value.startsWith('/')) return value;
+  final uri = tryParsePageUri(value);
+  if (uri == null) return value;
+  if (host.isNotEmpty && !playbookHostsAlign(uri.host, host)) return value;
+  final path = uri.path.trim().isEmpty ? '/' : uri.path.trim();
+  return path.startsWith('/') ? path : '/$path';
+}
+
+bool _pathHasDisallowedBits(String path) {
+  return path.contains('?') ||
+      path.contains('#') ||
+      path.contains(' ') ||
+      path.contains('@') ||
+      path.contains('://');
+}
+
+String? pathProblemCode(String path, {String host = ''}) {
   final value = path.trim();
   if (value.isEmpty) return null;
-  if (!value.startsWith('/')) return 'slash';
-  if (value.contains('?') ||
-      value.contains('#') ||
-      value.contains(' ') ||
-      value.contains('@') ||
-      value.contains('://')) {
-    return 'query';
+  if (value.startsWith('/')) {
+    return _pathHasDisallowedBits(value) ? 'query' : null;
   }
-  return null;
+  final uri = tryParsePageUri(value);
+  if (uri != null) {
+    if (host.isNotEmpty && !playbookHostsAlign(uri.host, host)) {
+      return 'offsite';
+    }
+    final extracted = playbookPathOf(value, host: host);
+    if (!extracted.startsWith('/') || _pathHasDisallowedBits(extracted)) {
+      return 'query';
+    }
+    return null;
+  }
+  return 'slash';
 }
 
 /// Localized path problem; prefer [pathProblemCode] + UI.
-String? pathProblem(String path, AppLocalizations l10n) {
-  return switch (pathProblemCode(path)) {
+String? pathProblem(String path, AppLocalizations l10n, {String host = ''}) {
+  return switch (pathProblemCode(path, host: host)) {
     'slash' => l10n.pathNeedsSlash,
     'query' => l10n.pathNoQuery,
+    'offsite' => l10n.pathOffSite,
     _ => null,
   };
 }
@@ -241,6 +295,8 @@ class AccountItem {
     this.supportEmail = '',
     this.providerNotified = false,
     this.changeChannelSource = '',
+    this.hidden = false,
+    this.vaultAlreadyUpdated = false,
   });
 
   final String id;
@@ -279,12 +335,19 @@ class AccountItem {
   /// `catalog`, `playbook`, `research`, or `user`.
   final String changeChannelSource;
 
+  /// Dropped from this move. Kept so a later vault or mail pass does not
+  /// put the same login back.
+  final bool hidden;
+
+  /// The vault username is already the new address — do not rewrite it.
+  final bool vaultAlreadyUpdated;
+
   bool matches(String oldEmail) =>
       sameAddress(username, oldEmail) ||
       (previousUsername != null && sameAddress(previousUsername!, oldEmail));
 
   String get fingerprint =>
-      '$host|${path.trim()}|${steps.join('\u001f')}|${outcome.name}';
+      '$host|${playbookPathOf(path, host: host)}|${steps.join('\u001f')}|${outcome.name}';
 
   bool get playbookCurrent =>
       savedFingerprint != null && savedFingerprint == fingerprint;
@@ -297,7 +360,7 @@ class AccountItem {
   Map<String, Object> playbookCard() {
     return {
       'host': host,
-      'path': path.trim(),
+      'path': playbookPathOf(path, host: host),
       'steps': steps,
       'result': outcome.wireName,
     };
@@ -323,6 +386,8 @@ class AccountItem {
     String? supportEmail,
     bool? providerNotified,
     String? changeChannelSource,
+    bool? hidden,
+    bool? vaultAlreadyUpdated,
   }) {
     return AccountItem(
       id: id,
@@ -346,6 +411,8 @@ class AccountItem {
       supportEmail: supportEmail ?? this.supportEmail,
       providerNotified: providerNotified ?? this.providerNotified,
       changeChannelSource: changeChannelSource ?? this.changeChannelSource,
+      hidden: hidden ?? this.hidden,
+      vaultAlreadyUpdated: vaultAlreadyUpdated ?? this.vaultAlreadyUpdated,
     );
   }
 
@@ -370,6 +437,8 @@ class AccountItem {
     if (providerNotified) 'providerNotified': true,
     if (changeChannelSource.trim().isNotEmpty)
       'changeChannelSource': changeChannelSource.trim(),
+    if (hidden) 'hidden': true,
+    if (vaultAlreadyUpdated) 'vaultAlreadyUpdated': true,
   };
 
   factory AccountItem.fromJson(Map<String, Object?> json) {
@@ -402,6 +471,8 @@ class AccountItem {
           .toLowerCase(),
       providerNotified: json['providerNotified'] == true,
       changeChannelSource: json['changeChannelSource'] as String? ?? '',
+      hidden: json['hidden'] == true,
+      vaultAlreadyUpdated: json['vaultAlreadyUpdated'] == true,
     );
   }
 }
@@ -414,6 +485,7 @@ class HumanSender {
     required this.messageCount,
     this.lastSeen,
     this.notified = false,
+    this.hidden = false,
   });
 
   final String email;
@@ -422,13 +494,17 @@ class HumanSender {
   final DateTime? lastSeen;
   final bool notified;
 
-  HumanSender copyWith({bool? notified}) {
+  /// Dropped from Tell people. Kept so a later mail pass does not put them back.
+  final bool hidden;
+
+  HumanSender copyWith({bool? notified, bool? hidden}) {
     return HumanSender(
       email: email,
       displayName: displayName,
       messageCount: messageCount,
       lastSeen: lastSeen,
       notified: notified ?? this.notified,
+      hidden: hidden ?? this.hidden,
     );
   }
 
@@ -438,6 +514,7 @@ class HumanSender {
     'messageCount': messageCount,
     'lastSeen': lastSeen?.toUtc().toIso8601String(),
     'notified': notified,
+    if (hidden) 'hidden': true,
   };
 
   factory HumanSender.fromJson(Map<String, Object?> json) {
@@ -453,6 +530,7 @@ class HumanSender {
       messageCount: rawCount is int ? rawCount : int.tryParse('$rawCount') ?? 0,
       lastSeen: lastSeen,
       notified: json['notified'] == true,
+      hidden: json['hidden'] == true,
     );
   }
 }
@@ -582,8 +660,19 @@ class MigrationRun {
     return !today.isBefore(start) && !today.isAfter(lastDay);
   }
 
-  int get recordedCount =>
-      accounts.where((account) => account.outcome != Outcome.unset).length;
+  List<AccountItem> get visibleAccounts => [
+    for (final account in accounts)
+      if (!account.hidden) account,
+  ];
+
+  List<HumanSender> get visiblePeople => [
+    for (final person in people)
+      if (!person.hidden) person,
+  ];
+
+  int get recordedCount => visibleAccounts
+      .where((account) => account.outcome != Outcome.unset)
+      .length;
 
   MigrationRun copyWith({
     List<AccountItem>? accounts,

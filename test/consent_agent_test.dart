@@ -85,6 +85,19 @@ void main() {
     );
   });
 
+  test('openChangeEmailPage accepts a same-site page URL', () async {
+    Uri? opened;
+    final agent = ConsentAgent(
+      mailbox: _mailbox(),
+      openUrl: (uri) async => opened = uri,
+    );
+    await agent.openChangeEmailPage(
+      host: 'nytimes.com',
+      path: 'https://www.nytimes.com/account',
+    );
+    expect(opened, Uri.https('nytimes.com', '/account'));
+  });
+
   test('readInventory returns a copy', () {
     final agent = ConsentAgent(mailbox: _mailbox());
     final run = MigrationRun(

@@ -245,11 +245,11 @@ class _MoveTileState extends State<_MoveTile> {
     final open = widget.run.isOpenOn(widget.today);
     final subtitle = !open
         ? l10n.ended
-        : widget.run.accounts.isEmpty
+        : widget.run.visibleAccounts.isEmpty
             ? l10n.noLoginsYet
             : l10n.recordedProgress(
                 widget.run.recordedCount,
-                widget.run.accounts.length,
+                widget.run.visibleAccounts.length,
               );
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -308,8 +308,8 @@ class _MoveTileState extends State<_MoveTile> {
                         ],
                       ),
                     ),
-                    _RemoveMoveButton(
-                      runId: widget.run.id,
+                    RemoveCircleButton(
+                      buttonKey: Key('remove-move-${widget.run.id}'),
                       tooltip: l10n.removeThisMove,
                       onPressed: widget.onRemove,
                     ),
@@ -325,23 +325,25 @@ class _MoveTileState extends State<_MoveTile> {
   }
 }
 
-class _RemoveMoveButton extends StatelessWidget {
-  const _RemoveMoveButton({
-    required this.runId,
+/// Red minus in a circle — same control as deleting a move.
+class RemoveCircleButton extends StatelessWidget {
+  const RemoveCircleButton({
+    super.key,
     required this.tooltip,
     required this.onPressed,
+    this.buttonKey,
   });
 
-  final String runId;
   final String tooltip;
   final VoidCallback onPressed;
+  final Key? buttonKey;
 
   static const _red = Color(0xFFE53935);
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      key: Key('remove-move-$runId'),
+      key: buttonKey,
       onPressed: onPressed,
       tooltip: tooltip,
       icon: const Icon(Icons.remove_circle_rounded),

@@ -57,6 +57,7 @@ packaging/store_app/*.msix
 packaging/store_app/draft_submission.json
 packaging/store_app/_msix_check/
 packaging/store_app/ico_frames/
+packaging/submitted_dev/
 packaging/mas/_pkg_check/
 packaging/mas/_pkg_check13/
 

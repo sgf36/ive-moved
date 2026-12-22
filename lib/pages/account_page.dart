@@ -214,7 +214,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final account = widget.account;
-    final problem = pathProblem(_path.text, l10n);
+    final problem = pathProblem(_path.text, l10n, host: account.host);
     final choices = const [
       Outcome.changed,
       Outcome.bothInboxes,
@@ -446,7 +446,29 @@ class _AccountPageState extends State<AccountPage> {
               ),
               const SizedBox(height: 4),
             ],
-            if (outcomeNeedsVaultUpdate(account.outcome)) ...[
+            if (widget.editable) ...[
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                key: Key('already-changed-${account.id}'),
+                value: account.vaultAlreadyUpdated,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(l10n.alreadyChanged, style: Imoved.body),
+                onChanged: (value) {
+                  if (value == null) return;
+                  widget.onChanged(
+                    markAccountAlreadyChanged(
+                      account: account,
+                      oldEmail: widget.oldEmail ?? '',
+                      newEmail: widget.newEmail,
+                      value: value,
+                    ),
+                  );
+                },
+              ),
+            ],
+            if (outcomeNeedsVaultUpdate(account.outcome) &&
+                !account.vaultAlreadyUpdated) ...[
               const SizedBox(height: 20),
               _VaultUpdateCard(
                 account: account,
@@ -496,7 +518,7 @@ class _AccountPageState extends State<AccountPage> {
               const SizedBox(height: 12),
               LabeledField(
                 label: l10n.pagePath,
-                hint: '/settings/email',
+                hint: l10n.pagePathHint,
                 controller: _path,
                 error: problem,
                 readOnly: !widget.editable,

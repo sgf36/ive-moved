@@ -20,12 +20,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from review_notes import ios_notes
 
 APP = "6848817079"
-# IOS platform version 1.0 on the same ASC record as Mac.
-VERSION = "3bb86d17-0c54-4bad-9d3d-513060eaf64b"
+# IOS platform version 2.1.0. Do not write listing fields onto 1.0 or 2.0.0.
+VERSION = "d5e2b866-0a4b-4820-a34c-162d48711f9e"
 APP_INFO = "1b33fa59-b340-4ffe-b905-2249269e7afe"
 IAP = "6849589609"
 HERE = Path(__file__).resolve().parent
 LISTINGS = HERE.parent / "mas" / "listings.json"
+WHATS_NEW = HERE.parent / "mas" / "whats_new.json"
 KEY_PATH = Path(
     os.environ.get(
         "ASC_KEY_PATH",
@@ -159,7 +160,9 @@ def push_info(locale: str, listing: dict, info_by_locale: dict) -> bool:
     return True
 
 
-def push_locale(locale: str, listing: dict, locs_by_locale: dict) -> bool:
+def push_locale(
+    locale: str, listing: dict, locs_by_locale: dict, whats_new: dict
+) -> bool:
     description = clip(listing.get("description"), LIMITS["description"])
     keywords = clip(listing.get("keywords"), LIMITS["keywords"])
     promo = clip(listing.get("promotionalText") or None, LIMITS["promotionalText"])
@@ -172,6 +175,7 @@ def push_locale(locale: str, listing: dict, locs_by_locale: dict) -> bool:
         "promotionalText": promo,
         "supportUrl": support,
         "marketingUrl": marketing,
+        "whatsNew": whats_new.get(locale) or whats_new.get("en-GB"),
     }
     existing = locs_by_locale.get(locale)
     if existing:
@@ -271,6 +275,11 @@ def main() -> int:
     listings = json.loads(LISTINGS.read_text(encoding="utf-8"))["listings"]
     if "en-GB" not in listings and "en-US" in listings:
         listings = {"en-GB": listings["en-US"], **listings}
+    whats_new = (
+        json.loads(WHATS_NEW.read_text(encoding="utf-8")) if WHATS_NEW.is_file() else {}
+    )
+    if "en-GB" not in whats_new and "en-US" in whats_new:
+        whats_new["en-GB"] = whats_new["en-US"]
 
     st, infos = call("GET", f"appInfos/{APP_INFO}/appInfoLocalizations?limit=200")
     if st != 200:
@@ -295,7 +304,7 @@ def main() -> int:
     ok = 0
     for locale, listing in listings.items():
         info_ok = push_info(locale, listing, info_by_locale)
-        ver_ok = push_locale(locale, listing, locs_by_locale)
+        ver_ok = push_locale(locale, listing, locs_by_locale, whats_new)
         if info_ok and ver_ok:
             ok += 1
     print(f"{ok}/{len(listings)} locales")

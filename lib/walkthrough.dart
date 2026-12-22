@@ -209,6 +209,7 @@ List<WalkthroughStep> buildLoginWalkthrough({
 
 bool accountsHaveMailSignals(Iterable<AccountItem> accounts) {
   for (final account in accounts) {
+    if (account.hidden) continue;
     if (account.mailHits > 0) return true;
   }
   return false;
@@ -216,6 +217,7 @@ bool accountsHaveMailSignals(Iterable<AccountItem> accounts) {
 
 bool accountsHaveUnrecorded(Iterable<AccountItem> accounts) {
   for (final account in accounts) {
+    if (account.hidden) continue;
     if (account.outcome == Outcome.unset) return true;
   }
   return false;

@@ -341,6 +341,43 @@ void main() {
     expect(people.last.notified, isFalse);
   });
 
+  test('hidden people stay dropped on a later mail pass', () {
+    final now = DateTime.utc(2026, 12, 21);
+    final people = humanSendersFromCorrespondents(
+      [
+        person(
+          email: 'quiet@icloud.com',
+          count: 3,
+          lastSeen: now.subtract(const Duration(days: 2)),
+        ),
+        person(
+          email: 'often@outlook.com',
+          count: 6,
+          lastSeen: now.subtract(const Duration(days: 3)),
+        ),
+      ],
+      oldEmail: 'me@oldmail.example',
+      newEmail: 'me@newmail.example',
+      previouslyNotified: const [
+        HumanSender(
+          email: 'often@outlook.com',
+          displayName: 'Pat',
+          messageCount: 1,
+          hidden: true,
+        ),
+      ],
+      now: now,
+    );
+    expect(
+      people.where((row) => !row.hidden).map((row) => row.email),
+      ['quiet@icloud.com'],
+    );
+    expect(
+      people.where((row) => row.hidden).map((row) => row.email),
+      ['often@outlook.com'],
+    );
+  });
+
   test('people persist on a move without touching accounts', () {
     final run = MigrationRun(
       id: 'm1',

@@ -1,23 +1,27 @@
-"""Create the next MAC_OS App Store version. Does not submit for review.
+"""Create the next App Store version. Does not submit for review.
 
-iOS 1.0 is already approved. This opens PREPARE_FOR_SUBMISSION for 2.0.0.
-Do not attach a 2.0 binary to version 1.0.
+iOS 2.0.0 is READY_FOR_SALE. This opens PREPARE_FOR_SUBMISSION for 2.1.0.
+Do not attach a 2.1 binary to version 1.0 or 2.0.0.
 
-  py packaging/mas/create_macos_version.py
+  py packaging/mas/create_macos_version.py IOS
+  py packaging/mas/create_macos_version.py MAC_OS
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 APP = "6848817079"
-PLATFORM = "MAC_OS"
-WANT = "2.0.0"
+PLATFORM = sys.argv[1] if len(sys.argv) > 1 else "MAC_OS"
+if PLATFORM not in ("MAC_OS", "IOS"):
+    raise SystemExit("platform must be IOS or MAC_OS")
+WANT = "2.1.0"
 KEY_PATH = Path(
     os.environ.get(
         "ASC_KEY_PATH",
@@ -82,7 +86,7 @@ def main() -> int:
     if st != 200:
         raise SystemExit(f"list versions {st}: {errs(d)}")
     existing = None
-    print("existing MAC_OS versions:")
+    print(f"existing {PLATFORM} versions:")
     for row in d.get("data") or []:
         a = row.get("attributes") or {}
         print(f"  {a.get('versionString')}  {a.get('appStoreState')}  {row.get('id')}")
@@ -115,7 +119,7 @@ def main() -> int:
         raise SystemExit(f"create {WANT} {st}: {errs(d)}")
     row = d["data"]
     print(f"created {WANT} {row['id']} {row['attributes'].get('appStoreState')}")
-    print("Do not submit for review while 1.0 is WAITING_FOR_REVIEW.")
+    print("Do not attach this binary to 1.0 or 2.0.0.")
     return 0
 
 

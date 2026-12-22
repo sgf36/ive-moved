@@ -54,8 +54,34 @@ String vaultTargetUsername(AccountItem account, String newEmail) {
 List<AccountItem> accountsNeedingVaultUpdate(Iterable<AccountItem> accounts) {
   return [
     for (final account in accounts)
-      if (outcomeNeedsVaultUpdate(account.outcome)) account,
+      if (!account.hidden &&
+          !account.vaultAlreadyUpdated &&
+          outcomeNeedsVaultUpdate(account.outcome))
+        account,
   ];
+}
+
+/// Record that the site or vault already uses the new address.
+AccountItem markAccountAlreadyChanged({
+  required AccountItem account,
+  required String oldEmail,
+  required String newEmail,
+  required bool value,
+}) {
+  if (!value) {
+    return account.copyWith(vaultAlreadyUpdated: false);
+  }
+  final next = account.copyWith(
+    vaultAlreadyUpdated: true,
+    outcome: account.outcome == Outcome.unset
+        ? Outcome.changed
+        : account.outcome,
+  );
+  return applyVaultUsernameMigration(
+    account: next,
+    oldEmail: oldEmail,
+    newEmail: newEmail,
+  );
 }
 
 /// Applies in-app username migration when the person records a successful change.

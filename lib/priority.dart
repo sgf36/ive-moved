@@ -156,6 +156,7 @@ Map<PriorityBand, List<AccountItem>> groupByPriority(
     activity: activity,
     now: now,
   )) {
+    if (account.hidden) continue;
     groups[priorityBand(account, oldEmail, activity: activity, now: now)]!
         .add(account);
   }

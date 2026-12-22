@@ -40,7 +40,11 @@ class ConsentAgent {
     required String host,
     required String path,
   }) async {
-    final safePath = path.trim().isEmpty ? '/' : path.trim();
+    final extracted = playbookPathOf(
+      path.trim().isEmpty ? '/' : path.trim(),
+      host: host,
+    );
+    final safePath = extracted.isEmpty ? '/' : extracted;
     if (!safePath.startsWith('/') ||
         safePath.contains('@') ||
         safePath.contains('?')) {

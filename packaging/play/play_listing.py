@@ -29,7 +29,7 @@ CONTACT_EMAIL = "Apps@spencerfields.com"
 CONTACT_WEBSITE = "https://ivemoved.spencerfields.com/"
 
 TITLE = "I've Moved"
-SHORT = "Guided move off an old email. Mail stays on this device."
+SHORT = "Guided migration off an old email: setup, logins, tell people."
 FULL = (
     "I've Moved coaches you through leaving an old email address. Set up both "
     "inboxes, import a password-manager CSV, and read mail once. Then unlock a "

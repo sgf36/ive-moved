@@ -34,7 +34,12 @@ EN = {
         "track outcomes, draft provider requests, and tell people the new "
         "address after you approve each message. Mail and passwords stay on "
         "your computer. This is a guided migration utility — not an unattended "
-        "login changer and not a bank autofill tool."
+        "login changer and not a bank autofill tool.\n\n"
+        "Optional AI assistant: if you add your own API key in Settings, I've Moved "
+        "can suggest next steps using live generative AI. Suggestions appear only "
+        "when you ask, and every AI action still needs your consent. Report "
+        "inappropriate AI-generated content to the publisher at the support contact "
+        "shown on this listing."
     ),
     "keywords": ["email", "migration", "forwarding", "outlook", "gmail"],
     "privacyPolicyUrl": "https://ivemoved.spencerfields.com/privacy.html",

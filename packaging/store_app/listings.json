@@ -7,7 +7,7 @@
     "en-us": {
       "title": "I've Moved",
       "shortDescription": "Guided migration off an old email: setup, logins, tell people.",
-      "description": "I've Moved coaches you through leaving an old email address. Set up both inboxes, import a password-manager CSV, and read mail once. Then unlock a guided 90-day run for that address: open change-email pages, track outcomes, draft provider requests, and tell people the new address after you approve each message. Mail and passwords stay on your computer. This is a guided migration utility — not an unattended login changer and not a bank autofill tool.",
+      "description": "I've Moved coaches you through leaving an old email address. Set up both inboxes, import a password-manager CSV, and read mail once. Then unlock a guided 90-day run for that address: open change-email pages, track outcomes, draft provider requests, and tell people the new address after you approve each message. Mail and passwords stay on your computer. This is a guided migration utility — not an unattended login changer and not a bank autofill tool.\n\nOptional AI assistant: if you add your own API key in Settings, I've Moved can suggest next steps using live generative AI. Suggestions appear only when you ask, and every AI action still needs your consent. Report inappropriate AI-generated content to the publisher at the support contact shown on this listing.",
       "keywords": [
         "email",
         "migration",
@@ -22,7 +22,7 @@
     "es": {
       "title": "I've Moved",
       "shortDescription": "Migración guiada desde un correo electrónico antiguo: configuración, inicios de sesión, informar a la gente.",
-      "description": "I've Moved le ayuda a dejar una dirección de correo electrónico antigua. Configure ambas bandejas de entrada, importe un CSV de administrador de contraseñas y lea el correo una vez. Luego, desbloquee una ejecución guiada de 90 días para esa dirección: abra páginas de cambio de correo electrónico, realice un seguimiento de los resultados, redacte solicitudes de proveedores y comunique a las personas la nueva dirección después de aprobar cada mensaje. El correo y las contraseñas permanecen en su computadora. Esta es una utilidad de migración guiada, no un cambiador de inicio de sesión desatendido ni una herramienta de autocompletar bancario.",
+      "description": "I've Moved le ayuda a dejar una dirección de correo electrónico antigua. Configure ambas bandejas de entrada, importe un CSV de administrador de contraseñas y lea el correo una vez. Luego, desbloquee una ejecución guiada de 90 días para esa dirección: abra páginas de cambio de correo electrónico, realice un seguimiento de los resultados, redacte solicitudes de proveedores y comunique a las personas la nueva dirección después de aprobar cada mensaje. El correo y las contraseñas permanecen en su computadora. Esta es una utilidad de migración guiada, no un cambiador de inicio de sesión desatendido ni una herramienta de autocompletar bancario.\n\nAsistente de IA opcional: si agrega su propia clave API en Configuración, I've Moved puede sugerir los siguientes pasos utilizando IA generativa en vivo. Las sugerencias aparecen solo cuando usted las solicita y cada acción de IA aún necesita su consentimiento. Informe contenido inapropiado generado por IA al editor en el contacto de soporte que se muestra en este listado.",
       "keywords": [
         "correo electrónico",
         "migración",
@@ -37,7 +37,7 @@
     "fr": {
       "title": "I've Moved",
       "shortDescription": "Migration guidée à partir d'un ancien e-mail : configuration, connexions, informer les gens.",
-      "description": "I've Moved vous accompagne pour quitter une ancienne adresse e-mail. Configurez les deux boîtes de réception, importez un CSV de gestionnaire de mots de passe et lisez le courrier une fois. Débloquez ensuite une exécution guidée de 90 jours pour cette adresse : ouvrez les pages de modification des e-mails, suivez les résultats, rédigez les demandes des fournisseurs et indiquez aux gens la nouvelle adresse après avoir approuvé chaque message. Le courrier et les mots de passe restent sur votre ordinateur. Il s'agit d'un utilitaire de migration guidée – et non d'un changeur de connexion sans surveillance ni d'un outil de saisie automatique bancaire.",
+      "description": "I've Moved vous accompagne pour quitter une ancienne adresse e-mail. Configurez les deux boîtes de réception, importez un CSV de gestionnaire de mots de passe et lisez le courrier une fois. Débloquez ensuite une exécution guidée de 90 jours pour cette adresse : ouvrez les pages de modification des e-mails, suivez les résultats, rédigez les demandes des fournisseurs et indiquez aux gens la nouvelle adresse après avoir approuvé chaque message. Le courrier et les mots de passe restent sur votre ordinateur. Il s'agit d'un utilitaire de migration guidée – et non d'un changeur de connexion sans surveillance ni d'un outil de saisie automatique bancaire.\n\nAssistant IA en option : si vous ajoutez votre propre clé API dans Paramètres, I've Moved peut suggérer les prochaines étapes à l'aide de l'IA générative en direct. Les suggestions n'apparaissent que lorsque vous le demandez, et chaque action de l'IA nécessite toujours votre consentement. Signalez le contenu inapproprié généré par l'IA à l'éditeur en contactant le contact d'assistance indiqué sur cette liste.",
       "keywords": [
         "e-mail",
         "migration",
@@ -52,7 +52,7 @@
     "de": {
       "title": "I've Moved",
       "shortDescription": "Geführte Migration von einer alten E-Mail: Einrichtung, Anmeldungen, Leuten Bescheid sagen.",
-      "description": "I've Moved unterstützt Sie dabei, eine alte E-Mail-Adresse zu hinterlassen. Richten Sie beide Posteingänge ein, importieren Sie eine Passwort-Manager-CSV-Datei und lesen Sie die E-Mails einmal. Schalten Sie dann einen geführten 90-Tage-Lauf für diese Adresse frei: Öffnen Sie E-Mail-Änderungsseiten, verfolgen Sie Ergebnisse, entwerfen Sie Anbieteranfragen und teilen Sie den Leuten die neue Adresse mit, nachdem Sie jede Nachricht genehmigt haben. E-Mails und Passwörter bleiben auf Ihrem Computer. Dies ist ein geführtes Migrationsdienstprogramm – kein unbeaufsichtigter Login-Änderer und kein Tool zum automatischen Ausfüllen von Bankdaten.",
+      "description": "I've Moved unterstützt Sie dabei, eine alte E-Mail-Adresse zu hinterlassen. Richten Sie beide Posteingänge ein, importieren Sie eine Passwort-Manager-CSV-Datei und lesen Sie die E-Mails einmal. Schalten Sie dann einen geführten 90-Tage-Lauf für diese Adresse frei: Öffnen Sie E-Mail-Änderungsseiten, verfolgen Sie Ergebnisse, entwerfen Sie Anbieteranfragen und teilen Sie den Leuten die neue Adresse mit, nachdem Sie jede Nachricht genehmigt haben. E-Mails und Passwörter bleiben auf Ihrem Computer. Dies ist ein geführtes Migrationsdienstprogramm – kein unbeaufsichtigter Login-Änderer und kein Tool zum automatischen Ausfüllen von Bankdaten.\n\nOptionaler KI-Assistent: Wenn Sie Ihren eigenen API-Schlüssel in den Einstellungen hinzufügen, kann I've Moved mithilfe der generativen Live-KI die nächsten Schritte vorschlagen. Vorschläge erscheinen nur, wenn Sie danach fragen, und jede KI-Aktion erfordert weiterhin Ihre Zustimmung. Melden Sie dem Herausgeber unangemessene KI-generierte Inhalte über den in dieser Auflistung angegebenen Support-Kontakt.",
       "keywords": [
         "E-Mail",
         "Migration",
@@ -67,7 +67,7 @@
     "it": {
       "title": "I've Moved",
       "shortDescription": "Migrazione guidata da una vecchia email: configurazione, accessi, comunicazione alle persone.",
-      "description": "I've Moved ti guida nel lasciare un vecchio indirizzo email. Configura entrambe le caselle di posta, importa un CSV per la gestione delle password e leggi la posta una volta. Quindi sblocca una corsa guidata di 90 giorni per quell'indirizzo: apri le pagine di modifica delle email, monitora i risultati, bozza le richieste del fornitore e comunica alle persone il nuovo indirizzo dopo aver approvato ogni messaggio. La posta e le password rimangono sul tuo computer. Si tratta di un'utilità di migrazione guidata, non di un cambio di accesso automatico e non di uno strumento di compilazione automatica della banca.",
+      "description": "I've Moved ti guida nel lasciare un vecchio indirizzo email. Configura entrambe le caselle di posta, importa un CSV per la gestione delle password e leggi la posta una volta. Quindi sblocca una corsa guidata di 90 giorni per quell'indirizzo: apri le pagine di modifica delle email, monitora i risultati, bozza le richieste del fornitore e comunica alle persone il nuovo indirizzo dopo aver approvato ogni messaggio. La posta e le password rimangono sul tuo computer. Si tratta di un'utilità di migrazione guidata, non di un cambio di accesso automatico e non di uno strumento di compilazione automatica della banca.\n\nAssistente AI opzionale: se aggiungi la tua chiave API nelle Impostazioni, I've Moved può suggerire i passaggi successivi utilizzando l'intelligenza artificiale generativa in tempo reale. I suggerimenti vengono visualizzati solo quando lo chiedi e ogni azione dell'IA necessita comunque del tuo consenso. Segnala contenuti inappropriati generati dall'intelligenza artificiale all'editore al contatto di supporto mostrato in questo elenco.",
       "keywords": [
         "e-mail",
         "migrazione",
@@ -82,7 +82,7 @@
     "pt": {
       "title": "I've Moved",
       "shortDescription": "Migração guiada de um e-mail antigo: configuração, logins, avisar as pessoas.",
-      "description": "I've Moved orienta você a deixar um endereço de e-mail antigo. Configure ambas as caixas de entrada, importe um CSV de gerenciador de senhas e leia os e-mails uma vez. Em seguida, desbloqueie uma execução guiada de 90 dias para esse endereço: abra páginas de alteração de e-mail, rastreie resultados, rascunhe solicitações de provedores e informe às pessoas o novo endereço depois de aprovar cada mensagem. O e-mail e as senhas permanecem no seu computador. Este é um utilitário de migração guiada – não um trocador de login autônomo e nem uma ferramenta de preenchimento automático do banco.",
+      "description": "I've Moved orienta você a deixar um endereço de e-mail antigo. Configure ambas as caixas de entrada, importe um CSV de gerenciador de senhas e leia os e-mails uma vez. Em seguida, desbloqueie uma execução guiada de 90 dias para esse endereço: abra páginas de alteração de e-mail, rastreie resultados, rascunhe solicitações de provedores e informe às pessoas o novo endereço depois de aprovar cada mensagem. O e-mail e as senhas permanecem no seu computador. Este é um utilitário de migração guiada – não um trocador de login autônomo e nem uma ferramenta de preenchimento automático do banco.\n\nAssistente de IA opcional: se você adicionar sua própria chave de API em Configurações, I've Moved pode sugerir as próximas etapas usando IA generativa ao vivo. As sugestões aparecem apenas quando você pergunta, e cada ação da IA ​​ainda precisa do seu consentimento. Denuncie conteúdo impróprio gerado por IA ao editor através do contato de suporte mostrado nesta listagem.",
       "keywords": [
         "e-mail",
         "migração",
@@ -97,7 +97,7 @@
     "nl": {
       "title": "I've Moved",
       "shortDescription": "Begeleide migratie van een oude e-mail: instellen, inloggen, mensen vertellen.",
-      "description": "I've Moved begeleidt u bij het achterlaten van een oud e-mailadres. Stel beide inboxen in, importeer een CSV voor wachtwoordbeheer en lees de e-mail één keer. Ontgrendel vervolgens een begeleide run van 90 dagen voor dat adres: open e-mailpagina's voor wijzigingen, houd de resultaten bij, stel providerverzoeken op en vertel mensen het nieuwe adres nadat u elk bericht hebt goedgekeurd. E-mail en wachtwoorden blijven op uw computer staan. Dit is een hulpprogramma voor begeleide migratie – geen onbeheerde login-wisselaar en geen tool voor automatisch aanvullen van banken.",
+      "description": "I've Moved begeleidt u bij het achterlaten van een oud e-mailadres. Stel beide inboxen in, importeer een CSV voor wachtwoordbeheer en lees de e-mail één keer. Ontgrendel vervolgens een begeleide run van 90 dagen voor dat adres: open e-mailpagina's voor wijzigingen, houd de resultaten bij, stel providerverzoeken op en vertel mensen het nieuwe adres nadat u elk bericht hebt goedgekeurd. E-mail en wachtwoorden blijven op uw computer staan. Dit is een hulpprogramma voor begeleide migratie – geen onbeheerde login-wisselaar en geen tool voor automatisch aanvullen van banken.\n\nOptionele AI-assistent: als u uw eigen API-sleutel toevoegt in Instellingen, kan I've Moved volgende stappen voorstellen met behulp van live generatieve AI. Suggesties verschijnen alleen als u erom vraagt, en voor elke AI-actie is nog steeds uw toestemming nodig. Rapporteer ongepaste, door AI gegenereerde inhoud aan de uitgever via de ondersteuningscontactpersoon die in deze lijst wordt weergegeven.",
       "keywords": [
         "e-mail",
         "migratie",
@@ -112,7 +112,7 @@
     "ja": {
       "title": "I've Moved",
       "shortDescription": "古いメールからのガイド付き移行: セットアップ、ログイン、人々への通知。",
-      "description": "I've Moved では、古いメール アドレスを残す方法を説明します。両方の受信トレイを設定し、パスワード マネージャーの CSV をインポートし、メールを 1 回読みます。次に、そのアドレスに対するガイド付き 90 日間の実行のロックを解除します。電子メール変更ページを開き、結果を追跡し、プロバイダー要求の下書きを作成し、各メッセージを承認した後で新しいアドレスを人々に伝えます。メールとパスワードはコンピュータ上に残ります。これはガイド付き移行ユーティリティであり、無人ログイン変更ツールや銀行の自動入力ツールではありません。",
+      "description": "I've Moved では、古いメール アドレスを残す方法を説明します。両方の受信トレイを設定し、パスワード マネージャーの CSV をインポートし、メールを 1 回読みます。次に、そのアドレスに対するガイド付き 90 日間の実行のロックを解除します。電子メール変更ページを開き、結果を追跡し、プロバイダー要求の下書きを作成し、各メッセージを承認した後で新しいアドレスを人々に伝えます。メールとパスワードはコンピュータ上に残ります。これはガイド付き移行ユーティリティであり、無人ログイン変更ツールや銀行の自動入力ツールではありません。\n\nオプションの AI アシスタント: 設定で独自の API キーを追加すると、I've Moved はライブ生成 AI を使用して次のステップを提案できます。提案はユーザーが尋ねた場合にのみ表示され、AI のすべてのアクションにはユーザーの同意が必要です。 AI によって生成された不適切なコンテンツは、このリストに表示されているサポート連絡先のサイト運営者に報告してください。",
       "keywords": [
         "電子メール",
         "移住",
@@ -127,7 +127,7 @@
     "zh-hans": {
       "title": "I've Moved",
       "shortDescription": "引导旧电子邮件的迁移：设置、登录、告诉人们。",
-      "description": "I've Moved 会指导您留下旧的电子邮件地址。设置两个收件箱，导入密码管理器 CSV，然后阅读一次邮件。然后解锁该地址的 90 天指导运行：打开更改电子邮件页面、跟踪结果、草拟提供商请求，并在批准每封邮件后告诉人们新地址。邮件和密码保留在您的计算机上。这是一个引导式迁移实用程序 - 不是无人值守的登录更改器，也不是银行自动填充工具。",
+      "description": "I've Moved 会指导您留下旧的电子邮件地址。设置两个收件箱，导入密码管理器 CSV，然后阅读一次邮件。然后解锁该地址的 90 天指导运行：打开更改电子邮件页面、跟踪结果、草拟提供商请求，并在批准每封邮件后告诉人们新地址。邮件和密码保留在您的计算机上。这是一个引导式迁移实用程序 - 不是无人值守的登录更改器，也不是银行自动填充工具。\n\n可选的人工智能助手：如果您在“设置”中添加自己的 API 密钥，I've Moved 可以使用实时生成人工智能建议后续步骤。仅当您询问时才会出现建议，并且每个 AI 操作仍需要您的同意。通过此列表中显示的支持联系人向发布者报告人工智能生成的不当内容。",
       "keywords": [
         "电子邮件",
         "迁移",
@@ -142,7 +142,7 @@
     "zh-hant": {
       "title": "I've Moved",
       "shortDescription": "引導舊電子郵件的遷移：設定、登入、告訴人們。",
-      "description": "I've Moved 會引導您留下舊的電子郵件地址。設定兩個收件匣，匯入密碼管理器 CSV，然後閱讀一次郵件。然後解鎖該地址的 90 天指導運行：打開更改電子郵件頁面、追蹤結果、草擬提供者請求，並在批准每封郵件後告訴人們新地址。郵件和密碼保留在您的電腦上。這是一個引導式遷移實用程式 - 不是無人值守的登入更改器，也不是銀行自動填充工具。",
+      "description": "I've Moved 會引導您留下舊的電子郵件地址。設定兩個收件匣，匯入密碼管理器 CSV，然後閱讀一次郵件。然後解鎖該地址的 90 天指導運行：打開更改電子郵件頁面、追蹤結果、草擬提供者請求，並在批准每封郵件後告訴人們新地址。郵件和密碼保留在您的電腦上。這是一個引導式遷移實用程式 - 不是無人值守的登入更改器，也不是銀行自動填充工具。\n\n可選的人工智慧助理：如果您在「設定」中新增自己的 API 金鑰，I've Moved 可以使用即時產生人工智慧建議後續步驟。只有當您詢問時才會出現建議，並且每個 AI 操作仍需要您的同意。透過此清單中顯示的支援聯絡人向發布者報告人工智慧產生的不當內容。",
       "keywords": [
         "電子郵件",
         "遷移",
@@ -157,7 +157,7 @@
     "ar": {
       "title": "I've Moved",
       "shortDescription": "الترحيل الموجه من بريد إلكتروني قديم: الإعداد، وتسجيلات الدخول، وإخبار الأشخاص.",
-      "description": "يقوم I've Moved بإرشادك من خلال ترك عنوان بريد إلكتروني قديم. قم بإعداد كلا صندوقي البريد الوارد، واستيراد ملف CSV لإدارة كلمات المرور، وقراءة البريد مرة واحدة. ثم قم بفتح تشغيل إرشادي لمدة 90 يومًا لهذا العنوان: افتح صفحات البريد الإلكتروني للتغيير، وتتبع النتائج، وقم بصياغة طلبات الموفر، وأخبر الأشخاص بالعنوان الجديد بعد الموافقة على كل رسالة. يبقى البريد وكلمات المرور على جهاز الكمبيوتر الخاص بك. هذه أداة مساعدة للترحيل موجهة - وليست أداة تغيير تسجيل دخول غير مراقبة وليست أداة تعبئة تلقائية للبنك.",
+      "description": "يقوم I've Moved بإرشادك من خلال ترك عنوان بريد إلكتروني قديم. قم بإعداد كلا صندوقي البريد الوارد، واستيراد ملف CSV لإدارة كلمات المرور، وقراءة البريد مرة واحدة. ثم قم بفتح تشغيل إرشادي لمدة 90 يومًا لهذا العنوان: افتح صفحات البريد الإلكتروني للتغيير، وتتبع النتائج، وقم بصياغة طلبات الموفر، وأخبر الأشخاص بالعنوان الجديد بعد الموافقة على كل رسالة. يبقى البريد وكلمات المرور على جهاز الكمبيوتر الخاص بك. هذه أداة مساعدة للترحيل موجهة - وليست أداة تغيير تسجيل دخول غير مراقبة وليست أداة تعبئة تلقائية للبنك.\n\nمساعد الذكاء الاصطناعي الاختياري: إذا قمت بإضافة مفتاح API الخاص بك في الإعدادات، فيمكن لـ I've Moved اقتراح الخطوات التالية باستخدام الذكاء الاصطناعي المباشر. تظهر الاقتراحات فقط عندما تطلب ذلك، ولا يزال كل إجراء يقوم به الذكاء الاصطناعي يحتاج إلى موافقتك. قم بالإبلاغ عن المحتوى غير المناسب الذي تم إنشاؤه بواسطة الذكاء الاصطناعي إلى الناشر على جهة اتصال الدعم الموضحة في هذه القائمة.",
       "keywords": [
         "بريد إلكتروني",
         "الهجرة",
@@ -172,7 +172,7 @@
     "ko": {
       "title": "I've Moved",
       "shortDescription": "기존 이메일에서 마이그레이션 안내: 설정, 로그인, 사람들에게 알리기.",
-      "description": "I've Moved는 이전 이메일 주소를 남기는 방법을 안내합니다. 받은편지함 두 개를 모두 설정하고, 비밀번호 관리자 CSV를 가져오고, 메일을 한 번 읽으세요. 그런 다음 해당 주소에 대한 90일 안내 실행을 잠금 해제합니다. 이메일 변경 페이지를 열고, 결과를 추적하고, 공급자 요청 초안을 작성하고, 각 메시지를 승인한 후 사람들에게 새 주소를 알려줍니다. 메일과 비밀번호는 컴퓨터에 남아 있습니다. 이는 무인 로그인 변경 프로그램이나 은행 자동 완성 도구가 아닌 안내식 마이그레이션 유틸리티입니다.",
+      "description": "I've Moved는 이전 이메일 주소를 남기는 방법을 안내합니다. 받은편지함 두 개를 모두 설정하고, 비밀번호 관리자 CSV를 가져오고, 메일을 한 번 읽으세요. 그런 다음 해당 주소에 대한 90일 안내 실행을 잠금 해제합니다. 이메일 변경 페이지를 열고, 결과를 추적하고, 공급자 요청 초안을 작성하고, 각 메시지를 승인한 후 사람들에게 새 주소를 알려줍니다. 메일과 비밀번호는 컴퓨터에 남아 있습니다. 이는 무인 로그인 변경 프로그램이나 은행 자동 완성 도구가 아닌 안내식 마이그레이션 유틸리티입니다.\n\n선택적 AI 도우미: 설정에 자체 API 키를 추가하면 I've Moved가 실시간 생성 AI를 사용하여 다음 단계를 제안할 수 있습니다. 제안은 사용자가 요청할 때만 표시되며 모든 AI 작업에는 여전히 사용자의 동의가 필요합니다. 부적절한 AI 생성 콘텐츠를 이 목록에 표시된 지원 연락처로 게시자에게 신고하세요.",
       "keywords": [
         "이메일",
         "이주",
@@ -187,7 +187,7 @@
     "pl": {
       "title": "I've Moved",
       "shortDescription": "Migracja z przewodnikiem ze starego e-maila: konfiguracja, logowanie, powiedz innym.",
-      "description": "I've Moved przeprowadzi Cię przez pozostawienie starego adresu e-mail. Skonfiguruj obie skrzynki odbiorcze, zaimportuj plik CSV menedżera haseł i przeczytaj pocztę raz. Następnie odblokuj 90-dniowy okres z przewodnikiem dla tego adresu: otwieraj strony ze zmianami e-maili, śledź wyniki, twórz wersje robocze żądań dostawców i podawaj innym nowy adres po zatwierdzeniu każdej wiadomości. Poczta i hasła pozostają na Twoim komputerze. Jest to narzędzie do migracji z przewodnikiem — a nie narzędzie do zmiany loginu bez nadzoru ani narzędzie do automatycznego uzupełniania danych bankowych.",
+      "description": "I've Moved przeprowadzi Cię przez pozostawienie starego adresu e-mail. Skonfiguruj obie skrzynki odbiorcze, zaimportuj plik CSV menedżera haseł i przeczytaj pocztę raz. Następnie odblokuj 90-dniowy okres z przewodnikiem dla tego adresu: otwieraj strony ze zmianami e-maili, śledź wyniki, twórz wersje robocze żądań dostawców i podawaj innym nowy adres po zatwierdzeniu każdej wiadomości. Poczta i hasła pozostają na Twoim komputerze. Jest to narzędzie do migracji z przewodnikiem — a nie narzędzie do zmiany loginu bez nadzoru ani narzędzie do automatycznego uzupełniania danych bankowych.\n\nOpcjonalny asystent AI: jeśli dodasz własny klucz API w Ustawieniach, I've Moved może zasugerować kolejne kroki, korzystając z generatywnej sztucznej inteligencji na żywo. Sugestie pojawiają się tylko wtedy, gdy o to poprosisz, a każde działanie AI nadal wymaga Twojej zgody. Zgłoś wydawcy nieodpowiednie treści generowane przez sztuczną inteligencję, kontaktując się z pomocą techniczną wskazaną w tej aukcji.",
       "keywords": [
         "e-mail",
         "emigracja",
@@ -202,7 +202,7 @@
     "ru": {
       "title": "I've Moved",
       "shortDescription": "Управляемый переход со старой электронной почты: настройка, вход в систему, расскажите людям.",
-      "description": "I've Moved научит вас оставлять старый адрес электронной почты. Настройте оба почтовых ящика, импортируйте CSV-файл менеджера паролей и прочитайте почту один раз. Затем разблокируйте управляемый 90-дневный запуск для этого адреса: открывайте страницы изменения электронной почты, отслеживайте результаты, составляйте запросы поставщикам услуг и сообщайте людям новый адрес после одобрения каждого сообщения. Почта и пароли остаются на вашем компьютере. Это утилита управляемой миграции, а не средство автоматической смены логинов и не инструмент автозаполнения банковских данных.",
+      "description": "I've Moved научит вас оставлять старый адрес электронной почты. Настройте оба почтовых ящика, импортируйте CSV-файл менеджера паролей и прочитайте почту один раз. Затем разблокируйте управляемый 90-дневный запуск для этого адреса: открывайте страницы изменения электронной почты, отслеживайте результаты, составляйте запросы поставщикам услуг и сообщайте людям новый адрес после одобрения каждого сообщения. Почта и пароли остаются на вашем компьютере. Это утилита управляемой миграции, а не средство автоматической смены логинов и не инструмент автозаполнения банковских данных.\n\nДополнительный помощник AI: если вы добавите свой собственный ключ API в настройках, I've Moved может предложить следующие шаги, используя живой генеративный AI. Предложения появляются только тогда, когда вы об этом спрашиваете, и каждое действие ИИ по-прежнему требует вашего согласия. Сообщите издателю о недопустимом контенте, созданном искусственным интеллектом, по контактному лицу службы поддержки, указанному в этом списке.",
       "keywords": [
         "электронная почта",
         "миграция",
@@ -217,7 +217,7 @@
     "sv": {
       "title": "I've Moved",
       "shortDescription": "Guidad migrering från ett gammalt e-postmeddelande: installation, inloggning, berätta för folk.",
-      "description": "I've Moved coachar dig genom att lämna en gammal e-postadress. Ställ in båda inkorgarna, importera en CSV för lösenordshanterare och läs e-post en gång. Lås sedan upp en guidad 90-dagarskörning för den adressen: öppna sidor för ändring av e-post, spåra resultat, utkast leverantörsförfrågningar och berätta för andra den nya adressen efter att du har godkänt varje meddelande. E-post och lösenord finns kvar på din dator. Detta är ett guidad migreringsverktyg – inte en obevakad inloggningsväxlare och inte ett verktyg för bankautofyll.",
+      "description": "I've Moved coachar dig genom att lämna en gammal e-postadress. Ställ in båda inkorgarna, importera en CSV för lösenordshanterare och läs e-post en gång. Lås sedan upp en guidad 90-dagarskörning för den adressen: öppna sidor för ändring av e-post, spåra resultat, utkast leverantörsförfrågningar och berätta för andra den nya adressen efter att du har godkänt varje meddelande. E-post och lösenord finns kvar på din dator. Detta är ett guidad migreringsverktyg – inte en obevakad inloggningsväxlare och inte ett verktyg för bankautofyll.\n\nValfri AI-assistent: om du lägger till din egen API-nyckel i Inställningar kan I've Moved föreslå nästa steg med hjälp av livegenerativ AI. Förslag visas bara när du frågar, och varje AI-åtgärd behöver fortfarande ditt samtycke. Rapportera olämpligt AI-genererat innehåll till utgivaren hos supportkontakten som visas på denna lista.",
       "keywords": [
         "e-post",
         "migration",
@@ -232,7 +232,7 @@
     "nb": {
       "title": "I've Moved",
       "shortDescription": "Veiledet migrering fra en gammel e-post: oppsett, pålogging, fortell folk.",
-      "description": "I've Moved veileder deg gjennom å legge igjen en gammel e-postadresse. Sett opp begge innboksene, importer en passordbehandler-CSV og les e-post én gang. Deretter låser du opp en guidet 90-dagers kjøring for den adressen: åpne endrings-e-postsider, spor utfall, utkast leverandørforespørsler og fortell folk den nye adressen etter at du har godkjent hver melding. E-post og passord forblir på datamaskinen. Dette er et guidet migreringsverktøy – ikke en uovervåket påloggingsveksler og ikke et bankautofyllverktøy.",
+      "description": "I've Moved veileder deg gjennom å legge igjen en gammel e-postadresse. Sett opp begge innboksene, importer en passordbehandler-CSV og les e-post én gang. Deretter låser du opp en guidet 90-dagers kjøring for den adressen: åpne endrings-e-postsider, spor utfall, utkast leverandørforespørsler og fortell folk den nye adressen etter at du har godkjent hver melding. E-post og passord forblir på datamaskinen. Dette er et guidet migreringsverktøy – ikke en uovervåket påloggingsveksler og ikke et bankautofyllverktøy.\n\nValgfri AI-assistent: Hvis du legger til din egen API-nøkkel i Innstillinger, kan I've Moved foreslå neste trinn ved å bruke live generativ AI. Forslag vises bare når du spør, og hver AI-handling trenger fortsatt ditt samtykke. Rapporter upassende AI-generert innhold til utgiveren hos støttekontakten som vises på denne oppføringen.",
       "keywords": [
         "e-post",
         "migrasjon",
@@ -247,7 +247,7 @@
     "he": {
       "title": "I've Moved",
       "shortDescription": "העברה מודרכת ממייל ישן: הגדרה, התחברות, ספר לאנשים.",
-      "description": "I've Moved מאמן אותך באמצעות השארת כתובת דוא\"ל ישנה. הגדר את שתי תיבות הדואר הנכנס, ייבא CSV של מנהל סיסמאות וקרא דואר פעם אחת. לאחר מכן פתח ריצה מודרכת של 90 יום עבור כתובת זו: פתח דפי שינוי דוא\"ל, עקוב אחר תוצאות, טיוטת בקשות לספקים, וספר לאנשים את הכתובת החדשה לאחר שאתה מאשר כל הודעה. דואר וסיסמאות נשארים במחשב שלך. זהו כלי הגירה מודרך - לא מחליף כניסה ללא השגחה ולא כלי מילוי אוטומטי של הבנק.",
+      "description": "I've Moved מאמן אותך באמצעות השארת כתובת דוא\"ל ישנה. הגדר את שתי תיבות הדואר הנכנס, ייבא CSV של מנהל סיסמאות וקרא דואר פעם אחת. לאחר מכן פתח ריצה מודרכת של 90 יום עבור כתובת זו: פתח דפי שינוי דוא\"ל, עקוב אחר תוצאות, טיוטת בקשות לספקים, וספר לאנשים את הכתובת החדשה לאחר שאתה מאשר כל הודעה. דואר וסיסמאות נשארים במחשב שלך. זהו כלי הגירה מודרך - לא מחליף כניסה ללא השגחה ולא כלי מילוי אוטומטי של הבנק.\n\nעוזר AI אופציונלי: אם תוסיף מפתח API משלך בהגדרות, I've Moved יכול להציע את השלבים הבאים באמצעות AI מחולל חי. הצעות מופיעות רק כשאתה שואל, וכל פעולה בינה מלאכותית עדיין זקוקה להסכמתך. דווח על תוכן בלתי הולם שנוצר בינה מלאכותית למפרסם באיש הקשר התמיכה המוצג ברישום זה.",
       "keywords": [
         "אֶלֶקטרוֹנִי",
         "הֲגִירָה",
@@ -262,7 +262,7 @@
     "da": {
       "title": "I've Moved",
       "shortDescription": "Guidet migrering fra en gammel e-mail: opsætning, logins, fortæl folk.",
-      "description": "I've Moved coacher dig ved at efterlade en gammel e-mailadresse. Konfigurer begge indbakker, importer en password-manager CSV, og læs mail én gang. Lås derefter op for en guidet 90-dages kørsel for den adresse: Åbn ændrings-e-mail-sider, spor resultater, udkast til udbyderanmodninger, og fortæl folk den nye adresse, efter du har godkendt hver besked. Mail og adgangskoder bliver på din computer. Dette er et guidet migreringsværktøj - ikke en uovervåget login-skifter og ikke et bankautofyldværktøj.",
+      "description": "I've Moved coacher dig ved at efterlade en gammel e-mailadresse. Konfigurer begge indbakker, importer en password-manager CSV, og læs mail én gang. Lås derefter op for en guidet 90-dages kørsel for den adresse: Åbn ændrings-e-mail-sider, spor resultater, udkast til udbyderanmodninger, og fortæl folk den nye adresse, efter du har godkendt hver besked. Mail og adgangskoder bliver på din computer. Dette er et guidet migreringsværktøj - ikke en uovervåget login-skifter og ikke et bankautofyldværktøj.\n\nValgfri AI-assistent: Hvis du tilføjer din egen API-nøgle i Indstillinger, kan I've Moved foreslå næste trin ved hjælp af levende generativ AI. Forslag vises kun, når du spørger, og enhver AI-handling kræver stadig dit samtykke. Rapportér upassende AI-genereret indhold til udgiveren hos supportkontakten vist på denne fortegnelse.",
       "keywords": [
         "e-mail",
         "migration",
@@ -277,7 +277,7 @@
     "fi": {
       "title": "I've Moved",
       "shortDescription": "Ohjattu siirto vanhasta sähköpostista: käyttöönotto, kirjautumiset, kerro ihmisille.",
-      "description": "I've Moved opastaa sinua jättämällä vanhan sähköpostiosoitteen. Määritä molemmat postilaatikot, tuo salasananhallinnan CSV-tiedosto ja lue sähköpostit kerran. Avaa sitten ohjattu 90 päivän juoksu kyseiselle osoitteelle: avaa muutossähköpostisivut, seuraa tuloksia, luonnoksia palveluntarjoajan pyyntöihin ja kerro ihmisille uusi osoite, kun olet hyväksynyt jokaisen viestin. Sähköposti ja salasanat pysyvät tietokoneellasi. Tämä on ohjattu siirtoapuohjelma – ei valvomaton kirjautumisen vaihtaja eikä pankin automaattinen täyttötyökalu.",
+      "description": "I've Moved opastaa sinua jättämällä vanhan sähköpostiosoitteen. Määritä molemmat postilaatikot, tuo salasananhallinnan CSV-tiedosto ja lue sähköpostit kerran. Avaa sitten ohjattu 90 päivän juoksu kyseiselle osoitteelle: avaa muutossähköpostisivut, seuraa tuloksia, luonnoksia palveluntarjoajan pyyntöihin ja kerro ihmisille uusi osoite, kun olet hyväksynyt jokaisen viestin. Sähköposti ja salasanat pysyvät tietokoneellasi. Tämä on ohjattu siirtoapuohjelma – ei valvomaton kirjautumisen vaihtaja eikä pankin automaattinen täyttötyökalu.\n\nValinnainen AI-avustaja: jos lisäät oman API-avaimesi asetuksiin, I've Moved voi ehdottaa seuraavia vaiheita käyttämällä live-generatiivista tekoälyä. Ehdotukset näkyvät vain kysyessäsi, ja jokainen tekoälytoiminto vaatii silti suostumuksesi. Ilmoita sopimattomasta tekoälyn luomasta sisällöstä julkaisijalle näissä tiedoissa näkyvään tukiyhteyshenkilöön.",
       "keywords": [
         "sähköposti",
         "muuttoliike",
@@ -292,7 +292,7 @@
     "cs": {
       "title": "I've Moved",
       "shortDescription": "Řízená migrace ze starého e-mailu: nastavení, přihlášení, informování lidí.",
-      "description": "I've Moved vás koučuje tím, že zanecháte starou e-mailovou adresu. Nastavte obě doručené pošty, importujte CSV správce hesel a jednou si přečtěte poštu. Poté pro tuto adresu odemkněte řízený 90denní běh: otevřete stránky se změnami e-mailu, sledujte výsledky, koncepty požadavků poskytovatele a sdělte lidem novou adresu poté, co každou zprávu schválíte. Pošta a hesla zůstanou ve vašem počítači. Toto je nástroj pro migraci s průvodcem – ne bezobslužný měnič přihlášení ani nástroj pro automatické vyplňování banky.",
+      "description": "I've Moved vás koučuje tím, že zanecháte starou e-mailovou adresu. Nastavte obě doručené pošty, importujte CSV správce hesel a jednou si přečtěte poštu. Poté pro tuto adresu odemkněte řízený 90denní běh: otevřete stránky se změnami e-mailu, sledujte výsledky, koncepty požadavků poskytovatele a sdělte lidem novou adresu poté, co každou zprávu schválíte. Pošta a hesla zůstanou ve vašem počítači. Toto je nástroj pro migraci s průvodcem – ne bezobslužný měnič přihlášení ani nástroj pro automatické vyplňování banky.\n\nVolitelný asistent AI: Pokud v Nastavení přidáte svůj vlastní klíč API, I've Moved může navrhnout další kroky pomocí živé generativní AI. Návrhy se zobrazují pouze tehdy, když se zeptáte, a každá akce AI stále vyžaduje váš souhlas. Nahlaste nevhodný obsah generovaný umělou inteligencí vydavateli prostřednictvím kontaktu podpory uvedeného v tomto seznamu.",
       "keywords": [
         "e-mail",
         "migrace",
@@ -307,7 +307,7 @@
     "hu": {
       "title": "I've Moved",
       "shortDescription": "Irányított migráció egy régi e-mailről: beállítás, bejelentkezés, tájékoztatás az embereknek.",
-      "description": "Az I've Moved felkészíti Önt egy régi e-mail cím elhagyására. Állítsa be mindkét postafiókot, importáljon egy jelszókezelő CSV-fájlt, és egyszer olvassa el a leveleket. Ezután nyisson meg egy irányított 90 napos futtatást az adott címhez: nyissa meg az e-mail-változtatási oldalakat, kövesse nyomon az eredményeket, a szolgáltatói kérelmek piszkozatait, és minden üzenet jóváhagyása után mondja el az embereknek az új címet. A levelek és a jelszavak a számítógépen maradnak. Ez egy irányított áttelepítési segédprogram – nem egy felügyelet nélküli bejelentkezésváltó és nem egy banki automatikus kitöltési eszköz.",
+      "description": "Az I've Moved felkészíti Önt egy régi e-mail cím elhagyására. Állítsa be mindkét postafiókot, importáljon egy jelszókezelő CSV-fájlt, és egyszer olvassa el a leveleket. Ezután nyisson meg egy irányított 90 napos futtatást az adott címhez: nyissa meg az e-mail-változtatási oldalakat, kövesse nyomon az eredményeket, a szolgáltatói kérelmek piszkozatait, és minden üzenet jóváhagyása után mondja el az embereknek az új címet. A levelek és a jelszavak a számítógépen maradnak. Ez egy irányított áttelepítési segédprogram – nem egy felügyelet nélküli bejelentkezésváltó és nem egy banki automatikus kitöltési eszköz.\n\nOpcionális AI-asszisztens: ha saját API-kulcsot ad hozzá a Beállításokban, az I've Moved a következő lépéseket javasolhatja az élő generatív AI használatával. A javaslatok csak akkor jelennek meg, ha Ön kéri, és minden mesterséges intelligencia-művelethez továbbra is beleegyezése szükséges. Jelentse a kifogásolható mesterséges intelligencia által generált tartalmat a kiadónak a listán szereplő ügyfélszolgálati elérhetőségen.",
       "keywords": [
         "email",
         "migráció",
@@ -322,7 +322,7 @@
     "ro": {
       "title": "I've Moved",
       "shortDescription": "Migrare ghidată de pe un e-mail vechi: configurare, autentificare, spuneți-le oamenilor.",
-      "description": "I've Moved vă îndrumă prin lăsarea unei adrese de e-mail vechi. Configurați ambele căsuțe de e-mail, importați un CSV de gestionare a parolelor și citiți e-mailurile o dată. Apoi deblocați o rulare ghidată de 90 de zile pentru acea adresă: deschideți pagini de e-mail de modificare, urmăriți rezultatele, solicitările de la furnizori și spuneți-le oamenilor noua adresă după ce ați aprobat fiecare mesaj. E-mailul și parolele rămân pe computer. Acesta este un utilitar de migrare ghidată - nu un schimbător de autentificare nesupravegheat și nu un instrument de completare automată a băncii.",
+      "description": "I've Moved vă îndrumă prin lăsarea unei adrese de e-mail vechi. Configurați ambele căsuțe de e-mail, importați un CSV de gestionare a parolelor și citiți e-mailurile o dată. Apoi deblocați o rulare ghidată de 90 de zile pentru acea adresă: deschideți pagini de e-mail de modificare, urmăriți rezultatele, solicitările de la furnizori și spuneți-le oamenilor noua adresă după ce ați aprobat fiecare mesaj. E-mailul și parolele rămân pe computer. Acesta este un utilitar de migrare ghidată - nu un schimbător de autentificare nesupravegheat și nu un instrument de completare automată a băncii.\n\nAsistent AI opțional: dacă adăugați propria cheie API în Setări, I've Moved vă poate sugera pașii următori folosind AI generativ live. Sugestiile apar numai atunci când întrebați, iar fiecare acțiune AI are nevoie de acordul dvs. Raportați conținutul neadecvat generat de IA editorului la contactul de asistență afișat în această listă.",
       "keywords": [
         "e-mail",
         "migrație",
@@ -337,7 +337,7 @@
     "el": {
       "title": "I've Moved",
       "shortDescription": "Καθοδηγούμενη μετεγκατάσταση από ένα παλιό email: εγκατάσταση, συνδέσεις, ενημέρωση στους ανθρώπους.",
-      "description": "Το I've Moved σας καθοδηγεί αφήνοντας μια παλιά διεύθυνση email. Ρυθμίστε και τα δύο εισερχόμενα, εισαγάγετε ένα CSV διαχείρισης κωδικών πρόσβασης και διαβάστε την αλληλογραφία μία φορά. Στη συνέχεια, ξεκλειδώστε μια καθοδηγούμενη εκτέλεση 90 ημερών για αυτήν τη διεύθυνση: ανοίξτε σελίδες αλλαγής email, παρακολουθήστε τα αποτελέσματα, προσχέδια αιτημάτων παρόχου και πείτε στους χρήστες τη νέα διεύθυνση αφού εγκρίνετε κάθε μήνυμα. Η αλληλογραφία και οι κωδικοί πρόσβασης παραμένουν στον υπολογιστή σας. Αυτό είναι ένα βοηθητικό πρόγραμμα καθοδηγούμενης μετεγκατάστασης — όχι ένα πρόγραμμα αλλαγής σύνδεσης χωρίς επίβλεψη και όχι ένα εργαλείο αυτόματης συμπλήρωσης τράπεζας.",
+      "description": "Το I've Moved σας καθοδηγεί αφήνοντας μια παλιά διεύθυνση email. Ρυθμίστε και τα δύο εισερχόμενα, εισαγάγετε ένα CSV διαχείρισης κωδικών πρόσβασης και διαβάστε την αλληλογραφία μία φορά. Στη συνέχεια, ξεκλειδώστε μια καθοδηγούμενη εκτέλεση 90 ημερών για αυτήν τη διεύθυνση: ανοίξτε σελίδες αλλαγής email, παρακολουθήστε τα αποτελέσματα, προσχέδια αιτημάτων παρόχου και πείτε στους χρήστες τη νέα διεύθυνση αφού εγκρίνετε κάθε μήνυμα. Η αλληλογραφία και οι κωδικοί πρόσβασης παραμένουν στον υπολογιστή σας. Αυτό είναι ένα βοηθητικό πρόγραμμα καθοδηγούμενης μετεγκατάστασης — όχι ένα πρόγραμμα αλλαγής σύνδεσης χωρίς επίβλεψη και όχι ένα εργαλείο αυτόματης συμπλήρωσης τράπεζας.\n\nΠροαιρετικός βοηθός τεχνητής νοημοσύνης: εάν προσθέσετε το δικό σας κλειδί API στις Ρυθμίσεις, το I've Moved μπορεί να προτείνει τα επόμενα βήματα χρησιμοποιώντας ζωντανή τεχνητή νοημοσύνη. Οι προτάσεις εμφανίζονται μόνο όταν ζητάτε, και κάθε ενέργεια AI εξακολουθεί να χρειάζεται τη συγκατάθεσή σας. Αναφέρετε ακατάλληλο περιεχόμενο που δημιουργείται από AI στον εκδότη στην επαφή υποστήριξης που εμφανίζεται σε αυτήν την καταχώριση.",
       "keywords": [
         "e-mail",
         "μετανάστευση",
@@ -352,7 +352,7 @@
     "tr": {
       "title": "I've Moved",
       "shortDescription": "Eski bir e-postadan rehberli geçiş: kurulum, oturum açma, insanlara bilgi verme.",
-      "description": "I've Moved, eski bir e-posta adresini bırakmanız konusunda size rehberlik eder. Her iki gelen kutusunu da kurun, şifre yöneticisi CSV'sini içe aktarın ve postaları bir kez okuyun. Ardından bu adres için 90 günlük rehberli çalışmanın kilidini açın: e-posta değiştirme sayfalarını açın, sonuçları takip edin, taslak sağlayıcı isteklerini izleyin ve her mesajı onayladıktan sonra insanlara yeni adresi söyleyin. Posta ve şifreler bilgisayarınızda kalır. Bu, gözetimsiz bir oturum açma değiştirici veya banka otomatik doldurma aracı değil, yönlendirmeli bir geçiş yardımcı programıdır.",
+      "description": "I've Moved, eski bir e-posta adresini bırakmanız konusunda size rehberlik eder. Her iki gelen kutusunu da kurun, şifre yöneticisi CSV'sini içe aktarın ve postaları bir kez okuyun. Ardından bu adres için 90 günlük rehberli çalışmanın kilidini açın: e-posta değiştirme sayfalarını açın, sonuçları takip edin, taslak sağlayıcı isteklerini izleyin ve her mesajı onayladıktan sonra insanlara yeni adresi söyleyin. Posta ve şifreler bilgisayarınızda kalır. Bu, gözetimsiz bir oturum açma değiştirici veya banka otomatik doldurma aracı değil, yönlendirmeli bir geçiş yardımcı programıdır.\n\nİsteğe bağlı yapay zeka asistanı: Ayarlar'a kendi API anahtarınızı eklerseniz I've Moved, canlı üretken yapay zekayı kullanarak sonraki adımları önerebilir. Öneriler yalnızca siz sorduğunuz zaman görünür ve her yapay zeka eylemi için yine de izniniz gerekir. Yapay zeka tarafından oluşturulan uygunsuz içeriği, bu listede gösterilen destek iletişim kişisindeki yayıncıya bildirin.",
       "keywords": [
         "e-posta",
         "göç",
@@ -367,7 +367,7 @@
     "uk": {
       "title": "I've Moved",
       "shortDescription": "Керована міграція зі старої електронної пошти: налаштування, вхід, повідомлення людей.",
-      "description": "I've Moved навчає вас залишати стару електронну адресу. Налаштуйте обидві папки вхідних повідомлень, імпортуйте файл CSV менеджера паролів і прочитайте пошту один раз. Потім розблокуйте керований 90-денний запуск для цієї адреси: відкривайте сторінки для зміни електронної пошти, відстежуйте результати, створюйте проекти запитів постачальника та повідомляйте людям нову адресу після схвалення кожного повідомлення. Пошта та паролі залишаються на вашому комп’ютері. Це утиліта керованої міграції, а не автоматична зміна логіна і не банківський інструмент автозаповнення.",
+      "description": "I've Moved навчає вас залишати стару електронну адресу. Налаштуйте обидві папки вхідних повідомлень, імпортуйте файл CSV менеджера паролів і прочитайте пошту один раз. Потім розблокуйте керований 90-денний запуск для цієї адреси: відкривайте сторінки для зміни електронної пошти, відстежуйте результати, створюйте проекти запитів постачальника та повідомляйте людям нову адресу після схвалення кожного повідомлення. Пошта та паролі залишаються на вашому комп’ютері. Це утиліта керованої міграції, а не автоматична зміна логіна і не банківський інструмент автозаповнення.\n\nДодатковий помічник штучного інтелекту: якщо ви додасте власний ключ API у налаштуваннях, I've Moved може запропонувати наступні кроки за допомогою живого генеративного штучного інтелекту. Пропозиції з’являються лише тоді, коли ви запитуєте, і кожна дія AI все одно потребує вашої згоди. Повідомте видавцеві про невідповідний вміст, створений штучним інтелектом, за контактною службою підтримки, указаною в цьому списку.",
       "keywords": [
         "електронною поштою",
         "міграція",
@@ -382,7 +382,7 @@
     "th": {
       "title": "I've Moved",
       "shortDescription": "คำแนะนำในการย้ายออกจากอีเมลเก่า: การตั้งค่า การเข้าสู่ระบบ และแจ้งผู้อื่น",
-      "description": "I've Moved จะฝึกสอนคุณในการทิ้งที่อยู่อีเมลเก่า ตั้งค่ากล่องจดหมายทั้งสอง นำเข้า CSV ผู้จัดการรหัสผ่าน และอ่านอีเมลเพียงครั้งเดียว จากนั้นปลดล็อกการดำเนินการ 90 วันตามคำแนะนำสำหรับที่อยู่นั้น: เปิดหน้าอีเมลการเปลี่ยนแปลง ติดตามผลลัพธ์ คำขอของผู้ให้บริการฉบับร่าง และแจ้งที่อยู่ใหม่ให้ผู้อื่นหลังจากที่คุณอนุมัติแต่ละข้อความ เมลและรหัสผ่านจะยังคงอยู่ในคอมพิวเตอร์ของคุณ นี่คือยูทิลิตี้การย้ายข้อมูลแบบมีคำแนะนำ — ไม่ใช่เครื่องมือเปลี่ยนการเข้าสู่ระบบโดยที่ไม่ต้องดูแลและไม่ใช่เครื่องมือป้อนข้อความอัตโนมัติของธนาคาร",
+      "description": "I've Moved จะฝึกสอนคุณในการทิ้งที่อยู่อีเมลเก่า ตั้งค่ากล่องจดหมายทั้งสอง นำเข้า CSV ผู้จัดการรหัสผ่าน และอ่านอีเมลเพียงครั้งเดียว จากนั้นปลดล็อกการดำเนินการ 90 วันตามคำแนะนำสำหรับที่อยู่นั้น: เปิดหน้าอีเมลการเปลี่ยนแปลง ติดตามผลลัพธ์ คำขอของผู้ให้บริการฉบับร่าง และแจ้งที่อยู่ใหม่ให้ผู้อื่นหลังจากที่คุณอนุมัติแต่ละข้อความ เมลและรหัสผ่านจะยังคงอยู่ในคอมพิวเตอร์ของคุณ นี่คือยูทิลิตี้การย้ายข้อมูลแบบมีคำแนะนำ — ไม่ใช่เครื่องมือเปลี่ยนการเข้าสู่ระบบโดยที่ไม่ต้องดูแลและไม่ใช่เครื่องมือป้อนข้อความอัตโนมัติของธนาคาร\n\nตัวช่วย AI ที่เป็นตัวเลือก: หากคุณเพิ่มคีย์ API ของคุณเองในการตั้งค่า I've Moved จะสามารถแนะนำขั้นตอนต่อไปได้โดยใช้ AI แบบสร้างสด คำแนะนำจะปรากฏเมื่อคุณถามเท่านั้น และทุกการกระทำของ AI ยังคงต้องได้รับความยินยอมจากคุณ รายงานเนื้อหาที่สร้างโดย AI ที่ไม่เหมาะสมไปยังผู้จัดพิมพ์ตามผู้ติดต่อฝ่ายสนับสนุนที่แสดงในรายชื่อนี้",
       "keywords": [
         "อีเมล",
         "การโยกย้าย",
@@ -397,7 +397,7 @@
     "vi": {
       "title": "I've Moved",
       "shortDescription": "Hướng dẫn di chuyển khỏi email cũ: thiết lập, đăng nhập, thông báo cho mọi người.",
-      "description": "I've Moved hướng dẫn bạn cách để lại địa chỉ email cũ. Thiết lập cả hai hộp thư đến, nhập CSV trình quản lý mật khẩu và đọc thư một lần. Sau đó, mở khóa thời gian chạy 90 ngày có hướng dẫn cho địa chỉ đó: mở các trang email thay đổi, theo dõi kết quả, dự thảo yêu cầu của nhà cung cấp và cho mọi người biết địa chỉ mới sau khi bạn phê duyệt từng thư. Thư và mật khẩu vẫn còn trên máy tính của bạn. Đây là tiện ích di chuyển có hướng dẫn — không phải là công cụ thay đổi thông tin đăng nhập không được giám sát và không phải là công cụ tự động điền ngân hàng.",
+      "description": "I've Moved hướng dẫn bạn cách để lại địa chỉ email cũ. Thiết lập cả hai hộp thư đến, nhập CSV trình quản lý mật khẩu và đọc thư một lần. Sau đó, mở khóa thời gian chạy 90 ngày có hướng dẫn cho địa chỉ đó: mở các trang email thay đổi, theo dõi kết quả, dự thảo yêu cầu của nhà cung cấp và cho mọi người biết địa chỉ mới sau khi bạn phê duyệt từng thư. Thư và mật khẩu vẫn còn trên máy tính của bạn. Đây là tiện ích di chuyển có hướng dẫn — không phải là công cụ thay đổi thông tin đăng nhập không được giám sát và không phải là công cụ tự động điền ngân hàng.\n\nTrợ lý AI tùy chọn: nếu bạn thêm khóa API của riêng mình trong Cài đặt, I've Moved có thể đề xuất các bước tiếp theo bằng cách sử dụng AI tạo trực tiếp. Những gợi ý chỉ xuất hiện khi bạn yêu cầu và mọi hành động của AI vẫn cần có sự đồng ý của bạn. Báo cáo nội dung không phù hợp do AI tạo ra cho nhà xuất bản theo địa chỉ liên hệ hỗ trợ hiển thị trên danh sách này.",
       "keywords": [
         "e-mail",
         "di cư",
@@ -412,7 +412,7 @@
     "id": {
       "title": "I've Moved",
       "shortDescription": "Migrasi terpandu dari email lama: pengaturan, login, beri tahu orang-orang.",
-      "description": "I've Moved melatih Anda untuk meninggalkan alamat email lama. Siapkan kedua kotak masuk, impor CSV pengelola kata sandi, dan baca email satu kali. Kemudian buka panduan 90 hari berjalan untuk alamat tersebut: buka halaman perubahan email, lacak hasil, buat draf permintaan penyedia, dan beri tahu orang-orang alamat baru setelah Anda menyetujui setiap pesan. Email dan kata sandi tetap ada di komputer Anda. Ini adalah utilitas migrasi terpandu — bukan pengubah login tanpa pengawasan dan bukan alat pengisian otomatis bank.",
+      "description": "I've Moved melatih Anda untuk meninggalkan alamat email lama. Siapkan kedua kotak masuk, impor CSV pengelola kata sandi, dan baca email satu kali. Kemudian buka panduan 90 hari berjalan untuk alamat tersebut: buka halaman perubahan email, lacak hasil, buat draf permintaan penyedia, dan beri tahu orang-orang alamat baru setelah Anda menyetujui setiap pesan. Email dan kata sandi tetap ada di komputer Anda. Ini adalah utilitas migrasi terpandu — bukan pengubah login tanpa pengawasan dan bukan alat pengisian otomatis bank.\n\nAsisten AI opsional: jika Anda menambahkan kunci API Anda sendiri di Pengaturan, I've Moved dapat menyarankan langkah selanjutnya menggunakan AI generatif langsung. Saran hanya muncul saat Anda memintanya, dan setiap tindakan AI tetap memerlukan persetujuan Anda. Laporkan konten tidak pantas yang dihasilkan AI kepada penerbit di kontak dukungan yang ditunjukkan pada daftar ini.",
       "keywords": [
         "e-mail",
         "migrasi",
@@ -427,7 +427,7 @@
     "hi": {
       "title": "I've Moved",
       "shortDescription": "पुराने ईमेल से निर्देशित माइग्रेशन: सेटअप, लॉगिन, लोगों को बताएं।",
-      "description": "I've Moved एक पुराना ईमेल पता छोड़कर आपको प्रशिक्षित करता है। दोनों इनबॉक्स सेट करें, एक पासवर्ड-मैनेजर CSV आयात करें, और मेल को एक बार पढ़ें। फिर उस पते के लिए निर्देशित 90-दिवसीय रन को अनलॉक करें: परिवर्तन-ईमेल पृष्ठ खोलें, परिणामों को ट्रैक करें, प्रदाता अनुरोधों का मसौदा तैयार करें, और प्रत्येक संदेश को स्वीकृत करने के बाद लोगों को नया पता बताएं। मेल और पासवर्ड आपके कंप्यूटर पर रहते हैं. यह एक निर्देशित माइग्रेशन उपयोगिता है - न कि कोई अप्राप्य लॉगिन परिवर्तक और न ही कोई बैंक ऑटोफ़िल टूल।",
+      "description": "I've Moved एक पुराना ईमेल पता छोड़कर आपको प्रशिक्षित करता है। दोनों इनबॉक्स सेट करें, एक पासवर्ड-मैनेजर CSV आयात करें, और मेल को एक बार पढ़ें। फिर उस पते के लिए निर्देशित 90-दिवसीय रन को अनलॉक करें: परिवर्तन-ईमेल पृष्ठ खोलें, परिणामों को ट्रैक करें, प्रदाता अनुरोधों का मसौदा तैयार करें, और प्रत्येक संदेश को स्वीकृत करने के बाद लोगों को नया पता बताएं। मेल और पासवर्ड आपके कंप्यूटर पर रहते हैं. यह एक निर्देशित माइग्रेशन उपयोगिता है - न कि कोई अप्राप्य लॉगिन परिवर्तक और न ही कोई बैंक ऑटोफ़िल टूल।\n\nवैकल्पिक एआई सहायक: यदि आप सेटिंग्स में अपनी खुद की एपीआई कुंजी जोड़ते हैं, तो I've Moved लाइव जेनरेटर एआई का उपयोग करके अगले चरणों का सुझाव दे सकता है। सुझाव तभी सामने आते हैं जब आप पूछते हैं, और प्रत्येक एआई कार्रवाई के लिए अभी भी आपकी सहमति की आवश्यकता होती है। इस सूची में दिखाए गए समर्थन संपर्क पर प्रकाशक को अनुचित एआई-जनरेटेड सामग्री की रिपोर्ट करें।",
       "keywords": [
         "ईमेल",
         "प्रवास",
@@ -442,7 +442,7 @@
     "sk": {
       "title": "I've Moved",
       "shortDescription": "Riadená migrácia zo starého e-mailu: nastavenie, prihlásenie, informovanie ľudí.",
-      "description": "I've Moved vás trénuje tak, že zanecháte starú e-mailovú adresu. Nastavte si oba priečinky doručenej pošty, importujte CSV so správcom hesiel a raz si prečítajte poštu. Potom odomknite riadenú 90-dňovú beh pre danú adresu: otvorte stránky so zmenami e-mailov, sledujte výsledky, koncepty žiadostí poskytovateľa a povedzte ľuďom novú adresu po schválení každej správy. Pošta a heslá zostávajú vo vašom počítači. Toto je pomôcka na migráciu so sprievodcom – nie bezobslužný menič prihlásení a nie nástroj na automatické dopĺňanie bánk.",
+      "description": "I've Moved vás trénuje tak, že zanecháte starú e-mailovú adresu. Nastavte si oba priečinky doručenej pošty, importujte CSV so správcom hesiel a raz si prečítajte poštu. Potom odomknite riadenú 90-dňovú beh pre danú adresu: otvorte stránky so zmenami e-mailov, sledujte výsledky, koncepty žiadostí poskytovateľa a povedzte ľuďom novú adresu po schválení každej správy. Pošta a heslá zostávajú vo vašom počítači. Toto je pomôcka na migráciu so sprievodcom – nie bezobslužný menič prihlásení a nie nástroj na automatické dopĺňanie bánk.\n\nVoliteľný asistent AI: ak pridáte svoj vlastný kľúč API v Nastaveniach, I've Moved môže navrhnúť ďalšie kroky pomocou živej generatívnej AI. Návrhy sa zobrazujú iba vtedy, keď o to požiadate, a každá akcia AI stále vyžaduje váš súhlas. Nahláste nevhodný obsah generovaný AI vydavateľovi na kontakte podpory uvedeného v tomto zozname.",
       "keywords": [
         "email",
         "migrácia",
@@ -457,7 +457,7 @@
     "bg": {
       "title": "I've Moved",
       "shortDescription": "Насочвана миграция от стар имейл: настройка, влизане, кажете на хората.",
-      "description": "I've Moved ви обучава, като оставите стар имейл адрес. Настройте двете входящи кутии, импортирайте CSV файл за управление на пароли и прочетете пощата веднъж. След това отключете насочван 90-дневен цикъл за този адрес: отворете страници за промяна на имейли, проследете резултатите, чернови на заявки за доставчик и кажете на хората новия адрес, след като одобрите всяко съобщение. Пощата и паролите остават на вашия компютър. Това е помощна програма за насочена миграция — не автоматична промяна на данните за влизане и не банков инструмент за автоматично попълване.",
+      "description": "I've Moved ви обучава, като оставите стар имейл адрес. Настройте двете входящи кутии, импортирайте CSV файл за управление на пароли и прочетете пощата веднъж. След това отключете насочван 90-дневен цикъл за този адрес: отворете страници за промяна на имейли, проследете резултатите, чернови на заявки за доставчик и кажете на хората новия адрес, след като одобрите всяко съобщение. Пощата и паролите остават на вашия компютър. Това е помощна програма за насочена миграция — не автоматична промяна на данните за влизане и не банков инструмент за автоматично попълване.\n\nДопълнителен AI асистент: ако добавите свой собствен API ключ в Настройки, I've Moved може да предложи следващи стъпки с помощта на жив генериращ AI. Предложенията се появяват само когато поискате и всяко действие на AI все още се нуждае от вашето съгласие. Докладвайте за неподходящо съдържание, генерирано от AI, на издателя на контакта за поддръжка, посочен в този списък.",
       "keywords": [
         "имейл",
         "миграция",
@@ -472,7 +472,7 @@
     "hr": {
       "title": "I've Moved",
       "shortDescription": "Vođena migracija sa stare e-pošte: postavljanje, prijave, recite ljudima.",
-      "description": "I've Moved vas podučava da ostavite staru adresu e-pošte. Postavite oba ulazna sandučića, uvezite CSV upravitelja lozinkama i jednom pročitajte poštu. Zatim otključajte vođeni 90-dnevni rad za tu adresu: otvorite stranice za promjenu e-pošte, pratite ishode, nacrtajte zahtjeve pružatelja usluga i recite ljudima novu adresu nakon što odobrite svaku poruku. Pošta i lozinke ostaju na vašem računalu. Ovo je uslužni program za vođenu migraciju — nije nenadzirani izmjenjivač prijave niti bankovni alat za automatsko popunjavanje.",
+      "description": "I've Moved vas podučava da ostavite staru adresu e-pošte. Postavite oba ulazna sandučića, uvezite CSV upravitelja lozinkama i jednom pročitajte poštu. Zatim otključajte vođeni 90-dnevni rad za tu adresu: otvorite stranice za promjenu e-pošte, pratite ishode, nacrtajte zahtjeve pružatelja usluga i recite ljudima novu adresu nakon što odobrite svaku poruku. Pošta i lozinke ostaju na vašem računalu. Ovo je uslužni program za vođenu migraciju — nije nenadzirani izmjenjivač prijave niti bankovni alat za automatsko popunjavanje.\n\nDodatni AI asistent: ako dodate svoj vlastiti API ključ u Postavkama, I've Moved može predložiti sljedeće korake koristeći generativni AI uživo. Prijedlozi se pojavljuju samo kada zatražite, a svaka radnja umjetne inteligencije i dalje zahtijeva vaš pristanak. Prijavite neprikladni sadržaj generiran umjetnom inteligencijom izdavaču na kontakt za podršku prikazan na ovom popisu.",
       "keywords": [
         "elektronička pošta",
         "migracija",
@@ -487,7 +487,7 @@
     "lt": {
       "title": "I've Moved",
       "shortDescription": "Vadovaujamas perkėlimas iš seno el. pašto: sąranka, prisijungimai, praneškite žmonėms.",
-      "description": "I've Moved moko jus palikti seną el. pašto adresą. Nustatykite abu gautuosius, importuokite slaptažodžių tvarkyklės CSV ir vieną kartą perskaitykite laiškus. Tada atrakinkite vadovaujamą 90 dienų paleidimą šiuo adresu: atidarykite el. pašto keitimo puslapius, stebėkite rezultatus, teikėjo užklausų juodraščius ir, patvirtinę kiekvieną pranešimą, pasakykite žmonėms naują adresą. Paštas ir slaptažodžiai lieka jūsų kompiuteryje. Tai yra valdoma perkėlimo programa – ne neprižiūrimas prisijungimo keitiklis ir ne banko automatinio pildymo įrankis.",
+      "description": "I've Moved moko jus palikti seną el. pašto adresą. Nustatykite abu gautuosius, importuokite slaptažodžių tvarkyklės CSV ir vieną kartą perskaitykite laiškus. Tada atrakinkite vadovaujamą 90 dienų paleidimą šiuo adresu: atidarykite el. pašto keitimo puslapius, stebėkite rezultatus, teikėjo užklausų juodraščius ir, patvirtinę kiekvieną pranešimą, pasakykite žmonėms naują adresą. Paštas ir slaptažodžiai lieka jūsų kompiuteryje. Tai yra valdoma perkėlimo programa – ne neprižiūrimas prisijungimo keitiklis ir ne banko automatinio pildymo įrankis.\n\nPasirenkamas AI padėjėjas: jei nustatymuose pridėsite savo API raktą, I've Moved gali pasiūlyti tolesnius veiksmus naudodamas tiesioginį generuojantį AI. Pasiūlymai rodomi tik tada, kai paprašote, o kiekvienam AI veiksmui vis tiek reikia jūsų sutikimo. Praneškite leidėjui apie netinkamą dirbtinio intelekto sukurtą turinį palaikymo kontaktiniu adresu, nurodytu šiame sąraše.",
       "keywords": [
         "paštu",
         "migracija",
@@ -502,7 +502,7 @@
     "ms": {
       "title": "I've Moved",
       "shortDescription": "Pemindahan berpandu daripada e-mel lama: persediaan, log masuk, beritahu orang.",
-      "description": "I've Moved melatih anda dengan meninggalkan alamat e-mel lama. Sediakan kedua-dua peti masuk, import CSV pengurus kata laluan dan baca mel sekali. Kemudian buka kunci larian 90 hari berpandu untuk alamat itu: buka halaman e-mel perubahan, jejak hasil, draf permintaan pembekal dan beritahu orang alamat baharu selepas anda meluluskan setiap mesej. Mel dan kata laluan kekal pada komputer anda. Ini ialah utiliti migrasi berpandu — bukan penukar log masuk tanpa pengawasan dan bukan alat autolengkap bank.",
+      "description": "I've Moved melatih anda dengan meninggalkan alamat e-mel lama. Sediakan kedua-dua peti masuk, import CSV pengurus kata laluan dan baca mel sekali. Kemudian buka kunci larian 90 hari berpandu untuk alamat itu: buka halaman e-mel perubahan, jejak hasil, draf permintaan pembekal dan beritahu orang alamat baharu selepas anda meluluskan setiap mesej. Mel dan kata laluan kekal pada komputer anda. Ini ialah utiliti migrasi berpandu — bukan penukar log masuk tanpa pengawasan dan bukan alat autolengkap bank.\n\nPembantu AI pilihan: jika anda menambah kunci API anda sendiri dalam Tetapan, I've Moved boleh mencadangkan langkah seterusnya menggunakan AI generatif langsung. Cadangan hanya muncul apabila anda bertanya dan setiap tindakan AI masih memerlukan persetujuan anda. Laporkan kandungan yang dijana AI yang tidak sesuai kepada penerbit di kenalan sokongan yang ditunjukkan pada penyenaraian ini.",
       "keywords": [
         "emel",
         "penghijrahan",
@@ -517,7 +517,7 @@
     "fa": {
       "title": "I've Moved",
       "shortDescription": "انتقال هدایت شده از یک ایمیل قدیمی: راه اندازی، ورود به سیستم، به مردم بگویید.",
-      "description": "I've Moved با گذاشتن یک آدرس ایمیل قدیمی شما را راهنمایی می کند. هر دو صندوق ورودی را راه‌اندازی کنید، یک CSV مدیریت رمز عبور وارد کنید و یک بار نامه را بخوانید. سپس یک برنامه هدایت‌شده 90 روزه را برای آن آدرس باز کنید: صفحات تغییر ایمیل را باز کنید، نتایج را پیگیری کنید، درخواست‌های ارائه‌دهنده پیش‌نویس را دنبال کنید و پس از تأیید هر پیام، آدرس جدید را به مردم بگویید. ایمیل و رمزهای عبور در رایانه شما باقی می مانند. این یک ابزار مهاجرت هدایت‌شده است - نه یک تغییر دهنده ورود بدون نظارت و نه یک ابزار تکمیل خودکار بانک.",
+      "description": "I've Moved با گذاشتن یک آدرس ایمیل قدیمی شما را راهنمایی می کند. هر دو صندوق ورودی را راه‌اندازی کنید، یک CSV مدیریت رمز عبور وارد کنید و یک بار نامه را بخوانید. سپس یک برنامه هدایت‌شده 90 روزه را برای آن آدرس باز کنید: صفحات تغییر ایمیل را باز کنید، نتایج را پیگیری کنید، درخواست‌های ارائه‌دهنده پیش‌نویس را دنبال کنید و پس از تأیید هر پیام، آدرس جدید را به مردم بگویید. ایمیل و رمزهای عبور در رایانه شما باقی می مانند. این یک ابزار مهاجرت هدایت‌شده است - نه یک تغییر دهنده ورود بدون نظارت و نه یک ابزار تکمیل خودکار بانک.\n\nدستیار اختیاری AI: اگر کلید API خود را در تنظیمات اضافه کنید، I've Moved می‌تواند مراحل بعدی را با استفاده از هوش مصنوعی مولد زنده پیشنهاد دهد. پیشنهادات فقط زمانی ظاهر می‌شوند که شما بخواهید، و هر اقدام هوش مصنوعی همچنان به رضایت شما نیاز دارد. محتوای نامناسب تولید شده توسط هوش مصنوعی را در تماس با پشتیبانی نشان داده شده در این فهرست به ناشر گزارش دهید.",
       "keywords": [
         "ایمیل",
         "مهاجرت",
@@ -532,7 +532,7 @@
     "et": {
       "title": "I've Moved",
       "shortDescription": "Juhitud migratsioon vanast meilist: seadistamine, sisselogimised, inimestele teavitamine.",
-      "description": "I've Moved juhendab teid vana e-posti aadressi jätmise kaudu. Seadistage mõlemad postkastid, importige paroolihalduri CSV-fail ja lugege kirju üks kord. Seejärel avage selle aadressi juhendatud 90-päevane jooks: avage meilimuudatuste lehed, jälgige tulemusi, pakkujataotluste mustandeid ja öelge inimestele uus aadress pärast iga sõnumi kinnitamist. Kirjad ja paroolid jäävad teie arvutisse. See on juhitud migratsiooniutiliit – mitte järelevalveta sisselogimismuutja ega panga automaatse täitmise tööriist.",
+      "description": "I've Moved juhendab teid vana e-posti aadressi jätmise kaudu. Seadistage mõlemad postkastid, importige paroolihalduri CSV-fail ja lugege kirju üks kord. Seejärel avage selle aadressi juhendatud 90-päevane jooks: avage meilimuudatuste lehed, jälgige tulemusi, pakkujataotluste mustandeid ja öelge inimestele uus aadress pärast iga sõnumi kinnitamist. Kirjad ja paroolid jäävad teie arvutisse. See on juhitud migratsiooniutiliit – mitte järelevalveta sisselogimismuutja ega panga automaatse täitmise tööriist.\n\nValikuline AI-assistent: kui lisate seadetesse oma API-võtme, saab I've Moved soovitada järgmisi samme, kasutades reaalajas generatiivset AI-d. Soovitused ilmuvad ainult siis, kui küsite, ja iga tehisintellekti toiming vajab endiselt teie nõusolekut. Teatage sobimatust tehisintellekti loodud sisust avaldajale selles kirjes näidatud tugikontakti kaudu.",
       "keywords": [
         "meili",
         "ränne",
@@ -547,7 +547,7 @@
     "lv": {
       "title": "I've Moved",
       "shortDescription": "Vadīta migrācija no vecā e-pasta: iestatīšana, pieteikšanās, pastāstiet cilvēkiem.",
-      "description": "I've Moved apmāca jūs, atstājot veco e-pasta adresi. Iestatiet abas iesūtnes, importējiet paroļu pārvaldnieka CSV failu un vienreiz lasiet pastu. Pēc tam atbloķējiet šīs adreses 90 dienu vadību: atveriet izmaiņu e-pasta lapas, izsekojiet rezultātus, sniedzēju pieprasījumu melnrakstus un pēc katra ziņojuma apstiprināšanas pastāstiet cilvēkiem jauno adresi. Pasts un paroles paliek jūsu datorā. Šī ir vadīta migrācijas utilīta — nevis bez uzraudzības pieteikšanās mainītājs, ne bankas automātiskās aizpildes rīks.",
+      "description": "I've Moved apmāca jūs, atstājot veco e-pasta adresi. Iestatiet abas iesūtnes, importējiet paroļu pārvaldnieka CSV failu un vienreiz lasiet pastu. Pēc tam atbloķējiet šīs adreses 90 dienu vadību: atveriet izmaiņu e-pasta lapas, izsekojiet rezultātus, sniedzēju pieprasījumu melnrakstus un pēc katra ziņojuma apstiprināšanas pastāstiet cilvēkiem jauno adresi. Pasts un paroles paliek jūsu datorā. Šī ir vadīta migrācijas utilīta — nevis bez uzraudzības pieteikšanās mainītājs, ne bankas automātiskās aizpildes rīks.\n\nIzvēles AI palīgs: ja iestatījumos pievienojat savu API atslēgu, I've Moved var ieteikt nākamās darbības, izmantojot reāllaika ģeneratīvo AI. Ieteikumi tiek parādīti tikai tad, kad to lūdzat, un katrai AI darbībai joprojām ir nepieciešama jūsu piekrišana. Ziņojiet par nepiemērotu mākslīgā intelekta radītu saturu izdevējam, izmantojot šajā ierakstā norādīto atbalsta kontaktpersonu.",
       "keywords": [
         "e-pasts",
         "migrācija",
@@ -562,7 +562,7 @@
     "sl": {
       "title": "I've Moved",
       "shortDescription": "Vodena selitev s stare e-pošte: nastavitev, prijave, povejte ljudem.",
-      "description": "I've Moved vas pouči tako, da pustite stari e-poštni naslov. Nastavite oba predala, uvozite CSV upravitelja gesel in enkrat preberite pošto. Nato odklenite vodeno 90-dnevno izvajanje za ta naslov: odprite strani za spremembo e-pošte, spremljajte rezultate, pripravite osnutke zahtev ponudnika in ljudem povejte nov naslov, potem ko odobrite vsako sporočilo. Pošta in gesla ostanejo v vašem računalniku. To je pripomoček za vodeno selitev – ne nenadzorovan menjalnik prijave in ne bančno orodje za samodejno izpolnjevanje.",
+      "description": "I've Moved vas pouči tako, da pustite stari e-poštni naslov. Nastavite oba predala, uvozite CSV upravitelja gesel in enkrat preberite pošto. Nato odklenite vodeno 90-dnevno izvajanje za ta naslov: odprite strani za spremembo e-pošte, spremljajte rezultate, pripravite osnutke zahtev ponudnika in ljudem povejte nov naslov, potem ko odobrite vsako sporočilo. Pošta in gesla ostanejo v vašem računalniku. To je pripomoček za vodeno selitev – ne nenadzorovan menjalnik prijave in ne bančno orodje za samodejno izpolnjevanje.\n\nIzbirni pomočnik AI: če v nastavitvah dodate svoj ključ API, lahko I've Moved predlaga naslednje korake z uporabo generativnega AI v živo. Predlogi se prikažejo le, ko vprašate, za vsako dejanje AI pa je še vedno potrebno vaše soglasje. Prijavite neprimerno vsebino, ustvarjeno z umetno inteligenco, založniku na stik za podporo, prikazan na tem seznamu.",
       "keywords": [
         "e-pošta",
         "migracije",
@@ -577,7 +577,7 @@
     "ca": {
       "title": "I've Moved",
       "shortDescription": "Migració guiada des d'un correu electrònic antic: configuració, inicis de sessió, dir-li a la gent.",
-      "description": "I've Moved us ajuda a deixar una adreça de correu electrònic antiga. Configureu les dues safates d'entrada, importeu un CSV de gestor de contrasenyes i llegiu el correu una vegada. A continuació, desbloquegeu una execució guiada de 90 dies per a aquesta adreça: obriu pàgines de correu electrònic de canvis, feu un seguiment dels resultats, esborranys les sol·licituds dels proveïdors i indiqueu a la gent la nova adreça després d'aprovar cada missatge. El correu i les contrasenyes romanen a l'ordinador. Aquesta és una utilitat de migració guiada, no un canviador d'inici de sessió sense vigilància ni una eina d'emplenament automàtic bancari.",
+      "description": "I've Moved us ajuda a deixar una adreça de correu electrònic antiga. Configureu les dues safates d'entrada, importeu un CSV de gestor de contrasenyes i llegiu el correu una vegada. A continuació, desbloquegeu una execució guiada de 90 dies per a aquesta adreça: obriu pàgines de correu electrònic de canvis, feu un seguiment dels resultats, esborranys les sol·licituds dels proveïdors i indiqueu a la gent la nova adreça després d'aprovar cada missatge. El correu i les contrasenyes romanen a l'ordinador. Aquesta és una utilitat de migració guiada, no un canviador d'inici de sessió sense vigilància ni una eina d'emplenament automàtic bancari.\n\nAssistent d'IA opcional: si afegiu la vostra pròpia clau d'API a Configuració, I've Moved pot suggerir els passos següents mitjançant l'IA generativa en directe. Els suggeriments només apareixen quan ho demanes i cada acció d'IA encara necessita el teu consentiment. Informa del contingut generat per IA inadequat a l'editor al contacte d'assistència que es mostra en aquesta fitxa.",
       "keywords": [
         "correu electrònic",
         "migració",
@@ -592,7 +592,7 @@
     "ur": {
       "title": "I've Moved",
       "shortDescription": "ایک پرانے ای میل سے گائیڈڈ ہجرت: سیٹ اپ، لاگ ان، لوگوں کو بتائیں۔",
-      "description": "I've Moved آپ کو ایک پرانا ای میل ایڈریس چھوڑنے کی تربیت دیتا ہے۔ دونوں ان باکسز کو ترتیب دیں، پاس ورڈ مینیجر CSV درآمد کریں، اور میل ایک بار پڑھیں۔ پھر اس ایڈریس کے لیے 90 دن کی گائیڈڈ رن کو کھولیں: تبدیلی کے ای میل کے صفحات کھولیں، نتائج کو ٹریک کریں، فراہم کنندہ کی درخواستوں کا مسودہ بنائیں، اور ہر پیغام کو منظور کرنے کے بعد لوگوں کو نیا پتہ بتائیں۔ میل اور پاس ورڈ آپ کے کمپیوٹر پر رہتے ہیں۔ یہ ایک گائیڈڈ مائیگریشن یوٹیلیٹی ہے — نہ کہ لاگ ان چینجر اور نہ ہی بینک آٹو فل ٹول۔",
+      "description": "I've Moved آپ کو ایک پرانا ای میل ایڈریس چھوڑنے کی تربیت دیتا ہے۔ دونوں ان باکسز کو ترتیب دیں، پاس ورڈ مینیجر CSV درآمد کریں، اور میل ایک بار پڑھیں۔ پھر اس ایڈریس کے لیے 90 دن کی گائیڈڈ رن کو کھولیں: تبدیلی کے ای میل کے صفحات کھولیں، نتائج کو ٹریک کریں، فراہم کنندہ کی درخواستوں کا مسودہ بنائیں، اور ہر پیغام کو منظور کرنے کے بعد لوگوں کو نیا پتہ بتائیں۔ میل اور پاس ورڈ آپ کے کمپیوٹر پر رہتے ہیں۔ یہ ایک گائیڈڈ مائیگریشن یوٹیلیٹی ہے — نہ کہ لاگ ان چینجر اور نہ ہی بینک آٹو فل ٹول۔\n\nاختیاری AI معاون: اگر آپ ترتیبات میں اپنی API کلید شامل کرتے ہیں، تو I've Moved لائیو جنریٹو AI کا استعمال کرتے ہوئے اگلے اقدامات تجویز کر سکتا ہے۔ تجاویز صرف اس وقت ظاہر ہوتی ہیں جب آپ پوچھتے ہیں، اور ہر AI عمل کو اب بھی آپ کی رضامندی کی ضرورت ہوتی ہے۔ اس فہرست میں دکھائے گئے معاون رابطہ پر پبلشر کو AI سے تیار کردہ نامناسب مواد کی اطلاع دیں۔",
       "keywords": [
         "ای میل",
         "نقل مکانی",
@@ -607,7 +607,7 @@
     "bn": {
       "title": "I've Moved",
       "shortDescription": "একটি পুরানো ইমেল থেকে নির্দেশিত মাইগ্রেশন: সেটআপ, লগইন, লোকেদের বলুন।",
-      "description": "I've Moved একটি পুরানো ইমেল ঠিকানা ছেড়ে যাওয়ার মাধ্যমে আপনাকে প্রশিক্ষণ দেয়। উভয় ইনবক্স সেট আপ করুন, একটি পাসওয়ার্ড-ম্যানেজার CSV আমদানি করুন এবং একবার মেল পড়ুন৷ তারপর সেই ঠিকানার জন্য একটি নির্দেশিত 90-দিনের দৌড় আনলক করুন: পরিবর্তন-ইমেল পৃষ্ঠাগুলি খুলুন, ফলাফলগুলি ট্র্যাক করুন, খসড়া প্রদানকারীর অনুরোধগুলি, এবং আপনি প্রতিটি বার্তা অনুমোদন করার পরে লোকেদের নতুন ঠিকানা বলুন৷ মেল এবং পাসওয়ার্ড আপনার কম্পিউটারে থাকে। এটি একটি নির্দেশিত মাইগ্রেশন ইউটিলিটি — একটি অনুপস্থিত লগইন চেঞ্জার নয় এবং একটি ব্যাঙ্ক অটোফিল টুল নয়৷",
+      "description": "I've Moved একটি পুরানো ইমেল ঠিকানা ছেড়ে যাওয়ার মাধ্যমে আপনাকে প্রশিক্ষণ দেয়। উভয় ইনবক্স সেট আপ করুন, একটি পাসওয়ার্ড-ম্যানেজার CSV আমদানি করুন এবং একবার মেল পড়ুন৷ তারপর সেই ঠিকানার জন্য একটি নির্দেশিত 90-দিনের দৌড় আনলক করুন: পরিবর্তন-ইমেল পৃষ্ঠাগুলি খুলুন, ফলাফলগুলি ট্র্যাক করুন, খসড়া প্রদানকারীর অনুরোধগুলি, এবং আপনি প্রতিটি বার্তা অনুমোদন করার পরে লোকেদের নতুন ঠিকানা বলুন৷ মেল এবং পাসওয়ার্ড আপনার কম্পিউটারে থাকে। এটি একটি নির্দেশিত মাইগ্রেশন ইউটিলিটি — একটি অনুপস্থিত লগইন চেঞ্জার নয় এবং একটি ব্যাঙ্ক অটোফিল টুল নয়৷\n\nঐচ্ছিক AI সহকারী: আপনি যদি সেটিংসে নিজের API কী যোগ করেন, তাহলে I've Moved লাইভ জেনারেটিভ AI ব্যবহার করে পরবর্তী পদক্ষেপের পরামর্শ দিতে পারে। আপনি যখন জিজ্ঞাসা করেন তখনই প্রস্তাবনাগুলি উপস্থিত হয় এবং প্রতিটি AI অ্যাকশনের জন্য এখনও আপনার সম্মতি প্রয়োজন৷ এই তালিকায় দেখানো সমর্থন পরিচিতিতে প্রকাশকের কাছে অনুপযুক্ত AI-উত্পন্ন সামগ্রীর প্রতিবেদন করুন৷",
       "keywords": [
         "ইমেইল",
         "মাইগ্রেশন",
@@ -622,7 +622,7 @@
     "fil": {
       "title": "I've Moved",
       "shortDescription": "May gabay na paglipat sa isang lumang email: pag-setup, pag-login, sabihin sa mga tao.",
-      "description": "Tinuturuan ka ng I've Moved sa pamamagitan ng pag-iwan ng lumang email address. I-set up ang parehong mga inbox, mag-import ng password-manager CSV, at basahin ang mail nang isang beses. Pagkatapos ay i-unlock ang isang may gabay na 90-araw na pagtakbo para sa address na iyon: buksan ang mga page ng pagbabago-email, subaybayan ang mga resulta, draft ng mga kahilingan sa provider, at sabihin sa mga tao ang bagong address pagkatapos mong aprubahan ang bawat mensahe. Ang mail at mga password ay mananatili sa iyong computer. Ito ay isang guided migration utility — hindi isang unattended login changer at hindi isang bank autofill tool.",
+      "description": "Tinuturuan ka ng I've Moved sa pamamagitan ng pag-iwan ng lumang email address. I-set up ang parehong mga inbox, mag-import ng password-manager CSV, at basahin ang mail nang isang beses. Pagkatapos ay i-unlock ang isang may gabay na 90-araw na pagtakbo para sa address na iyon: buksan ang mga page ng pagbabago-email, subaybayan ang mga resulta, draft ng mga kahilingan sa provider, at sabihin sa mga tao ang bagong address pagkatapos mong aprubahan ang bawat mensahe. Ang mail at mga password ay mananatili sa iyong computer. Ito ay isang guided migration utility — hindi isang unattended login changer at hindi isang bank autofill tool.\n\nOpsyonal na AI assistant: kung idaragdag mo ang sarili mong API key sa Mga Setting, maaaring magmungkahi ang I've Moved ng mga susunod na hakbang gamit ang live na generative AI. Lalabas lang ang mga suhestyon kapag nagtanong ka, at kailangan pa rin ng bawat pagkilos ng AI ang iyong pahintulot. Mag-ulat ng hindi naaangkop na nilalamang binuo ng AI sa publisher sa contact ng suporta na ipinapakita sa listahang ito.",
       "keywords": [
         "email",
         "migrasyon",
@@ -637,7 +637,7 @@
     "af": {
       "title": "I've Moved",
       "shortDescription": "Begeleide migrasie vanaf 'n ou e-pos: opstel, aanmeldings, vertel mense.",
-      "description": "I've Moved lei jou af deur 'n ou e-posadres te los. Stel albei inkassies op, voer 'n wagwoordbestuurder-CSV in en lees e-pos een keer. Ontsluit dan 'n geleide 90-dae lopie vir daardie adres: maak verandering-e-posbladsye oop, spoor uitkomste na, stel verskafferversoeke op, en vertel mense die nuwe adres nadat jy elke boodskap goedgekeur het. Pos en wagwoorde bly op jou rekenaar. Dit is 'n geleide migrasie-hulpmiddel - nie 'n onbewaakte aanmeldwisselaar nie en nie 'n bankoutovul-instrument nie.",
+      "description": "I've Moved lei jou af deur 'n ou e-posadres te los. Stel albei inkassies op, voer 'n wagwoordbestuurder-CSV in en lees e-pos een keer. Ontsluit dan 'n geleide 90-dae lopie vir daardie adres: maak verandering-e-posbladsye oop, spoor uitkomste na, stel verskafferversoeke op, en vertel mense die nuwe adres nadat jy elke boodskap goedgekeur het. Pos en wagwoorde bly op jou rekenaar. Dit is 'n geleide migrasie-hulpmiddel - nie 'n onbewaakte aanmeldwisselaar nie en nie 'n bankoutovul-instrument nie.\n\nOpsionele KI-assistent: as jy jou eie API-sleutel in Instellings byvoeg, kan I've Moved volgende stappe voorstel deur lewendige generatiewe KI te gebruik. Voorstelle verskyn net wanneer jy vra, en elke KI-aksie het steeds jou toestemming nodig. Rapporteer onvanpaste KI-gegenereerde inhoud aan die uitgewer by die ondersteuningskontak wat op hierdie lysinskrywing gewys word.",
       "keywords": [
         "e-pos",
         "migrasie",
@@ -652,7 +652,7 @@
     "sq": {
       "title": "I've Moved",
       "shortDescription": "Migrimi i drejtuar nga një email i vjetër: konfigurimi, hyrjet, tregojuni njerëzve.",
-      "description": "I've Moved ju udhëzon duke lënë një adresë të vjetër emaili. Konfiguro të dyja kutitë hyrëse, importo një CSV të menaxherit të fjalëkalimeve dhe lexoje postën një herë. Më pas zhbllokoni një drejtim të udhëzuar 90-ditor për atë adresë: hapni faqet e ndryshimit të emailit, gjurmoni rezultatet, hartoni kërkesat e ofruesve dhe tregojuni njerëzve adresën e re pasi të miratoni çdo mesazh. Posta dhe fjalëkalimet qëndrojnë në kompjuterin tuaj. Ky është një mjet i udhëzuar migrimi - jo një ndërrues i pambikëqyrur identifikimi dhe jo një mjet automatik i bankës.",
+      "description": "I've Moved ju udhëzon duke lënë një adresë të vjetër emaili. Konfiguro të dyja kutitë hyrëse, importo një CSV të menaxherit të fjalëkalimeve dhe lexoje postën një herë. Më pas zhbllokoni një drejtim të udhëzuar 90-ditor për atë adresë: hapni faqet e ndryshimit të emailit, gjurmoni rezultatet, hartoni kërkesat e ofruesve dhe tregojuni njerëzve adresën e re pasi të miratoni çdo mesazh. Posta dhe fjalëkalimet qëndrojnë në kompjuterin tuaj. Ky është një mjet i udhëzuar migrimi - jo një ndërrues i pambikëqyrur identifikimi dhe jo një mjet automatik i bankës.\n\nAsistent opsional i AI: nëse shtoni çelësin tuaj API te Cilësimet, I've Moved mund të sugjerojë hapat e mëtejshëm duke përdorur AI gjeneruese të drejtpërdrejtë. Sugjerimet shfaqen vetëm kur ju kërkoni dhe çdo veprim i AI ka ende nevojë për pëlqimin tuaj. Raporto përmbajtjen e papërshtatshme të krijuar nga AI te botuesi në kontaktin e mbështetjes që shfaqet në këtë listim.",
       "keywords": [
         "email",
         "migrimi",
@@ -667,7 +667,7 @@
     "sw": {
       "title": "I've Moved",
       "shortDescription": "Uhamiaji unaoongozwa kutoka kwa barua pepe ya zamani: kuweka mipangilio, kuingia, kuwaambia watu.",
-      "description": "I've Moved hukufundisha kupitia kuacha barua pepe ya zamani. Sanidi vikasha vyote viwili, ingiza CSV ya kidhibiti nenosiri, na usome barua mara moja. Kisha ufungue muda ulioongozwa wa siku 90 wa anwani hiyo: fungua kurasa za barua pepe za mabadiliko, fuatilia matokeo, rasimu ya maombi ya mtoa huduma, na uwaambie watu anwani mpya baada ya kuidhinisha kila ujumbe. Barua na nenosiri hukaa kwenye kompyuta yako. Hili ni shirika la uhamiaji linaloongozwa - si kibadilishaji cha kuingia bila kushughulikiwa na si zana ya benki ya kujaza kiotomatiki.",
+      "description": "I've Moved hukufundisha kupitia kuacha barua pepe ya zamani. Sanidi vikasha vyote viwili, ingiza CSV ya kidhibiti nenosiri, na usome barua mara moja. Kisha ufungue muda ulioongozwa wa siku 90 wa anwani hiyo: fungua kurasa za barua pepe za mabadiliko, fuatilia matokeo, rasimu ya maombi ya mtoa huduma, na uwaambie watu anwani mpya baada ya kuidhinisha kila ujumbe. Barua na nenosiri hukaa kwenye kompyuta yako. Hili ni shirika la uhamiaji linaloongozwa - si kibadilishaji cha kuingia bila kushughulikiwa na si zana ya benki ya kujaza kiotomatiki.\n\nMsaidizi wa hiari wa AI: ukiongeza ufunguo wako wa API katika Mipangilio, I've Moved inaweza kupendekeza hatua zinazofuata kwa kutumia AI inayozalisha moja kwa moja. Mapendekezo huonekana tu unapouliza, na kila kitendo cha AI bado kinahitaji idhini yako. Ripoti maudhui yasiyofaa yanayotokana na AI kwa mchapishaji kwenye anwani ya usaidizi iliyoonyeshwa kwenye uorodheshaji huu.",
       "keywords": [
         "barua pepe",
         "uhamiaji",
@@ -682,7 +682,7 @@
     "gl": {
       "title": "I've Moved",
       "shortDescription": "Migración guiada desde un correo electrónico antigo: configuración, inicios de sesión, aviso á xente.",
-      "description": "I've Moved adestrate para deixar un enderezo de correo electrónico antigo. Configure as dúas caixas de entrada, importe un CSV de xestor de contrasinais e lea o correo unha vez. A continuación, desbloquea unha carreira guiada de 90 días para ese enderezo: abre páxinas de correo electrónico de cambios, fai un seguimento dos resultados, borra as solicitudes de provedores e dille á xente o novo enderezo despois de aprobar cada mensaxe. O correo e os contrasinais permanecen no teu ordenador. Esta é unha utilidade de migración guiada, non un cambiador de inicio de sesión desatendido nin unha ferramenta de enchido automático bancario.",
+      "description": "I've Moved adestrate para deixar un enderezo de correo electrónico antigo. Configure as dúas caixas de entrada, importe un CSV de xestor de contrasinais e lea o correo unha vez. A continuación, desbloquea unha carreira guiada de 90 días para ese enderezo: abre páxinas de correo electrónico de cambios, fai un seguimento dos resultados, borra as solicitudes de provedores e dille á xente o novo enderezo despois de aprobar cada mensaxe. O correo e os contrasinais permanecen no teu ordenador. Esta é unha utilidade de migración guiada, non un cambiador de inicio de sesión desatendido nin unha ferramenta de enchido automático bancario.\n\nAsistente de IA opcional: se engades a túa propia clave de API en Configuración, I've Moved pode suxerir os seguintes pasos usando a IA xerativa en directo. As suxestións só aparecen cando as preguntas, e cada acción da IA ​​aínda necesita o teu consentimento. Informa ao editor de contido xerado pola IA inadecuado no contacto de asistencia que se mostra nesta ficha.",
       "keywords": [
         "correo electrónico",
         "migración",
@@ -697,7 +697,7 @@
     "eu": {
       "title": "I've Moved",
       "shortDescription": "Migrazio gidatua posta elektroniko zahar batetik: konfiguratu, saioa hasi, jendeari esan.",
-      "description": "I've Moved-ek helbide elektroniko zahar bat utziz trebatzen zaitu. Konfiguratu bi sarrera-ontziak, inportatu pasahitz-kudeatzailearen CSV bat eta irakurri mezua behin. Ondoren, desblokeatu helbide horretarako 90 eguneko exekuzio gidatua: ireki aldaketen posta elektronikoko orriak, egin emaitzen jarraipena, hornitzaileen eskaeren zirriborroa eta mezu bakoitza onartu ondoren helbide berria esan jendeari. Posta eta pasahitzak zure ordenagailuan geratzen dira. Gidatutako migrazio-erabilgarritasun bat da hau, ez arretarik gabeko saio-hasiera-aldatzaile bat eta ez bankuko betetze automatikoko tresna bat.",
+      "description": "I've Moved-ek helbide elektroniko zahar bat utziz trebatzen zaitu. Konfiguratu bi sarrera-ontziak, inportatu pasahitz-kudeatzailearen CSV bat eta irakurri mezua behin. Ondoren, desblokeatu helbide horretarako 90 eguneko exekuzio gidatua: ireki aldaketen posta elektronikoko orriak, egin emaitzen jarraipena, hornitzaileen eskaeren zirriborroa eta mezu bakoitza onartu ondoren helbide berria esan jendeari. Posta eta pasahitzak zure ordenagailuan geratzen dira. Gidatutako migrazio-erabilgarritasun bat da hau, ez arretarik gabeko saio-hasiera-aldatzaile bat eta ez bankuko betetze automatikoko tresna bat.\n\nAukerako AI laguntzailea: Ezarpenetan zure API gakoa gehitzen baduzu, I've Moved-ek hurrengo urratsak iradoki ditzake zuzeneko AI sortzailea erabiliz. Iradokizunak eskatzen duzunean bakarrik agertzen dira, eta AI ekintza bakoitzak zure baimena behar du oraindik. Eman AI bidez sortutako eduki desegokia argitaratzaileari zerrenda honetan agertzen den laguntza-kontaktuan.",
       "keywords": [
         "posta elektronikoa",
         "migrazioa",
@@ -712,7 +712,7 @@
     "is": {
       "title": "I've Moved",
       "shortDescription": "Leiðsögn um flutning frá gömlum tölvupósti: uppsetning, innskráningar, segðu fólki frá.",
-      "description": "I've Moved þjálfar þig með því að skilja eftir gamalt netfang. Settu upp bæði pósthólf, fluttu inn CSV lykilorðastjóra og lestu póst einu sinni. Opnaðu síðan 90 daga hlaup með leiðsögn fyrir það heimilisfang: opnaðu breytingapóstsíður, fylgdu niðurstöðum, drögum beiðnir frá veitendum og segðu fólki nýja heimilisfangið eftir að þú hefur samþykkt hvert skeyti. Póstur og lykilorð verða áfram á tölvunni þinni. Þetta er flutningsforrit með leiðsögn - ekki eftirlitslaus innskráningarbreytir og ekki sjálfvirkt útfyllingartæki banka.",
+      "description": "I've Moved þjálfar þig með því að skilja eftir gamalt netfang. Settu upp bæði pósthólf, fluttu inn CSV lykilorðastjóra og lestu póst einu sinni. Opnaðu síðan 90 daga hlaup með leiðsögn fyrir það heimilisfang: opnaðu breytingapóstsíður, fylgdu niðurstöðum, drögum beiðnir frá veitendum og segðu fólki nýja heimilisfangið eftir að þú hefur samþykkt hvert skeyti. Póstur og lykilorð verða áfram á tölvunni þinni. Þetta er flutningsforrit með leiðsögn - ekki eftirlitslaus innskráningarbreytir og ekki sjálfvirkt útfyllingartæki banka.\n\nValfrjáls gervigreind aðstoðarmaður: ef þú bætir við þínum eigin API lykli í stillingum getur I've Moved stungið upp á næstu skrefum með því að nota lifandi gervigreind. Tillögur birtast aðeins þegar þú spyrð og allar gervigreindaraðgerðir þurfa samt samþykki þitt. Tilkynntu óviðeigandi gervigreind-myndað efni til útgefanda hjá stuðningstengiliðnum sem sýnt er á þessari skráningu.",
       "keywords": [
         "tölvupósti",
         "fólksflutninga",
@@ -727,7 +727,7 @@
     "cy": {
       "title": "I've Moved",
       "shortDescription": "Mudo dan arweiniad oddi ar hen e-bost: gosod, mewngofnodi, dweud wrth bobl.",
-      "description": "Mae I've Moved yn eich hyfforddi trwy adael hen gyfeiriad e-bost. Gosodwch y ddau fewnflwch, mewnforiwch CSV rheolwr cyfrinair, a darllenwch bost unwaith. Yna datgloi rhediad 90 diwrnod dan arweiniad ar gyfer y cyfeiriad hwnnw: agor tudalennau e-bost newid, olrhain canlyniadau, drafftio ceisiadau darparwr, a dweud wrth bobl y cyfeiriad newydd ar ôl i chi gymeradwyo pob neges. Mae post a chyfrineiriau yn aros ar eich cyfrifiadur. Cyfleustodau mudo dan arweiniad yw hwn - nid newidiwr mewngofnodi heb oruchwyliaeth ac nid offeryn awtolenwi banc.",
+      "description": "Mae I've Moved yn eich hyfforddi trwy adael hen gyfeiriad e-bost. Gosodwch y ddau fewnflwch, mewnforiwch CSV rheolwr cyfrinair, a darllenwch bost unwaith. Yna datgloi rhediad 90 diwrnod dan arweiniad ar gyfer y cyfeiriad hwnnw: agor tudalennau e-bost newid, olrhain canlyniadau, drafftio ceisiadau darparwr, a dweud wrth bobl y cyfeiriad newydd ar ôl i chi gymeradwyo pob neges. Mae post a chyfrineiriau yn aros ar eich cyfrifiadur. Cyfleustodau mudo dan arweiniad yw hwn - nid newidiwr mewngofnodi heb oruchwyliaeth ac nid offeryn awtolenwi banc.\n\nCynorthwyydd AI dewisol: os ychwanegwch eich allwedd API eich hun yn y Gosodiadau, gall I've Moved awgrymu'r camau nesaf gan ddefnyddio AI cynhyrchiol byw. Dim ond pan fyddwch chi'n gofyn y bydd awgrymiadau'n ymddangos, ac mae angen eich caniatâd o hyd ar gyfer pob gweithred AI. Adrodd am gynnwys amhriodol a gynhyrchir gan AI i'r cyhoeddwr yn y cyswllt cymorth a ddangosir ar y rhestriad hwn.",
       "keywords": [
         "ebost",
         "mudo",
@@ -742,7 +742,7 @@
     "ne": {
       "title": "I've Moved",
       "shortDescription": "पुरानो इमेलबाट निर्देशित माइग्रेसन: सेटअप, लगइनहरू, मानिसहरूलाई बताउनुहोस्।",
-      "description": "I've Moved ले तपाईंलाई पुरानो इमेल ठेगाना छोडेर प्रशिक्षण दिन्छ। दुबै इनबक्सहरू सेट अप गर्नुहोस्, पासवर्ड-प्रबन्धक CSV आयात गर्नुहोस्, र एक पटक मेल पढ्नुहोस्। त्यसपछि त्यो ठेगानाको लागि निर्देशित 90-दिनको दौड अनलक गर्नुहोस्: परिवर्तन-इमेल पृष्ठहरू खोल्नुहोस्, परिणामहरू ट्र्याक गर्नुहोस्, ड्राफ्ट प्रदायक अनुरोधहरू, र तपाईंले प्रत्येक सन्देश अनुमोदन गरेपछि मानिसहरूलाई नयाँ ठेगाना बताउनुहोस्। मेल र पासवर्डहरू तपाईंको कम्प्युटरमा रहन्छन्। यो एक निर्देशित माइग्रेसन उपयोगिता हो — एक अटेन्डेड लगइन परिवर्तक होइन र बैंक स्वत: भरण उपकरण होइन।",
+      "description": "I've Moved ले तपाईंलाई पुरानो इमेल ठेगाना छोडेर प्रशिक्षण दिन्छ। दुबै इनबक्सहरू सेट अप गर्नुहोस्, पासवर्ड-प्रबन्धक CSV आयात गर्नुहोस्, र एक पटक मेल पढ्नुहोस्। त्यसपछि त्यो ठेगानाको लागि निर्देशित 90-दिनको दौड अनलक गर्नुहोस्: परिवर्तन-इमेल पृष्ठहरू खोल्नुहोस्, परिणामहरू ट्र्याक गर्नुहोस्, ड्राफ्ट प्रदायक अनुरोधहरू, र तपाईंले प्रत्येक सन्देश अनुमोदन गरेपछि मानिसहरूलाई नयाँ ठेगाना बताउनुहोस्। मेल र पासवर्डहरू तपाईंको कम्प्युटरमा रहन्छन्। यो एक निर्देशित माइग्रेसन उपयोगिता हो — एक अटेन्डेड लगइन परिवर्तक होइन र बैंक स्वत: भरण उपकरण होइन।\n\nऐच्छिक एआई सहायक: यदि तपाईंले सेटिङहरूमा आफ्नै API कुञ्जी थप्नुभयो भने, I've Moved ले लाइभ जेनेरेटिभ एआई प्रयोग गरेर अर्को चरणहरू सुझाव दिन सक्छ। तपाईंले सोध्दा मात्र सुझावहरू देखा पर्छन्, र प्रत्येक AI कार्यलाई अझै पनि तपाईंको सहमति चाहिन्छ। यस सूचीमा देखाइएको समर्थन सम्पर्कमा प्रकाशकलाई अनुपयुक्त AI-उत्पन्न सामग्री रिपोर्ट गर्नुहोस्।",
       "keywords": [
         "इमेल",
         "माइग्रेसन",
@@ -757,7 +757,7 @@
     "ta": {
       "title": "I've Moved",
       "shortDescription": "பழைய மின்னஞ்சலில் இருந்து வழிகாட்டப்பட்ட இடம்பெயர்வு: அமைவு, உள்நுழைவுகள், மக்களுக்குச் சொல்லுங்கள்.",
-      "description": "I've Moved பழைய மின்னஞ்சல் முகவரியை விட்டுவிட்டு உங்களுக்கு பயிற்சி அளிக்கிறது. இரண்டு இன்பாக்ஸ்களையும் அமைக்கவும், கடவுச்சொல்-நிர்வாகி CSV ஐ இறக்குமதி செய்து, அஞ்சலை ஒருமுறை படிக்கவும். பின்னர் அந்த முகவரிக்கான வழிகாட்டி 90 நாள் ஓட்டத்தைத் திறக்கவும்: மாற்றம்-மின்னஞ்சல் பக்கங்களைத் திறக்கவும், விளைவுகளைக் கண்காணிக்கவும், வழங்குநர் கோரிக்கைகளை வரைவு செய்யவும், மேலும் ஒவ்வொரு செய்தியையும் நீங்கள் அங்கீகரித்த பிறகு புதிய முகவரியை மக்களுக்குச் சொல்லவும். அஞ்சல் மற்றும் கடவுச்சொற்கள் உங்கள் கணினியில் இருக்கும். இது ஒரு வழிகாட்டப்பட்ட இடம்பெயர்வுப் பயன்பாடாகும் — கவனிக்கப்படாத உள்நுழைவு மாற்றி அல்ல, வங்கியின் தானாக நிரப்பும் கருவி அல்ல.",
+      "description": "I've Moved பழைய மின்னஞ்சல் முகவரியை விட்டுவிட்டு உங்களுக்கு பயிற்சி அளிக்கிறது. இரண்டு இன்பாக்ஸ்களையும் அமைக்கவும், கடவுச்சொல்-நிர்வாகி CSV ஐ இறக்குமதி செய்து, அஞ்சலை ஒருமுறை படிக்கவும். பின்னர் அந்த முகவரிக்கான வழிகாட்டி 90 நாள் ஓட்டத்தைத் திறக்கவும்: மாற்றம்-மின்னஞ்சல் பக்கங்களைத் திறக்கவும், விளைவுகளைக் கண்காணிக்கவும், வழங்குநர் கோரிக்கைகளை வரைவு செய்யவும், மேலும் ஒவ்வொரு செய்தியையும் நீங்கள் அங்கீகரித்த பிறகு புதிய முகவரியை மக்களுக்குச் சொல்லவும். அஞ்சல் மற்றும் கடவுச்சொற்கள் உங்கள் கணினியில் இருக்கும். இது ஒரு வழிகாட்டப்பட்ட இடம்பெயர்வுப் பயன்பாடாகும் — கவனிக்கப்படாத உள்நுழைவு மாற்றி அல்ல, வங்கியின் தானாக நிரப்பும் கருவி அல்ல.\n\nவிருப்பமான AI உதவியாளர்: அமைப்புகளில் உங்களின் சொந்த API விசையைச் சேர்த்தால், I've Moved ஆனது லைவ் ஜெனரேட்டிவ் AIஐப் பயன்படுத்தி அடுத்த படிகளைப் பரிந்துரைக்கும். நீங்கள் கேட்கும் போது மட்டுமே பரிந்துரைகள் தோன்றும், மேலும் ஒவ்வொரு AI செயலுக்கும் உங்கள் ஒப்புதல் தேவை. பொருத்தமற்ற AI-உருவாக்கிய உள்ளடக்கத்தைப் பற்றி இந்தப் பட்டியலில் காட்டப்பட்டுள்ள ஆதரவு தொடர்பில் வெளியீட்டாளரிடம் புகாரளிக்கவும்.",
       "keywords": [
         "மின்னஞ்சல்",
         "இடம்பெயர்தல்",

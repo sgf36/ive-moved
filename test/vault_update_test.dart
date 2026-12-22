@@ -112,4 +112,20 @@ void main() {
       1,
     );
   });
+
+  test('already-changed logins are not sent to the vault rewrite', () {
+    final marked = markAccountAlreadyChanged(
+      account: item(),
+      oldEmail: oldEmail,
+      newEmail: newEmail,
+      value: true,
+    );
+    expect(marked.vaultAlreadyUpdated, isTrue);
+    expect(marked.outcome, Outcome.changed);
+    expect(marked.username, newEmail);
+    expect(accountsNeedingVaultUpdate([marked]), isEmpty);
+
+    final hidden = item(outcome: Outcome.changed).copyWith(hidden: true);
+    expect(accountsNeedingVaultUpdate([hidden]), isEmpty);
+  });
 }

@@ -266,6 +266,48 @@ class OnePasswordCli {
       final id = '${raw['id'] ?? ''}'.trim();
       if (id.isEmpty) continue;
 
+      final listedUser = _listedUsername(raw);
+      final listedUrls = _loginUrls(raw);
+
+      ({String host, String find, String next})? listedTarget;
+      var alreadyNew = false;
+      var hostCouldMatch = listedUrls.isEmpty;
+      for (final target in targets) {
+        final hostOk = listedUrls.isEmpty
+            ? true
+            : listedUrls.any((url) => _hostMatches(url, target.host));
+        if (!hostOk) continue;
+        hostCouldMatch = true;
+        if (listedUser.isEmpty) {
+          listedTarget ??= target;
+          continue;
+        }
+        final user = listedUser.toLowerCase();
+        if (user == target.next.toLowerCase()) {
+          alreadyNew = true;
+          break;
+        }
+        if (user == target.find) {
+          listedTarget = target;
+        }
+      }
+      if (alreadyNew) {
+        skipped++;
+        continue;
+      }
+      if (!hostCouldMatch) {
+        skipped++;
+        continue;
+      }
+      if (listedUser.isNotEmpty && listedTarget == null) {
+        skipped++;
+        continue;
+      }
+      if (listedUser.isEmpty && listedUrls.isEmpty) {
+        skipped++;
+        continue;
+      }
+
       final detail = await _run(op, ['item', 'get', id, '--format=json']);
       if (detail.exitCode != 0) {
         skipped++;
@@ -348,6 +390,18 @@ class OnePasswordCli {
 
   static String _stderr(ProcessResult result) =>
       result.stderr.toString().trim();
+
+  static String _listedUsername(Map raw) {
+    var username = '${raw['additional_information'] ?? ''}'.trim();
+    if (username.contains('\n')) {
+      username = username.split(RegExp(r'\r?\n')).first.trim();
+    }
+    if (username.isEmpty) {
+      final title = '${raw['title'] ?? raw['name'] ?? ''}'.trim();
+      if (title.contains('@')) username = title;
+    }
+    return username;
+  }
 
   static String? _loginUsername(Map item) {
     final fields = item['fields'];

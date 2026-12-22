@@ -17,12 +17,13 @@ import urllib.request
 from pathlib import Path
 
 APP = "6848817079"
-VERSION = "3bb86d17-0c54-4bad-9d3d-513060eaf64b"
+# iOS 2.1.0. Do not attach a build to 1.0 or 2.0.0 (READY_FOR_SALE).
+VERSION = "d5e2b866-0a4b-4820-a34c-162d48711f9e"
 IAP = "6849589609"
 IAP_VERSION = "f62fda27-d99b-4a05-b63a-0c009ff6ceb1"
 PLATFORM = "IOS"
-# GitHub run that uploaded the first signed iPad IPA.
-MIN_BUILD = 21
+# 2.1.0 is GitHub run 61+. Do not attach 1.0 builds 34 or 37, or 2.0.0 build 53.
+MIN_BUILD = 61
 KEY_PATH = Path(
     os.environ.get(
         "ASC_KEY_PATH",
@@ -226,7 +227,7 @@ def submit() -> int:
         sub_id = d["data"]["id"]
         print(f"created submission {sub_id}")
 
-    add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "iOS version 1.0")
+    add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "iOS version 2.1.0")
     # IAP may already be WAITING_FOR_REVIEW on the Mac submission — still try.
     try:
         add_item(

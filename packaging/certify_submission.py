@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import shutil
 import sys
 import time
 import urllib.request
@@ -128,13 +129,17 @@ def build_listings(
         listing = listings[pc_code]
         pack = listing.get("packKey", "en")
         images = []
+        # One shared file name, repeated as PendingUpload on every language,
+        # makes commit fail with "conflicts with an existing entity".
+        icon_name = f"{pc_code}_icon.png"
         images.append(
             {
-                "fileName": ICON_NAME,
+                "fileName": icon_name,
                 "fileStatus": "PendingUpload",
                 "imageType": "Icon",
             }
         )
+        files[icon_name] = ICON
         for stage in STAGES:
             name = f"{pc_code}_{stage}.png"
             path = shot_path(pc_code, pack, stage)
@@ -150,7 +155,6 @@ def build_listings(
                 }
             )
         payload[pc_code] = {"baseListing": base_listing(listing, images), "platformOverrides": {}}
-    files[ICON_NAME] = ICON
     return payload, list(files.items())
 
 
@@ -252,7 +256,6 @@ def prepare_submission(sub: dict, listing_payload: dict, privacy: str) -> None:
     sub["pricing"] = {
         "trialPeriod": "NoFreeTrial",
         "marketSpecificPricings": {code: "NotAvailable" for code in SANCTIONED_MARKETS},
-        "sales": [],
         "priceId": "Free",
     }
     sub["packageDeliveryOptions"] = sub.get("packageDeliveryOptions") or {
@@ -311,10 +314,14 @@ def main() -> int:
         k for k in listings if k != "en-us"
     )
     listing_payload, files = build_listings(locales, listings)
+    privacy = meta.get("privacyPolicyUrl") or listings["en-us"]["privacyPolicyUrl"]
     if not MSIX.is_file():
         raise SystemExit(f"MSIX missing: {MSIX}. Rebuild it before certifying.")
-    files = [(MSIX.name, MSIX), *files]
-    log(f"Prepared {len(locales)} locales, {len(files)} zip entries, MSIX {MSIX.stat().st_size} bytes")
+    # A new file name avoids PendingDelete + PendingUpload of IveMoved.msix.
+    package = MSIX.with_name("IveMoved-2.1.0.0.msix")
+    shutil.copyfile(MSIX, package)
+    files = [(package.name, package), *files]
+    log(f"Prepared {len(locales)} locales, {len(files)} zip entries, MSIX {package.stat().st_size} bytes")
     if args.dry_run:
         return 0
 
@@ -338,7 +345,7 @@ def main() -> int:
     log(f"Submission {pend}")
     sub = client.get(f"/applications/{APP_ID}/submissions/{pend}")
     log(f"  current status={sub.get('status')} packages={len(sub.get('applicationPackages') or [])}")
-    attach_msix(sub, MSIX)
+    attach_msix(sub, package)
 
     snap_path = OUT_DIR / "draft_submission.json"
     OUT_DIR.mkdir(parents=True, exist_ok=True)

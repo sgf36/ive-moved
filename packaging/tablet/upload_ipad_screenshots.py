@@ -22,8 +22,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-# IOS platform version 1.0 on ASC app 6848817079 (shared with Mac).
-VERSION = "3bb86d17-0c54-4bad-9d3d-513060eaf64b"
+# IOS platform version 2.1.0. Do not replace screenshots on 1.0 or 2.0.0.
+VERSION = "d5e2b866-0a4b-4820-a34c-162d48711f9e"
 DISPLAY_TYPE = "APP_IPAD_PRO_3GEN_129"
 EXPECTED = (2732, 2048)
 ORDER = ["start", "setup", "mailbox", "run", "people", "account", "purchase"]

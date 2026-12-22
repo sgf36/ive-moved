@@ -269,6 +269,13 @@ class AppLocalizations {
   String get keepIt => _t('keepIt');
   String get remove => _t('remove');
   String get removeThisMove => _t('removeThisMove');
+  String get removeThisLogin => _t('removeThisLogin');
+  String get removeLoginTitle => _t('removeLoginTitle');
+  String get removeLoginBody => _t('removeLoginBody');
+  String get removeThisPerson => _t('removeThisPerson');
+  String get removePersonTitle => _t('removePersonTitle');
+  String get removePersonBody => _t('removePersonBody');
+  String get alreadyChanged => _t('alreadyChanged');
   String leavingDomain(String domain) =>
       _t('leavingDomain').replaceAll('{domain}', domain);
   String openThrough(String date) =>
@@ -416,8 +423,10 @@ class AppLocalizations {
   String get addStepHint => _t('addStepHint');
   String get addStep => _t('addStep');
   String get pagePath => _t('pagePath');
+  String get pagePathHint => _t('pagePathHint');
   String get pathNeedsSlash => _t('pathNeedsSlash');
   String get pathNoQuery => _t('pathNoQuery');
+  String get pathOffSite => _t('pathOffSite');
   String get playbookIntro => _t('playbookIntro');
   String get sharedPlaybook => _t('sharedPlaybook');
   String get wholeNote => _t('wholeNote');

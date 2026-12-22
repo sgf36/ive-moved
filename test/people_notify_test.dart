@@ -861,4 +861,77 @@ void main() {
     );
     expect(find.byKey(const Key('run-setup-go-logins')), findsNothing);
   });
+
+  testWidgets('logins and people rows can be removed with the red circle',
+      (tester) async {
+    tester.view.physicalSize = const Size(1240, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    AccountItem? removedLogin;
+    HumanSender? removedPerson;
+    AccountItem? alreadyChanged;
+
+    final run = MigrationRun(
+      id: 'run-1',
+      oldEmail: 'old@example.com',
+      newEmail: 'new@example.com',
+      startedOn: DateTime.utc(2026, 12, 1),
+      mailRead: true,
+      accounts: const [
+        AccountItem(
+          id: 'gh',
+          name: 'GitHub',
+          host: 'github.com',
+          username: 'old@example.com',
+        ),
+      ],
+      people: const [
+        HumanSender(
+          email: 'friend@gmail.com',
+          displayName: 'Alex Friend',
+          messageCount: 5,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        RunPage(
+          run: run,
+          today: DateTime.utc(2026, 12, 21),
+          note: null,
+          error: null,
+          onImport: (_) async {},
+          onOpen: (_) {},
+          onRemove: () {},
+          onRemoveAccount: (account) => removedLogin = account,
+          onRemovePerson: (person) => removedPerson = person,
+          onMarkAlreadyChanged: (account, value) {
+            if (value) alreadyChanged = account;
+          },
+          mailboxConnected: true,
+          canSendNotices: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('remove-login-gh')), findsOneWidget);
+    expect(find.byKey(const Key('already-changed-gh')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('already-changed-gh')));
+    await tester.pumpAndSettle();
+    expect(alreadyChanged?.id, 'gh');
+    await tester.tap(find.byKey(const Key('remove-login-gh')));
+    await tester.pumpAndSettle();
+    expect(removedLogin?.id, 'gh');
+
+    await tester.tap(find.byKey(const Key('run-surface-people')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('remove-person-friend@gmail.com')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('remove-person-friend@gmail.com')));
+    await tester.pumpAndSettle();
+    expect(removedPerson?.email, 'friend@gmail.com');
+  });
 }

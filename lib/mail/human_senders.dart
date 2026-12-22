@@ -493,10 +493,18 @@ List<HumanSender> humanSendersFromCorrespondents(
     for (final person in previouslyNotified)
       if (person.notified) person.email.trim().toLowerCase(),
   };
+  final hiddenPeople = [
+    for (final person in previouslyNotified)
+      if (person.hidden) person,
+  ];
+  final hidden = {
+    for (final person in hiddenPeople) person.email.trim().toLowerCase(),
+  };
   final merged = <String, HumanSender>{};
   for (final row in correspondents) {
     final email = row.email.trim().toLowerCase();
     if (email.isEmpty || !email.contains('@')) continue;
+    if (hidden.contains(email)) continue;
     if (sameAddress(email, oldEmail) || sameAddress(email, newEmail)) {
       continue;
     }
@@ -532,7 +540,7 @@ List<HumanSender> humanSendersFromCorrespondents(
       if (bSeen == null) return -1;
       return bSeen.compareTo(aSeen);
     });
-  return list;
+  return [...hiddenPeople, ...list];
 }
 
 HumanSender _combine(HumanSender a, HumanSender b) {

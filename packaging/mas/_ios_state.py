@@ -2,7 +2,7 @@
 from submit_for_review import APP, call, errs
 
 # Settled 19 Dec 2026: IOS 1.0 on same ASC app as Mac (universal purchase).
-IOS_VERSION = "3bb86d17-0c54-4bad-9d3d-513060eaf64b"
+IOS_VERSION = "d5e2b866-0a4b-4820-a34c-162d48711f9e"
 
 st, d = call("GET", f"apps/{APP}/appStoreVersions?limit=50")
 print("versions", st, errs(d) if st != 200 else "")

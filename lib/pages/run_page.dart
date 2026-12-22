@@ -26,6 +26,9 @@ class RunPage extends StatefulWidget {
     required this.onImport,
     required this.onOpen,
     required this.onRemove,
+    this.onRemoveAccount,
+    this.onRemovePerson,
+    this.onMarkAlreadyChanged,
     this.onRestartSetup,
     this.onPickFile,
     this.mailboxConnected = false,
@@ -78,6 +81,9 @@ class RunPage extends StatefulWidget {
   final Future<void> Function(String csv) onImport;
   final ValueChanged<AccountItem> onOpen;
   final VoidCallback onRemove;
+  final ValueChanged<AccountItem>? onRemoveAccount;
+  final ValueChanged<HumanSender>? onRemovePerson;
+  final void Function(AccountItem account, bool value)? onMarkAlreadyChanged;
   final VoidCallback? onRestartSetup;
   final Future<void> Function()? onPickFile;
   final bool mailboxConnected;
@@ -329,10 +335,13 @@ class _RunPageState extends State<RunPage>
               : l10n.runEndedOn(formatDay(run.lastDay, locale)),
           style: Imoved.quiet,
         ),
-        if (run.accounts.isNotEmpty) ...[
+        if (run.visibleAccounts.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            l10n.progressSummary(run.recordedCount, run.accounts.length),
+            l10n.progressSummary(
+              run.recordedCount,
+              run.visibleAccounts.length,
+            ),
             style: Imoved.quiet,
           ),
         ],
@@ -377,8 +386,8 @@ class _RunPageState extends State<RunPage>
         const SizedBox(height: 24),
         _RunSurfaceSwitch(
           surface: _surface,
-          loginCount: run.accounts.length,
-          peopleCount: run.people.length,
+          loginCount: run.visibleAccounts.length,
+          peopleCount: run.visiblePeople.length,
           onSelect: (next) {
             setState(() => _surface = next);
             if (next != _RunSurface.setup) widget.onLeftSetup?.call();
@@ -426,13 +435,14 @@ class _RunPageState extends State<RunPage>
           )
         else if (_surface == _RunSurface.people)
           _PeoplePanel(
-            people: run.people,
+            people: run.visiblePeople,
             mailRead: run.mailRead,
             sourceEmails: run.peopleSourceEmails,
             notifyBusy: widget.notifyBusy,
             note: widget.peopleNote,
             canSend: widget.canSendNotices,
             onNotify: widget.onNotifyPerson,
+            onRemovePerson: widget.onRemovePerson,
             onGoSetup: () => setState(() => _surface = _RunSurface.setup),
             workProgress: widget.workProgress,
             lastNotify: run.jobCompletedAt['notify'],
@@ -539,6 +549,16 @@ class _RunPageState extends State<RunPage>
                           showUsername: activeBand == PriorityBand.disregard ||
                               activeBand == PriorityBand.optional,
                           onTap: () => widget.onOpen(account),
+                          onRemove: widget.onRemoveAccount == null
+                              ? null
+                              : () => widget.onRemoveAccount!(account),
+                          alreadyChanged: account.vaultAlreadyUpdated,
+                          onAlreadyChanged: widget.onMarkAlreadyChanged == null
+                              ? null
+                              : (value) => widget.onMarkAlreadyChanged!(
+                                    account,
+                                    value,
+                                  ),
                         )
                     else
                       for (final band in priorityBandsInOrder) ...[
@@ -566,6 +586,18 @@ class _RunPageState extends State<RunPage>
                                 showBand: true,
                                 oldEmail: run.oldEmail,
                                 onTap: () => widget.onOpen(account),
+                                onRemove: widget.onRemoveAccount == null
+                                    ? null
+                                    : () => widget.onRemoveAccount!(account),
+                                alreadyChanged: account.vaultAlreadyUpdated,
+                                onAlreadyChanged:
+                                    widget.onMarkAlreadyChanged == null
+                                        ? null
+                                        : (value) =>
+                                            widget.onMarkAlreadyChanged!(
+                                              account,
+                                              value,
+                                            ),
                               ),
                         ],
                       ],
@@ -880,7 +912,7 @@ class _SetupPanel extends StatelessWidget {
         if (run.accounts.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            l10n.setupStepLoginsDone(run.accounts.length),
+            l10n.setupStepLoginsDone(run.visibleAccounts.length),
             style: Imoved.label.copyWith(color: Imoved.recorded),
           ),
         ],
@@ -1124,7 +1156,8 @@ class _PeoplePanel extends StatefulWidget {
     required this.notifyBusy,
     required this.note,
     required this.canSend,
-    required this.onNotify,
+    required     this.onNotify,
+    this.onRemovePerson,
     required     this.onGoSetup,
     this.workProgress,
     this.lastNotify,
@@ -1137,6 +1170,7 @@ class _PeoplePanel extends StatefulWidget {
   final String? note;
   final bool canSend;
   final Future<void> Function(HumanSender person)? onNotify;
+  final ValueChanged<HumanSender>? onRemovePerson;
   final VoidCallback onGoSetup;
   final WorkTick? workProgress;
   final DateTime? lastNotify;
@@ -1258,6 +1292,9 @@ class _PeoplePanelState extends State<_PeoplePanel> {
                           onNotify: person.notified || onNotify == null
                               ? null
                               : () => onNotify(person),
+                          onRemove: widget.onRemovePerson == null
+                              ? null
+                              : () => widget.onRemovePerson!(person),
                         ),
                     ],
                   ),
@@ -1276,12 +1313,14 @@ class _PersonRow extends StatelessWidget {
     required this.high,
     required this.notifyBusy,
     required this.onNotify,
+    this.onRemove,
   });
 
   final HumanSender person;
   final bool high;
   final bool notifyBusy;
   final Future<void> Function()? onNotify;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -1334,6 +1373,12 @@ class _PersonRow extends StatelessWidget {
                           : () => onNotify!(),
                       child: Text(l10n.peopleNotify),
                     ),
+                  ),
+                if (onRemove != null)
+                  RemoveCircleButton(
+                    buttonKey: Key('remove-person-${person.email}'),
+                    tooltip: l10n.removeThisPerson,
+                    onPressed: onRemove!,
                   ),
               ],
             ),
@@ -1881,6 +1926,9 @@ class _AccountRow extends StatefulWidget {
     required this.onTap,
     this.showBand = false,
     this.oldEmail = '',
+    this.onRemove,
+    this.alreadyChanged = false,
+    this.onAlreadyChanged,
   });
 
   final AccountItem account;
@@ -1888,6 +1936,9 @@ class _AccountRow extends StatefulWidget {
   final bool showBand;
   final String oldEmail;
   final VoidCallback onTap;
+  final VoidCallback? onRemove;
+  final bool alreadyChanged;
+  final ValueChanged<bool>? onAlreadyChanged;
 
   @override
   State<_AccountRow> createState() => _AccountRowState();
@@ -1925,19 +1976,19 @@ class _AccountRowState extends State<_AccountRow> {
       child: Material(
         color: _hover ? Imoved.hover : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          key: Key('account-${widget.account.id}'),
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(10),
-          hoverColor: Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: 10,
-              vertical: 14,
-            ),
-            child: Row(
-              children: [
-                Expanded(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 10,
+            vertical: 14,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  key: Key('account-${widget.account.id}'),
+                  onTap: widget.onTap,
+                  borderRadius: BorderRadius.circular(10),
+                  hoverColor: Colors.transparent,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1970,24 +2021,45 @@ class _AccountRowState extends State<_AccountRow> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  widget.account.outcome.listLabel(l10n),
-                  style: Imoved.body.copyWith(
-                    fontSize: 13,
-                    color: recorded ? Imoved.recorded : Imoved.muted,
-                    fontWeight:
-                        recorded ? FontWeight.w600 : FontWeight.w400,
+              ),
+              const SizedBox(width: 12),
+              if (widget.onAlreadyChanged != null)
+                Tooltip(
+                  message: l10n.alreadyChanged,
+                  child: Checkbox(
+                    key: Key('already-changed-${widget.account.id}'),
+                    value: widget.alreadyChanged,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onChanged: (value) {
+                      if (value == null) return;
+                      widget.onAlreadyChanged!(value);
+                    },
                   ),
                 ),
-                const SizedBox(width: 6),
-                Icon(
-                  chevron,
-                  size: 20,
-                  color: _hover ? Imoved.ink : Imoved.muted,
+              Text(
+                widget.account.outcome.listLabel(l10n),
+                style: Imoved.body.copyWith(
+                  fontSize: 13,
+                  color: recorded ? Imoved.recorded : Imoved.muted,
+                  fontWeight: recorded ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+              if (widget.onRemove != null) ...[
+                const SizedBox(width: 4),
+                RemoveCircleButton(
+                  buttonKey: Key('remove-login-${widget.account.id}'),
+                  tooltip: l10n.removeThisLogin,
+                  onPressed: widget.onRemove!,
                 ),
               ],
-            ),
+              const SizedBox(width: 6),
+              Icon(
+                chevron,
+                size: 20,
+                color: _hover ? Imoved.ink : Imoved.muted,
+              ),
+            ],
           ),
         ),
       ),
