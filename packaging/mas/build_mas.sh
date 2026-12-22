@@ -72,8 +72,8 @@ merge_key CFBundleDisplayName         string  "I've Moved"
 merge_key CFBundleName                string  "I've Moved"
 short="$("$PB" -c 'Print :CFBundleShortVersionString' "$plist")"
 echo "==> marketing version: $short"
-[ "$short" = "2.0.0" ] || {
-  echo "::error::Mac package marketing version is $short, expected 2.0.0"
+[ "$short" = "2.1.0" ] || {
+  echo "::error::Mac package marketing version is $short, expected 2.1.0"
   exit 1
 }
 cp "$PROVISION_PROFILE" "$app_path/Contents/embedded.provisionprofile"

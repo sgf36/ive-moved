@@ -1,6 +1,9 @@
 # I've Moved — tests, Mac screenshot render, Mac App Store .pkg upload.
 #
-# Modelled on sgf36/EasyPost and sgf36/Dawnlist. macos-latest is the Mac.
+# Modelled on sgf36/EasyPost and sgf36/Dawnlist.
+# All Mac jobs use macos-26-intel. macos-latest (arm64) sits queued with no
+# machines; the Intel pool assigned the 2.1.0 MAS upload in minutes. Flutter
+# macos release is universal, so the package still contains arm64.
 # The `mas` job is a no-op until MAS_CERTIFICATE_P12_BASE64 exists, and it
 # never submits for App Review (attach the build in App Store Connect yourself).
 name: Build
@@ -16,11 +19,11 @@ on:
         type: boolean
         default: false
       render_screenshots:
-        description: Render 1440×900 MAS screenshots on macos-latest (artifact only)
+        description: Render 1440×900 MAS screenshots on macos-26-intel (artifact only)
         type: boolean
         default: false
       render_ipad_screenshots:
-        description: Render 2732×2048 iPad APP_IPAD_PRO_3GEN_129 screenshots on macos-latest (artifact only)
+        description: Render 2732×2048 iPad APP_IPAD_PRO_3GEN_129 screenshots on macos-26-intel (artifact only)
         type: boolean
         default: false
       render_play_screenshots:
@@ -74,7 +77,7 @@ jobs:
       - run: flutter analyze --fatal-infos
       - run: flutter test
 
-  # EasyPost split: one macos-latest job per UI pack. A single job of every
+  # EasyPost split: one macos-26-intel job per UI pack. A single job of every
   # pack times out; Windows fonts must not go to App Store Connect.
   locales:
     if: github.event_name == 'workflow_dispatch' && (inputs.render_screenshots || inputs.render_ipad_screenshots || inputs.render_play_screenshots)
@@ -110,7 +113,7 @@ jobs:
       fail-fast: false
       matrix:
         locale: ${{ fromJSON(needs.locales.outputs.list) }}
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -142,7 +145,7 @@ jobs:
       fail-fast: false
       matrix:
         locale: ${{ fromJSON(needs.locales.outputs.list) }}
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -221,9 +224,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.upload_mas && github.ref == 'refs/heads/main'
     needs: [test]
     environment: app-store
-    # macos-latest is the arm64 pool that cancelled build 55 with no machine.
-    # macos-26-intel is the current Xcode image on the Intel pool. Flutter's
-    # release build is universal, so the package still contains arm64.
     runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
@@ -299,7 +299,7 @@ jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' && (inputs.build_ios || inputs.upload_ios)
     needs: [test]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 45
     environment: app-store
     steps:
