@@ -51,6 +51,10 @@ def apply(html: str, t: dict) -> str:
         html = html.replace(
             "<span>This page is also available in <strong data-lang-name></strong>.</span>",
             f"<span>{esc(before)}<strong data-lang-name></strong>{esc(after)}</span>")
+    if "plat" in t:
+        plat = esc(t["plat"])
+        html = re.sub(r'<p class="eyebrow">.*?</p>', f'<p class="eyebrow">{plat}</p>', html, count=1, flags=re.S)
+        html = re.sub(r'(<h2 id="get-heading">.*?</h2>)<p>.*?</p>', lambda m: m.group(1) + f"<p>{plat}</p>", html, count=1, flags=re.S)
     if "s" in t:
         html = re.sub(r'(<h2 id="shots-heading">.*?</h2>)\s*(?!\s*<p>)',
                       lambda m: m.group(1) + f"\n      <p>{esc(t['s'])}</p>\n    ", html, count=1, flags=re.S)
@@ -61,7 +65,7 @@ def main() -> int:
     for loc, t in STRINGS.items():
         if loc.startswith("_"):
             continue
-        page = SITE / loc / "index.html"
+        page = SITE / "index.html" if loc == "en" else SITE / loc / "index.html"
         html = page.read_text(encoding="utf-8")
         out = apply(html, t)
         if out != html:
