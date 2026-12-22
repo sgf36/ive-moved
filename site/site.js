@@ -67,6 +67,15 @@
         el.classList.add("is-unlisted");
         el.classList.remove("is-listed");
         if (meta) meta.textContent = labels.notListed;
+        /* Footer: an unlisted store stays named but is not a link. */
+        var foot = $('[data-foot-store="' + id + '"]');
+        var footLink = foot && $("a", foot);
+        if (footLink) {
+          var plain = document.createElement("span");
+          plain.textContent = footLink.textContent + " \u00b7 " + labels.notListed;
+          plain.className = "foot-unlisted";
+          foot.replaceChild(plain, footLink);
+        }
         if (badge) {
           badge.classList.add("is-disabled");
           badge.setAttribute("aria-disabled", "true");

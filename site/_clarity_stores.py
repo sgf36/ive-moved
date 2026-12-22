@@ -24,7 +24,7 @@ from PIL import Image
 
 SITE = Path(__file__).resolve().parent
 BADGE_SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-VER = "20261222b"
+VER = "20261222c"
 
 CLOSE = {
     "en": "Close", "af": "Maak toe", "ar": "إغلاق", "bg": "Затвори", "bn": "বন্ধ করুন", "ca": "Tanca",
@@ -72,6 +72,7 @@ CSS = """
   .foot-col a:hover, .foot-col a:focus-visible { color: var(--accent); text-decoration: underline; }
   .foot-brand p { margin: 0 0 .75rem; color: var(--body); line-height: 1.5; }
   .foot-brand .foot-copy { color: var(--muted); }
+  .foot-unlisted { color: var(--muted); }
 
   a.frame { cursor: zoom-in; }
   .shot-viewer {
@@ -167,11 +168,29 @@ def badges(html, loc, prefix):
     return html
 
 
+def footer_stores(html):
+    """The footer's store column lists exactly the store cards, in their order,
+    with their names and links (campaign tag switched from home to footer).
+    The first footer copied an older list that had no Mac App Store."""
+    cards = re.findall(
+        r'<li class="store-card" data-store="([a-z]+)"><p class="store-name">([^<]*)</p>'
+        r'.*?<a class="store-badge" href="([^"]*)"', html, re.S)
+    assert len(cards) == 4, len(cards)
+    items = "".join(f'<li data-foot-store="{sid}"><a href="{href.replace("site-ivemoved-home", "site-ivemoved-footer")}">{name}</a></li>'
+                    for sid, name, href in cards)
+    pat = re.compile(r'(<nav class="foot-col" aria-label="[^"]*"><h2>[^<]*</h2>)<ul>(?:(?!</ul>).)*'
+                     r'site-ivemoved-footer(?:(?!</ul>).)*</ul>', re.S)
+    html, n = pat.subn(lambda m: m.group(1) + "<ul>" + items + "</ul>", html, count=1)
+    assert n == 1
+    return html
+
+
 def apply(path, loc):
     html = path.read_text(encoding="utf-8")
     prefix = "/" if loc == "en" else "../"
     out = badges(html, loc, prefix)
     out = footer(out, prefix)
+    out = footer_stores(out)
     out = re.sub(r'<script src="([^"]*site\.js)(?:\?v=\w+)?"', rf'<script src="\1?v={VER}"', out, count=1)
     out = re.sub(r'<script src="([^"]*site\.js[^"]*)"(?: data-label-close="[^"]*")?',
                  lambda m: f'<script src="{m.group(1)}" data-label-close="{H.escape(CLOSE[loc])}"', out, count=1)
