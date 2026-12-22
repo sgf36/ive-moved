@@ -29,6 +29,11 @@ Follow-on passes, all idempotent, run in this order after any locale rebuild:
   is versioned (`analytics.js?v=20261222`) because the host sends no cache
   headers: bump `v` on every page whenever `analytics.js` changes.
 - `_clarity_subpages.py` — contact / privacy / terms onto the same top bar and type.
+- `_clarity_stores.py [badge download dir]` — run after `_clarity_chrome.py`. Official store badges per
+  language in `badges/v2/<store>/<loc>` (Apple: tools.applemediaservices.com; Microsoft:
+  get.microsoft.com/images/<code> dark.svg; Google: play.google.com …/<code>_badge_web_generic.png,
+  cropped). Apple and Microsoft serve English where they have no translation. Also the four-column
+  footer and the Close label for the screenshot viewer in `site.js`. Bump its `VER` when `site.js` changes.
 
 ## Deploy
 

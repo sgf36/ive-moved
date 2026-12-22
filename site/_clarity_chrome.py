@@ -55,9 +55,9 @@ def apply(html: str, t: dict) -> str:
     if "plat" in t:
         plat = esc(t["plat"])
         html = re.sub(r'<p class="eyebrow">.*?</p>', f'<p class="eyebrow">{plat}</p>', html, count=1, flags=re.S)
-        html = re.sub(r'(<h2 id="get-heading">.*?</h2>)<p>.*?</p>', lambda m: m.group(1) + f"<p>{plat}</p>", html, count=1, flags=re.S)
+        html = re.sub(r'(<h2 id="get-heading">[^<]*</h2>)<p>[^<]*</p>', lambda m: m.group(1) + f"<p>{plat}</p>", html, count=1, flags=re.S)
     if "s" in t:
-        html = re.sub(r'(<h2 id="shots-heading">.*?</h2>)\s*(?!\s*<p>)',
+        html = re.sub(r'(<h2 id="shots-heading">[^<]*</h2>)(?!\s*<p>)\s*',
                       lambda m: m.group(1) + f"\n      <p>{esc(t['s'])}</p>\n    ", html, count=1, flags=re.S)
     return html
 

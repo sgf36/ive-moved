@@ -5,6 +5,7 @@
   "use strict";
 
   var STATUS_URL = "/store-status.php";
+  var SELF = document.currentScript;
   var LANG_KEY = "ivemoved-lang-offer-dismissed";
 
   function $(sel, root) {
@@ -94,6 +95,57 @@
       });
   }
 
+  /* Screenshot viewer: the step images link to the full-size file, which
+   * left visitors on a bare image with no way back. Open it in a dialog
+   * instead, closed by the button, Esc, a click outside the image, or Back.
+   * Without dialog support the plain link still works. */
+  function setupViewer() {
+    var frames = $$('a.frame[href$=".webp"]');
+    if (!frames.length || typeof HTMLDialogElement !== "function") return;
+    var label = (SELF && SELF.getAttribute("data-label-close")) || "Close";
+    var dlg = document.createElement("dialog");
+    dlg.className = "shot-viewer";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shot-close";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    btn.textContent = "\u00d7";
+    var img = document.createElement("img");
+    img.alt = "";
+    dlg.appendChild(btn);
+    dlg.appendChild(img);
+    document.body.appendChild(dlg);
+    var opener = null;
+
+    btn.addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (e) {
+      if (e.target !== img && e.target !== btn) dlg.close();
+    });
+    dlg.addEventListener("close", function () {
+      if (history.state && history.state.ivemovedShot) history.back();
+      img.src = "";
+      if (opener) opener.focus();
+    });
+    window.addEventListener("popstate", function () {
+      if (dlg.open) dlg.close();
+    });
+
+    frames.forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        opener = a;
+        var thumb = a.querySelector("img");
+        img.src = a.getAttribute("href");
+        img.alt = thumb ? thumb.alt : "";
+        dlg.showModal();
+        btn.focus();
+        try { history.pushState({ ivemovedShot: true }, ""); } catch (err) { /* ignore */ }
+      });
+    });
+  }
+
   function mapNavLang(nav) {
     if (!nav) return null;
     var raw = String(nav).toLowerCase().replace(/_/g, "-");
@@ -171,9 +223,11 @@
     document.addEventListener("DOMContentLoaded", function () {
       loadStatus();
       softLangOffer();
+      setupViewer();
     });
   } else {
     loadStatus();
     softLangOffer();
+    setupViewer();
   }
 })();
