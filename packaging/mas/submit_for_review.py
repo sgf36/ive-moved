@@ -1,6 +1,6 @@
-"""Attach a VALID MAS build and submit version 1.0 plus the IAP for App Review.
+"""Attach a VALID Mac 2.0.0 build and submit that version plus the IAP.
 
-Does not mint offer codes. First version: no What's New.
+Does not mint offer codes.
 
   py packaging/mas/submit_for_review.py --dry-run
   py packaging/mas/submit_for_review.py
@@ -79,10 +79,8 @@ def errs(d) -> str:
     return "; ".join(out) or json.dumps(d)[:400]
 
 
-# Builds 5 (Flutter F), 7 (I/M ligature), and 8 (graphic, old centred
-# start layout) must not go to App Review. Layout upload is GitHub
-# run_number 13 on commit 557bed1.
-MIN_BUILD = 13
+# 2.0.0 is GitHub run 53. Do not attach 1.0 builds 34 or 37.
+MIN_BUILD = 53
 
 
 def latest_valid_build() -> dict:
@@ -95,8 +93,12 @@ def latest_valid_build() -> dict:
         if a.get("processingState") != "VALID":
             continue
         st2, inc = call("GET", f"builds/{b['id']}/preReleaseVersion")
-        plat = ((inc.get("data") or {}).get("attributes") or {}).get("platform")
+        pre = ((inc.get("data") or {}).get("attributes") or {})
+        plat = pre.get("platform")
         if plat != "MAC_OS":
+            continue
+        # Build 57 uploaded as 1.0.0 because the Mac plist additions were stale.
+        if pre.get("version") != "2.0.0":
             continue
         try:
             n = int(str(a.get("version") or "0"))
@@ -107,7 +109,7 @@ def latest_valid_build() -> dict:
     if not valid:
         raise SystemExit(
             f"no VALID macOS build >= {MIN_BUILD} yet — "
-            "wait for the graphic-only GitHub upload (do not attach 5 or 7)"
+            "wait for a VALID Mac 2.0.0 upload (do not attach 34, 37 or 57)"
         )
     return valid[0]
 
@@ -245,7 +247,7 @@ def submit() -> int:
         sub_id = d["data"]["id"]
         print(f"created submission {sub_id}")
 
-    add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "version 1.0")
+    add_item(sub_id, "appStoreVersion", "appStoreVersions", VERSION, "version 2.0.0")
     add_item(
         sub_id,
         "inAppPurchaseVersion",

@@ -54,7 +54,9 @@ PB=/usr/libexec/PlistBuddy
 plist="$app_path/Contents/Info.plist"
 merge_key() {
   "$PB" -c "Delete :$1" "$plist" 2>/dev/null || true
-  "$PB" -c "Add :$1 $2 $3" "$plist"
+  # Quote the value: I've Moved contains an apostrophe, which PlistBuddy
+  # otherwise treats as an unclosed quote.
+  "$PB" -c "Add :$1 $2 \"$3\"" "$plist"
 }
 merge_key CFBundleShortVersionString  string  "$("$PB" -c 'Print :CFBundleShortVersionString' "$plist_additions")"
 if [ -n "${BUILD_NUMBER:-}" ]; then
@@ -68,6 +70,12 @@ merge_key NSHumanReadableCopyright     string  "$("$PB" -c 'Print :NSHumanReadab
 merge_key ITSAppUsesNonExemptEncryption bool  "$("$PB" -c 'Print :ITSAppUsesNonExemptEncryption' "$plist_additions")"
 merge_key CFBundleDisplayName         string  "I've Moved"
 merge_key CFBundleName                string  "I've Moved"
+short="$("$PB" -c 'Print :CFBundleShortVersionString' "$plist")"
+echo "==> marketing version: $short"
+[ "$short" = "2.0.0" ] || {
+  echo "::error::Mac package marketing version is $short, expected 2.0.0"
+  exit 1
+}
 cp "$PROVISION_PROFILE" "$app_path/Contents/embedded.provisionprofile"
 
 echo "==> [3/6] Strip extended attributes"
