@@ -24,7 +24,7 @@ from PIL import Image
 
 SITE = Path(__file__).resolve().parent
 BADGE_SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-VER = "20261222c"
+VER = "20261222d"
 
 CLOSE = {
     "en": "Close", "af": "Maak toe", "ar": "إغلاق", "bg": "Затвори", "bn": "বন্ধ করুন", "ca": "Tanca",

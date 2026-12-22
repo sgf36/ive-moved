@@ -87,9 +87,34 @@
     });
   }
 
+  /* Pages without store cards (privacy, terms, contact) still carry the
+   * footer's store list: name an unlisted store without linking it. */
+  function fillFooterOnly(data) {
+    if (!data || !data.stores) return;
+    var list = $("[data-label-not-listed]");
+    var notListed = (list && list.getAttribute("data-label-not-listed")) || "Not listed yet";
+    data.stores.forEach(function (store) {
+      if (store.listed || store.error) return;
+      var foot = $('[data-foot-store="' + store.id + '"]');
+      var footLink = foot && $("a", foot);
+      if (!footLink) return;
+      var plain = document.createElement("span");
+      plain.textContent = footLink.textContent + " \u00b7 " + notListed;
+      plain.className = "foot-unlisted";
+      foot.replaceChild(plain, footLink);
+    });
+  }
+
   function loadStatus() {
     var root = $("#store-status");
-    if (!root) return;
+    if (!root) {
+      if (!$("[data-foot-store]")) return;
+      fetch(STATUS_URL, { credentials: "same-origin", cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(fillFooterOnly)
+        .catch(function () {});
+      return;
+    }
     fetch(STATUS_URL, { credentials: "same-origin", cache: "no-cache" })
       .then(function (r) {
         if (!r.ok) throw new Error("status " + r.status);
