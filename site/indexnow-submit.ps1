@@ -10,7 +10,7 @@
     A single submission to any participating engine is shared with all of them.
 
     Run after deploying a page change. With no arguments it submits every
-    indexable page (the same set as sitemap.xml). Pass -Urls to submit only the
+    <loc> from sitemap.xml (homepages + legal). Pass -Urls to submit only the
     pages you actually changed.
 
         .\site\indexnow-submit.ps1
@@ -26,14 +26,21 @@ $ErrorActionPreference = "Stop"
 $host_    = "ivemoved.spencerfields.com"
 $key      = "7d0e48726f0de5f49e86037231587c20"
 $keyUrl   = "https://$host_/$key.txt"
+$siteDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
+$sitemap  = Join-Path $siteDir "sitemap.xml"
 
 if (-not $Urls -or $Urls.Count -eq 0) {
-    $Urls = @(
-        "https://$host_/",
-        "https://$host_/privacy.html",
-        "https://$host_/terms.html",
-        "https://$host_/contact.html"
-    )
+    if (Test-Path $sitemap) {
+        [xml]$doc = Get-Content -LiteralPath $sitemap -Raw -Encoding UTF8
+        $Urls = @($doc.urlset.url | ForEach-Object { $_.loc })
+    } else {
+        $Urls = @(
+            "https://$host_/",
+            "https://$host_/privacy.html",
+            "https://$host_/terms.html",
+            "https://$host_/contact.html"
+        )
+    }
 }
 
 $body = @{

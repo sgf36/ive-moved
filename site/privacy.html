@@ -6,13 +6,14 @@
 <title>Privacy policy — I've Moved</title>
 <meta name="description" content="Privacy policy for I've Moved. Mail, passwords and drafts stay on your device. Optional playbook and AI features are described plainly.">
 <meta name="theme-color" content="#09090B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%2309090B'/%3E%3Cpath%20d='M18%2038h64v36H18z'%20fill='none'%20stroke='%23F3F0EA'%20stroke-width='6'/%3E%3Cpath%20d='M18%2038l32%2022%2032-22'%20fill='none'%20stroke='%23C6A36A'%20stroke-width='6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/mark-tile-1024.png">
 <meta property="og:title" content="Privacy policy — I've Moved">
 <meta property="og:description" content="Mail, passwords and drafts stay on your device.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="I've Moved">
 <meta property="og:url" content="https://ivemoved.spencerfields.com/privacy.html">
+<meta property="og:image" content="https://ivemoved.spencerfields.com/mark-tile-1024.png">
 <meta name="robots" content="index,follow">
 <style>
   :root {
@@ -42,8 +43,16 @@
   .wrap { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
   a { color: var(--accent); }
   header { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; margin-bottom: 2rem; }
-  .home { color: var(--muted); text-decoration: none; font-size: .95rem; }
-  .home:hover { color: var(--accent); }
+  .brand {
+    display: inline-flex; align-items: center; gap: .6rem;
+    color: var(--muted); text-decoration: none; font-size: .95rem;
+  }
+  .brand:hover { color: var(--accent); }
+  .brand img.brand-mark {
+    width: 30px; height: 30px; border-radius: 8px; display: block; object-fit: cover;
+  }
+  .brand .wordmark { font-family: Georgia, "Iowan Old Style", serif; font-weight: 400; color: var(--ink); }
+  .brand .moved { font-style: italic; }
   h1 { color: var(--ink); font-size: 2rem; line-height: 1.2; margin: 1rem 0 .35rem; letter-spacing: -.01em;
        font-family: Georgia, "Iowan Old Style", serif; font-weight: 400; }
   .updated { color: var(--muted); font-size: .92rem; margin: 0; }
@@ -72,15 +81,18 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="home" href="/">← I've Moved</a>
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/mark-tile-1024.png" width="30" height="30" alt="">
+      <span class="wordmark">I've <span class="moved">Moved</span></span>
+    </a>
     <h1>Privacy policy</h1>
     <p class="updated">Last updated: 19 December 2026</p>
   </header>
 
-  <p class="lede">I've Moved is a desktop, tablet, and Android phone app published by <strong>Spencer Fields</strong> (United Kingdom). Contact: <a href="mailto:Apps@spencerfields.com">Apps@spencerfields.com</a>.</p>
+  <p class="lede">I've Moved is an app for Windows, Mac, iPad, and Android (phones and tablets; not iPhone), published by <strong>Spencer Fields</strong> (United Kingdom). Contact: <a href="mailto:Apps@spencerfields.com">Apps@spencerfields.com</a>.</p>
 
   <h2>What the app does</h2>
-  <p>I've Moved helps you inventory accounts tied to an email address you are leaving, open known change-email pages in your browser, track progress, and draft notices. It does not silently change passwords or log into banks for you.</p>
+  <p>I've Moved helps you inventory accounts tied to an email address you are leaving, open known change-email pages in your browser, track progress, and draft notices. Seeing the inventory is free; a paid guided run covers one old address for ninety days. It does not silently change passwords or log into banks for you.</p>
 
   <h2>Data that stays on your device</h2>
   <p>Mailbox contents you connect, password-manager CSV imports (passwords, TOTP, and notes are discarded immediately), migration progress, and drafts stay on your device. They are not uploaded to Spencer Fields' servers for storage.</p>

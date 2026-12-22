@@ -6,8 +6,12 @@
 <title>Terms of service — I've Moved</title>
 <meta name="description" content="The terms on which I've Moved is offered and used.">
 <meta name="theme-color" content="#09090B">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%2309090B'/%3E%3Cpath%20d='M18%2038h64v36H18z'%20fill='none'%20stroke='%23F3F0EA'%20stroke-width='6'/%3E%3Cpath%20d='M18%2038l32%2022%2032-22'%20fill='none'%20stroke='%23C6A36A'%20stroke-width='6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/mark-tile-1024.png">
+<meta property="og:image" content="https://ivemoved.spencerfields.com/mark-tile-1024.png">
+<meta property="og:title" content="Terms of service — I've Moved">
+<meta property="og:site_name" content="I've Moved">
+<meta property="og:url" content="https://ivemoved.spencerfields.com/terms.html">
 <style>
   :root {
     /* I've Moved app tokens (lib/theme.dart) */
@@ -36,8 +40,16 @@
   .wrap { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
   a { color: var(--accent); }
   header { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; margin-bottom: 2rem; }
-  .home { color: var(--muted); text-decoration: none; font-size: .95rem; }
-  .home:hover { color: var(--accent); }
+  .brand {
+    display: inline-flex; align-items: center; gap: .6rem;
+    color: var(--muted); text-decoration: none; font-size: .95rem;
+  }
+  .brand:hover { color: var(--accent); }
+  .brand img.brand-mark {
+    width: 30px; height: 30px; border-radius: 8px; display: block; object-fit: cover;
+  }
+  .brand .wordmark { font-family: Georgia, "Iowan Old Style", serif; font-weight: 400; color: var(--ink); }
+  .brand .moved { font-style: italic; }
   h1 { color: var(--ink); font-size: 2rem; line-height: 1.2; margin: 1rem 0 .35rem;
        font-family: Georgia, "Iowan Old Style", serif; font-weight: 400; }
   .updated { color: var(--muted); font-size: .92rem; margin: 0; }
@@ -60,7 +72,10 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="home" href="/">← I've Moved</a>
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/mark-tile-1024.png" width="30" height="30" alt="">
+      <span class="wordmark">I've <span class="moved">Moved</span></span>
+    </a>
     <h1>Terms of service</h1>
     <p class="updated">Last updated: 19 December 2026</p>
   </header>
@@ -80,7 +95,7 @@
   </ul>
 
   <h2>Purchases and refunds</h2>
-  <p>Payments are handled by the Microsoft Store or Apple, not by Spencer Fields directly. Refund requests follow that store’s process.</p>
+  <p>Payments are handled by the Microsoft Store, Apple, or Google Play, not by Spencer Fields directly. Refund requests follow that store’s process.</p>
 
   <h2>Privacy</h2>
   <p>How data is handled is described in the <a href="/privacy.html">privacy policy</a>.</p>

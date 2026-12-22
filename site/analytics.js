@@ -61,13 +61,27 @@
       if (!a) return;
 
       var href = a.getAttribute("href") || "";
+      var campaign = campaignFrom(href);
 
       if (href.indexOf("apps.microsoft.com") > -1 || href.indexOf("microsoft.com/store") > -1) {
-        gtag("event", "store_click", { store: "microsoft" });
+        gtag("event", "store_click", {
+          store: "microsoft",
+          campaign: campaign || undefined,
+        });
         return;
       }
       if (href.indexOf("apps.apple.com") > -1 || href.indexOf("itunes.apple.com") > -1) {
-        gtag("event", "store_click", { store: "apple" });
+        gtag("event", "store_click", {
+          store: "apple",
+          campaign: campaign || undefined,
+        });
+        return;
+      }
+      if (href.indexOf("play.google.com") > -1) {
+        gtag("event", "store_click", {
+          store: "google_play",
+          campaign: campaign || undefined,
+        });
         return;
       }
 
@@ -79,6 +93,25 @@
 
   function hostOf(url) {
     try { return new URL(url).hostname; } catch (e) { return "unknown"; }
+  }
+
+  /** Pull ct= / cid= / utm_campaign= from a store campaign URL. */
+  function campaignFrom(href) {
+    try {
+      var u = new URL(href, location.href);
+      var ct = u.searchParams.get("ct");
+      if (ct) return ct;
+      var cid = u.searchParams.get("cid");
+      if (cid) return cid;
+      var utm = u.searchParams.get("utm_campaign");
+      if (utm) return utm;
+      var ref = u.searchParams.get("referrer");
+      if (ref) {
+        var m = /utm_campaign%3D([^%&]+)/i.exec(ref) || /utm_campaign=([^&]+)/i.exec(ref);
+        if (m) return decodeURIComponent(m[1]);
+      }
+    } catch (e) { /* ignore */ }
+    return "";
   }
 
   function remember(value) {

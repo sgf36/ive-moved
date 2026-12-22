@@ -1,0 +1,179 @@
+/* I've Moved product site — store status strip + soft language offer.
+ * No analytics here; see analytics.js (consent-gated).
+ */
+(function () {
+  "use strict";
+
+  var STATUS_URL = "/store-status.php";
+  var LANG_KEY = "ivemoved-lang-offer-dismissed";
+
+  function $(sel, root) {
+    return (root || document).querySelector(sel);
+  }
+
+  function $$(sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+
+  function fillStatus(data) {
+    var root = $("#store-status");
+    if (!root || !data || !data.stores) return;
+
+    var labels = {
+      listed: root.getAttribute("data-label-listed") || "Listed",
+      coming: root.getAttribute("data-label-coming") || "Coming soon",
+      notListed: root.getAttribute("data-label-not-listed") || "Not listed yet",
+      version: root.getAttribute("data-label-version") || "Version {version}",
+      error: root.getAttribute("data-label-error") || "Could not check right now",
+    };
+
+    $$("[data-store]", root).forEach(function (el) {
+      var id = el.getAttribute("data-store");
+      var store = null;
+      for (var i = 0; i < data.stores.length; i++) {
+        if (data.stores[i].id === id) {
+          store = data.stores[i];
+          break;
+        }
+      }
+      var badge = $(".store-badge", el);
+      var meta = $(".store-meta", el);
+      if (!store) {
+        if (meta) meta.textContent = labels.error;
+        el.classList.add("is-unknown");
+        if (badge) {
+          badge.setAttribute("aria-disabled", "true");
+          badge.removeAttribute("href");
+        }
+        return;
+      }
+      if (store.error && !store.listed) {
+        if (meta) meta.textContent = labels.error;
+        el.classList.add("is-unknown");
+        return;
+      }
+      if (store.listed) {
+        el.classList.add("is-listed");
+        el.classList.remove("is-unlisted");
+        var ver = store.version
+          ? labels.version.replace("{version}", store.version)
+          : labels.listed;
+        if (meta) meta.textContent = ver;
+        if (badge && store.url && !badge.getAttribute("href")) {
+          /* keep campaign href from markup */
+        }
+      } else {
+        el.classList.add("is-unlisted");
+        el.classList.remove("is-listed");
+        if (meta) meta.textContent = labels.notListed;
+        if (badge) {
+          badge.classList.add("is-disabled");
+          badge.setAttribute("aria-disabled", "true");
+          badge.addEventListener("click", function (e) {
+            e.preventDefault();
+          });
+        }
+      }
+    });
+  }
+
+  function loadStatus() {
+    var root = $("#store-status");
+    if (!root) return;
+    fetch(STATUS_URL, { credentials: "same-origin", cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("status " + r.status);
+        return r.json();
+      })
+      .then(fillStatus)
+      .catch(function () {
+        $$("[data-store] .store-meta", root).forEach(function (el) {
+          el.textContent =
+            root.getAttribute("data-label-error") || "Could not check right now";
+        });
+      });
+  }
+
+  function mapNavLang(nav) {
+    if (!nav) return null;
+    var raw = String(nav).toLowerCase().replace(/_/g, "-");
+    var primary = raw.split("-")[0];
+    var aliases = {
+      "zh-cn": "zh-hans",
+      "zh-sg": "zh-hans",
+      "zh-tw": "zh-hant",
+      "zh-hk": "zh-hant",
+      "zh-mo": "zh-hant",
+      nb: "nb",
+      "nn": "nb",
+      "no": "nb",
+      "pt-br": "pt",
+      "pt-pt": "pt",
+      "en": "en-us",
+      "en-gb": "en-us",
+      "en-us": "en-us",
+    };
+    if (aliases[raw]) return aliases[raw];
+    if (raw.indexOf("zh-hans") === 0) return "zh-hans";
+    if (raw.indexOf("zh-hant") === 0) return "zh-hant";
+    if (aliases[primary]) return aliases[primary];
+    return primary;
+  }
+
+  function softLangOffer() {
+    var offer = $("#lang-offer");
+    if (!offer) return;
+    var current = document.documentElement.getAttribute("data-locale") || "en-us";
+    var preferred = mapNavLang(navigator.language || (navigator.languages && navigator.languages[0]));
+    if (!preferred || preferred === current) {
+      offer.hidden = true;
+      return;
+    }
+    try {
+      if (localStorage.getItem(LANG_KEY) === preferred + ">" + current) {
+        offer.hidden = true;
+        return;
+      }
+    } catch (e) { /* private mode */ }
+
+    var link = offer.querySelector("[data-lang-target]");
+    var stay = offer.querySelector("[data-lang-stay]");
+    var nameEl = offer.querySelector("[data-lang-name]");
+    var meta = null;
+    try {
+      meta = JSON.parse(offer.getAttribute("data-locales") || "{}");
+    } catch (e2) {
+      meta = {};
+    }
+    var target = meta[preferred];
+    if (!target || !target.href) {
+      offer.hidden = true;
+      return;
+    }
+    if (nameEl) nameEl.textContent = target.name || preferred;
+    if (link) {
+      link.href = target.href;
+      var tmpl = link.getAttribute("data-tmpl") || "View in {language}";
+      link.textContent = tmpl.replace("{language}", target.name || preferred);
+    }
+    offer.hidden = false;
+    if (stay) {
+      stay.addEventListener("click", function () {
+        try {
+          localStorage.setItem(LANG_KEY, preferred + ">" + current);
+        } catch (e3) { /* private mode */ }
+        offer.hidden = true;
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      loadStatus();
+      softLangOffer();
+    });
+  } else {
+    loadStatus();
+    softLangOffer();
+  }
+})();

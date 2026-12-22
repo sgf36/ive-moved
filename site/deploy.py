@@ -32,9 +32,10 @@ the read-back verification and the three failure modes it defends against
 reads back as mojibake, and save_file_content shifting whitespace between tags)
 are properties of the host, not of the site.
 
-Nested names such as downloads/x.zip are published into their directory, which
-is created first through the legacy API2 -- UAPI on this host has no mkdir at
-all. --all still covers top-level files only.
+Nested names such as badges/x.svg, shots/x.png and es/index.html are published
+into their directory, which is created first through the legacy API2 -- UAPI on
+this host has no mkdir at all. --all walks the tree (locale folders, badges/,
+shots/) and skips build machinery under i18n/ plus NEVER_PUBLISH names.
 
 One token covers the whole hosting account, so the same credential reaches this
 subdomain with nothing new to set up. Keyring service `cpanel-easypost-site`,
@@ -92,10 +93,16 @@ NEVER_PUBLISH = {
     # Machinery, like deploy.py. It lives here so whoever deploys can run it,
     # which is exactly why it must never be swept up by --all.
     "audit_site.py",
+    "build_site.py",
+    "_probe_stores.py",
     # The failing-case test for the launch-set check in audit_site.py, kept
     # beside the check it proves so the proof outlives a session scratchpad.
     "test_launch_set.py",
 }
+
+# Build inputs under site/i18n/ — never publish the translation workspace.
+NEVER_PUBLISH_DIRS = {"i18n"}
+NEVER_PUBLISH_PREFIXES = ("_",)
 
 # THE LAUNCH HOLD. The download page, the artefacts under downloads/ and the
 # update manifest go live together or not at all: a manifest with no ZIP sends
@@ -351,27 +358,48 @@ def _equivalent(sent: str, remote: str) -> bool:
     return "".join(sent.split()) == "".join(remote.split())
 
 
+def iter_publishable() -> list[str]:
+    """Relative posix paths under site/ that --all may upload."""
+    names: list[str] = []
+    for path in SITE_DIR.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(SITE_DIR).as_posix()
+        parts = Path(rel).parts
+        if parts[0] in NEVER_PUBLISH_DIRS:
+            continue
+        if Path(rel).name in NEVER_PUBLISH:
+            continue
+        if Path(rel).name.startswith("."):
+            continue
+        if any(part.startswith(NEVER_PUBLISH_PREFIXES) for part in parts):
+            continue
+        if launch_held(rel):
+            continue
+        names.append(rel)
+    return sorted(names)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="*", help="file names inside site/")
-    parser.add_argument("--all", action="store_true", help="every file in site/")
+    parser.add_argument("files", nargs="*", help="file names inside site/ (may be nested)")
+    parser.add_argument("--all", action="store_true", help="every publishable file under site/")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    names = sorted(
-        p.name for p in SITE_DIR.iterdir()
-        if p.is_file() and p.name not in NEVER_PUBLISH and not p.name.startswith(".")
-        and not launch_held(p.name)
-    ) if args.all else args.files
+    names = iter_publishable() if args.all else [Path(n).as_posix() for n in args.files]
     if not names:
         parser.error("name at least one file, or pass --all")
     # A name given explicitly is refused too. The guard is about the file, not
     # about which flag reached it -- `python deploy.py deploy.py` published the
     # deployer to the live document root once, and a --all-only filter would
     # not have stopped it.
-    refused = sorted(set(names) & NEVER_PUBLISH)
+    refused = sorted({Path(n).name for n in names} & NEVER_PUBLISH)
+    refused_dirs = sorted({n for n in names if Path(n).parts and Path(n).parts[0] in NEVER_PUBLISH_DIRS})
     if refused:
         parser.error(f"refusing to publish {refused}")
+    if refused_dirs:
+        parser.error(f"refusing to publish build inputs: {refused_dirs}")
     for problem in refuse_unpublishable(names):
         print(f"  REFUSED  {problem}")
     if refuse_unpublishable(names):
