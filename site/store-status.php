@@ -40,7 +40,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 }
 
 $CACHE_TTL = 720; // seconds
-$cacheFile = sys_get_temp_dir() . '/' . $CACHE_KEY . '-store-status.json';
+// Keyed to this file's mtime, so a deploy is live at once rather than after
+// the cache expires.
+$cacheFile = sys_get_temp_dir() . '/' . $CACHE_KEY . '-' . filemtime(__FILE__) . '-store-status.json';
 
 if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < $CACHE_TTL) {
     readfile($cacheFile);
