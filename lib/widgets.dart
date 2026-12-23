@@ -862,7 +862,9 @@ class QuietButton extends StatelessWidget {
         minimumSize: const Size(Imoved.minTap, Imoved.minTap),
         tapTargetSize: MaterialTapTargetSize.padded,
         alignment: AlignmentDirectional.centerStart,
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily ??
+              Imoved.uiFamilyForPlatform,
           fontFamilyFallback: Imoved.uiFallback,
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -1226,7 +1228,7 @@ class _WalkthroughRow extends StatelessWidget {
               ? Icon(Icons.check_rounded, size: compact ? 14 : 16, color: Imoved.recorded)
               : Text(
                   '$index',
-                  style: TextStyle(
+                  style: Imoved.label.copyWith(
                     fontSize: compact ? 12 : 13,
                     fontWeight: FontWeight.w600,
                     color: step.current ? Imoved.paper : accent,

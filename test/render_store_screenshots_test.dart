@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ive_moved/ai/key_store.dart';
 import 'package:ive_moved/ai/transport.dart';
 import 'package:ive_moved/app.dart';
+import 'package:ive_moved/l10n/app_localizations.dart';
 import 'package:ive_moved/l10n/locale_packs.dart';
 import 'package:ive_moved/mail/http_client.dart';
 import 'package:ive_moved/mail/token_store.dart';
@@ -33,8 +34,8 @@ import 'package:ive_moved/store.dart';
 /// Never paint iPad shots at 2732×2048 with DPR 1 — that is ~2× real iPad
 /// logical size and makes type/chrome look tiny (Things/Craft are ~1366 pt).
 ///
-/// Google Play (16:9 / 9:16, 24-bit PNG after flatten):
-///   phone 1080×1920 @3x, 7-inch 1920×1080 @1.5x, 10-inch 2560×1440 @2x
+/// Google Play tablets only (16:9, 24-bit PNG after flatten):
+///   7-inch 1920×1080 @1.2x, 10-inch 2560×1440 @1.6x (logical 1600×900)
 ///   set IM_SCREENSHOT_PLATFORM=android
 ///
 /// Skipped during ordinary `flutter test` so CI unit runs stay fast.
@@ -58,6 +59,20 @@ final _fixtureRun = MigrationRun(
   newEmail: 'alex@newmail.example',
   startedOn: DateTime.utc(2026, 12, 1),
   mailRead: true,
+  mailActivity: {
+    'github.com': MailHostActivity(
+      messageCount: 4,
+      lastSeen: DateTime.utc(2026, 12, 18),
+    ),
+    'netflix.com': MailHostActivity(
+      messageCount: 2,
+      lastSeen: DateTime.utc(2026, 12, 16),
+    ),
+    'chase.com': MailHostActivity(
+      messageCount: 1,
+      lastSeen: DateTime.utc(2026, 12, 12),
+    ),
+  },
   people: [
     HumanSender(
       email: 'jordan.hale@example.net',
@@ -158,6 +173,19 @@ TargetPlatform? _screenshotPlatformOverride() {
     'windows' || 'win' => TargetPlatform.windows,
     'android' => TargetPlatform.android,
     _ => null,
+  };
+}
+
+String _priceLocaleForPack(String pack) {
+  return switch (pack) {
+    'en' => 'en_GB',
+    'zh_Hans' => 'zh_CN',
+    'zh_Hant' => 'zh_TW',
+    'ja' => 'ja_JP',
+    'ko' => 'ko_KR',
+    'pt' => 'pt_PT',
+    'nb' => 'nb_NO',
+    _ => pack,
   };
 }
 
@@ -388,7 +416,7 @@ void main() {
                 mailHttp: _NoMailHttp(),
                 mailTokens: MemoryMailTokenStore(),
                 purchase: MemoryPurchaseService(autoGrantInDebug: false),
-                priceSource: PriceSource(localeName: 'en_US'),
+                priceSource: PriceSource(localeName: _priceLocaleForPack(pack)),
                 showDevelopmentNote: false,
                 showStartupAnimation: false,
                 locale: _localeForPack(pack),
@@ -399,6 +427,57 @@ void main() {
           );
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
+          if (stage == 'mailbox') {
+            // iPad 4:3 and some longer translations clip the first Connect
+            // button. Scroll only far enough to show that button, then
+            // restore the mailbox title if the nudge pushed it off the top.
+            final l10n = AppLocalizations(_localeForPack(pack));
+            final connect = find.widgetWithText(FilledButton, l10n.connect);
+            if (connect.evaluate().isNotEmpty) {
+              final box = tester.renderObject<RenderBox>(connect.first);
+              final bottom =
+                  box.localToGlobal(Offset.zero).dy + box.size.height;
+              final viewHeight =
+                  tester.view.physicalSize.height / tester.view.devicePixelRatio;
+              const bottomPad = 20.0;
+              const titlePad = 12.0;
+              final position =
+                  Scrollable.of(tester.element(connect.first)).position;
+              if (bottom > viewHeight - bottomPad) {
+                final overflow = bottom - (viewHeight - bottomPad);
+                position.jumpTo(
+                  (position.pixels + overflow).clamp(
+                    0.0,
+                    position.maxScrollExtent,
+                  ),
+                );
+                await tester.pump();
+              }
+              final title = find.text(l10n.connectMailbox);
+              if (title.evaluate().isNotEmpty) {
+                final titleBox = tester.renderObject<RenderBox>(title.first);
+                final titleTop = titleBox.localToGlobal(Offset.zero).dy;
+                if (titleTop < titlePad) {
+                  final before = position.pixels;
+                  position.jumpTo(
+                    (position.pixels - (titlePad - titleTop)).clamp(
+                      0.0,
+                      position.maxScrollExtent,
+                    ),
+                  );
+                  await tester.pump();
+                  final restored = tester.renderObject<RenderBox>(connect.first);
+                  final restoredBottom =
+                      restored.localToGlobal(Offset.zero).dy +
+                          restored.size.height;
+                  if (restoredBottom > viewHeight - bottomPad) {
+                    position.jumpTo(before);
+                    await tester.pump();
+                  }
+                }
+              }
+            }
+          }
           await tester.runAsync(() async {
             await _savePng(tester, File('${out.path}/$pack/$stage.png'), dpr);
           });

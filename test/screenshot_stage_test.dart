@@ -30,6 +30,12 @@ final _fixtureRun = MigrationRun(
   newEmail: 'alex@newmail.example',
   startedOn: DateTime.utc(2026, 12, 1),
   mailRead: true,
+  mailActivity: {
+    'github.com': MailHostActivity(
+      messageCount: 4,
+      lastSeen: DateTime.utc(2026, 12, 18),
+    ),
+  },
   people: [
     HumanSender(
       email: 'jordan.hale@example.net',
@@ -107,6 +113,7 @@ void main() {
   testWidgets('screenshot mailbox opens mailbox connect', (tester) async {
     await _pumpStage(tester, 'mailbox');
     expect(find.textContaining('Mailbox'), findsWidgets);
+    expect(find.text('Back to Setup'), findsOneWidget);
   });
 
   testWidgets('screenshot purchase shows the paywall', (tester) async {

@@ -10,7 +10,7 @@ enum GuidePhase {
   /// Connecting a password manager (CSV only if there is no live connection).
   importLogins,
 
-  /// Optional mailbox / Outlook ranking.
+  /// Mailbox connect and one mail pass.
   optionalRank,
 
   /// Working the prioritized login list.

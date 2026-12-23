@@ -90,9 +90,9 @@ const englishStrings = <String, String>{
   'guideStep2Title': 'Bring in your saved logins',
   'guideStep2Body':
       'Connect a supported password manager in Settings (or here). When it is unlocked, I’ve Moved fills the login list from that connection — no CSV. A CSV export is only for keepers without a live connection. Passwords are discarded; only sites and usernames are kept.',
-  'guideStep3Title': 'Optionally rank by recent mail',
+  'guideStep3Title': 'Read mail once',
   'guideStep3Body':
-      'In Setup, connect the old mailbox (or Outlook Desktop on Windows) and read it once so tabs can put logins you still hear from near the top. You can skip this and work the list as-is.',
+      'In Setup, connect both inboxes and read mail once. That pass ranks logins and fills Tell people. Those tabs then work from that result.',
   'guideStep4Title': 'Change each important login',
   'guideStep4Body':
       'Start with Essential. Email providers who need a support request, then open each remaining site and change the login email there. Come back and record what happened.',
@@ -332,7 +332,7 @@ const englishStrings = <String, String>{
   'whatHappened': 'What happened?',
   'theWayThrough': 'Help the next person',
   'theWayThroughBody':
-      'Optional. If you remember the page and the buttons you clicked, add them so the next person sees those steps. Your email is not included.',
+      'When you record a result, host, path, steps, result, and time go into the shared playbook. Add the page and buttons you clicked if you remember them. Your email is not included.',
   'addAStep': 'Add a step',
   'addStepHint': 'A button or heading on the page',
   'addStep': 'Add step',
@@ -356,8 +356,8 @@ const englishStrings = <String, String>{
       'Fix the path before saving. It can only be the page on this site.',
   'runClosedPlaybook': 'This run can no longer add to the playbook.',
   'savedOnComputer': 'Saved on this device.',
-  'saveForPlaybook': 'Save for the shared playbook',
-  'updateSavedNote': 'Update the saved note',
+  'saveForPlaybook': 'Included in the shared playbook',
+  'updateSavedNote': 'Update the shared playbook note',
   'sharingNotConnected':
       "Sharing with other copies of I've Moved is not connected yet, so this stays on this device.",
   'guidedChanges': 'Guided changes',
